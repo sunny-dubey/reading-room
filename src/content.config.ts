@@ -62,7 +62,7 @@ const roadmap = defineCollection({
 const paths = defineCollection({
     loader: file('./src/content/paths.yaml'),
     schema: z.object({
-        title: z.string(), area: z.string(), promise: z.string(),
+        title: z.string(), goal: z.string(), promise: z.string(),
         steps: z.array(z.object({ topic: z.string(), read: z.string().optional(), why: z.string() })).min(6).max(10),
         puzzle: z.string(),
         build: z.object({ title: z.string(), task: z.string(), done: z.string(), hours: z.number().positive() }),

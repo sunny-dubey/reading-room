@@ -1,10 +1,11 @@
 # The eight goals on the home page, each a short path: skills in order, one read per skill, a puzzle and something to build.
 # steps:  topic = a Roadmap topic id; why = what the step gives you; the read is the topic's `start` (roadmap.yaml)
 #         unless read names a Canon id. Ticking a step ticks the same topic on the Roadmap.
+# goal:   the Roadmap goal it belongs to (src/components/goals.ts)
 # puzzle: a puzzles.yaml id · build: something small enough for a weekend, with a check that says when it's done
 - id: system-design
   title: Design systems that scale
-  area: system-design-fundamentals
+  goal: goal-scale
   promise: Go from "what is a server for?" to defending a design and what it costs.
   steps:
     - { topic: client-server-architecture, why: "Every design starts with who asks, who answers and what travels between them." }
@@ -23,7 +24,7 @@
     hours: 6
 - id: distributed-systems
   title: Understand distributed systems
-  area: distributed-systems-fundamentals
+  goal: goal-distributed
   promise: Learn why machines that talk over a network disagree, and what to do about it.
   steps:
     - { topic: what-is-a-distributed-system, why: "Why one machine isn't enough, and what gets harder with two." }
@@ -42,7 +43,7 @@
     hours: 12
 - id: ai-agents
   title: Build with AI agents
-  area: ai-agents-and-agentic-systems
+  goal: goal-agents
   promise: Build an agent yourself, then make it dependable enough to use.
   steps:
     - { topic: what-are-ai-agents, why: "A working definition, so the rest isn't marketing." }
@@ -61,7 +62,7 @@
     hours: 8
 - id: how-llms-work
   title: Know how LLMs work
-  area: large-language-models-llms
+  goal: goal-llms
   promise: Follow one sentence from text to tokens to the next word.
   steps:
     - { topic: what-are-large-language-models, why: "The whole idea in plain words, before any maths." }
@@ -80,7 +81,7 @@
     hours: 10
 - id: databases
   title: Go deep on databases
-  area: database-fundamentals
+  goal: goal-databases
   promise: Understand what happens between your query and the disk.
   steps:
     - { topic: schema-design, why: "Decide what goes in which table before anything else." }
@@ -99,7 +100,7 @@
     hours: 8
 - id: reliability
   title: Keep production up
-  area: reliability-and-fault-tolerance
+  goal: goal-production
   promise: Learn how systems fail, and how to make failure small and boring.
   steps:
     - { topic: high-availability, why: "How reliable is reliable enough, and why 100% is the wrong target." }
@@ -118,7 +119,7 @@
     hours: 5
 - id: security
   title: Move into security
-  area: cybersecurity-engineering
+  goal: goal-security
   promise: Learn how attacks work by doing them, legally, on systems made for it.
   steps:
     - { topic: http-and-https, why: "Web attacks are ordinary requests with something odd in them." }
@@ -137,7 +138,7 @@
     hours: 8
 - id: low-latency
   title: Write microsecond code
-  area: hft-low-latency
+  goal: goal-latency
   promise: Learn to measure, understand and remove every wasted microsecond.
   steps:
     - { topic: hft-latency-measure, why: "Most latency numbers are wrong. Start by measuring properly." }

@@ -3,18 +3,19 @@ import { u } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import ReadingMast from '../components/ReadingMast.astro';
 import ReadingClient from '../components/ReadingClient.astro';
+import { GOALS } from '../components/goals';
 import { getReading, rank } from '../lib/reading';
 import { getPaths, duration } from '../lib/paths';
 
 const { roadmap, now } = await getReading();
 const { areas, itemsByTopic, canonByTopic, topicMap, topics } = roadmap;
-const paths = await getPaths();
 import { CATEGORIES } from '../lib/feeds';
 // Topics with a hand-picked start don't need a weak match to fill the space: only close ones are shown.
 const RECENT = 0.5;
 // A topic listed in several areas has its start written once; every listing shows it.
 const startOf = new Map(areas.flatMap(a => a.data.topics.flatMap(t => t.start ? [[t.id, t.start] as const] : [])));
 const hasStart = new Set(startOf.keys());
+const pathOf = new Map((await getPaths()).map(p => [p.goal, p]));
 const fits = (id: string) => (itemsByTopic.get(id) ?? []).filter(i => !hasStart.has(id) || (!i.skill?.denied && (i.skill?.sim ?? 0) >= RECENT));
 // Topic map: dots placed by meaning; size = how many reads teach the topic.
 const W = 1000, H = 600, PAD = 28;
@@ -53,6 +54,8 @@ const grouped = (topics: typeof areas[number]['data']['topics']) => {
     return out;
 };
 const reads = (id: string) => fits(id).sort((a, b) => rank(b, now) - rank(a, now)).slice(0, 3);
+const areaById = new Map(areas.map(a => [a.id, a]));
+const goals = GOALS.map(g => ({ ...g, areas: g.areas.map(id => areaById.get(id)).filter(a => a !== undefined) }));
 const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t => fits(t.id).map(i => i.link))).size;
 ---
 <Base title="Roadmap" description="What I'm learning to become an exceptional engineer, topic by topic." accent="reading">
@@ -65,10 +68,71 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
             <p class="rm-goal"><strong>Final goal:</strong> design scalable applications, build reliable distributed systems, understand large-scale architectures, make strong trade-offs, and design systems used by millions. For AI: understand how AI systems actually work under the hood, from transformers, GPUs and inference to production RAG and agents.</p>
         </ReadingMast>
 
-        <section class="rm-paths" aria-labelledby="rm-paths-h">
-            <h2 id="rm-paths-h">Not sure where to start? Take a path</h2>
-            <ul role="list">{paths.map(p => <li><a href={u(`/paths/${p.id}/`)}><b>{p.title}</b><span>{p.steps.length} steps · {duration(p.minutes)}</span></a></li>)}</ul>
-        </section>
+        <nav class="rm-goals" aria-label="Goals">
+            {goals.map(g => (
+                <a href={`#${g.id}`}>
+                    <b>{g.name}</b>
+                    <span data-rm-goal-count={g.id}>{g.areas.length} areas</span>
+                </a>
+            ))}
+        </nav>
+
+        <div class="rm-areas">
+            {goals.map(g => (
+                <section class="rm-goal-group" id={g.id} data-rm-goal aria-labelledby={`${g.id}-h`}>
+                    <h2 id={`${g.id}-h`}>{g.name}</h2>
+                    <p>{g.line}</p>
+                    {pathOf.has(g.id) && <p class="rm-path"><a href={u(`/paths/${pathOf.get(g.id)!.id}/`)}>New to this? Take the {pathOf.get(g.id)!.steps.length}-step path</a> <span>about {duration(pathOf.get(g.id)!.minutes)} of reading</span></p>}
+                    {g.areas.map((a, n) => (
+                        <details class="rm-area" id={a.id} data-cat={a.data.track} data-rm-area={a.id}>
+                            <summary>
+                                <span class="rm-area-n" aria-hidden="true">{n + 1}</span>
+                                <span class="rm-area-main">
+                                    <span class="rm-area-title">{a.data.title}</span>
+                                    <span class="rm-area-why">{a.data.why}</span>
+                                </span>
+                                <span class="rm-area-meta">
+                                    <span data-rm-area-count>{new Set(a.data.topics.map(t => t.id)).size} topics</span>
+                                    {freshCount(a) > 0 && <span class="rm-fresh">{freshCount(a)} fresh {freshCount(a) === 1 ? 'read' : 'reads'}</span>}
+                                </span>
+                            </summary>
+                            <div class="rm-topics">
+                                {grouped(a.data.topics).map(g => (
+                                    <div class="rm-group">
+                                        {g.group && <h3 class="rm-group-title">{g.group}</h3>}
+                                        <ul role="list">
+                                            {g.items.map(t => {
+                                                const r = reads(t.id);
+                                                const c = canonByTopic.get(t.id) ?? [], s = startOf.get(t.id);
+                                                return (
+                                                    <li class="rm-topic" id={t.id} data-topic={t.id} data-merged={t.merged.map(m => m.id).join(' ') || undefined} data-canon={c.map(x => x.id).join(' ')}>
+                                                        <label class="rm-check" title="Mark as learned">
+                                                            <input type="checkbox" data-learn={t.id} aria-label={`Learned: ${t.name}`} />
+                                                            <span class="rm-box"></span>
+                                                        </label>
+                                                        <div class="rm-topic-main">
+                                                            <span class="rm-topic-name">{t.name}</span>{topics.get(t.id)?.level && <span class:list={['lvl', `lvl-${topics.get(t.id)!.level.toLowerCase()}`]} title="How hard this is to understand">{topics.get(t.id)!.level}</span>}
+                                                            {t.merged.length > 0 && <span class="rm-covers">Covers {t.merged.map(m => m.name).join(', ')}</span>}
+                                                            {(s || r.length > 0 || c.length > 0) && (
+                                                                <div class="rm-links">
+                                                                    {s && <a class="rm-start" href={s.url} target="_blank" rel="noopener noreferrer"><b>Start here</b>{s.title}<span>{s.source}{s.kind ? ` · ${s.kind}` : ''}{s.minutes ? ` · ${duration(s.minutes)}` : ''}</span></a>}
+                                                                    {c.map(x => <a class="rm-canon" href={x.data.url} target="_blank" rel="noopener noreferrer" title={x.data.why}><b>Canon</b>{x.data.title}</a>)}
+                                                                    {r.map(i => <a class="rm-read" href={i.link} target="_blank" rel="noopener noreferrer">{hasStart.has(t.id) && <b class="rm-recent">Recent</b>}{i.title}<span>{i.feedTitle}{i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}</span></a>)}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    </div>
+                                ))}
+                            </div>
+                        </details>
+                    ))}
+                </section>
+            ))}
+        </div>
 
         {dots.length > 0 && (
             <section class="tmap" data-tmap>
@@ -100,66 +164,6 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
                 </div>
             </section>
         )}
-
-        <nav class="rm-index" aria-label="Areas">
-            {areas.map(a => (
-                <a href={`#${a.id}`} data-cat={a.data.track} data-rm-area-link={a.id}>
-                    <span class="rm-n">{a.data.n}</span>
-                    <span class="rm-t">{a.data.title}</span>
-                    <span class="rm-mini"><span data-rm-mini={a.id}></span></span>
-                </a>
-            ))}
-        </nav>
-
-        <div class="rm-areas">
-            {areas.map(a => (
-                <details class="rm-area" id={a.id} data-cat={a.data.track} data-rm-area={a.id}>
-                    <summary>
-                        <span class="rm-area-n">{a.data.n}</span>
-                        <span class="rm-area-main">
-                            <span class="rm-area-title">{a.data.title}</span>
-                            <span class="rm-area-why">{a.data.why}</span>
-                        </span>
-                        <span class="rm-area-meta">
-                            <span data-rm-area-count>{new Set(a.data.topics.map(t => t.id)).size} topics</span>
-                            {freshCount(a) > 0 && <span class="rm-fresh">{freshCount(a)} fresh {freshCount(a) === 1 ? 'read' : 'reads'}</span>}
-                        </span>
-                    </summary>
-                    <div class="rm-topics">
-                        {grouped(a.data.topics).map(g => (
-                            <div class="rm-group">
-                                {g.group && <h3 class="rm-group-title">{g.group}</h3>}
-                                <ul role="list">
-                                    {g.items.map(t => {
-                                        const r = reads(t.id);
-                                        const c = canonByTopic.get(t.id) ?? [], s = startOf.get(t.id);
-                                        return (
-                                            <li class="rm-topic" id={t.id} data-topic={t.id} data-merged={t.merged.map(m => m.id).join(' ') || undefined} data-canon={c.map(x => x.id).join(' ')}>
-                                                <label class="rm-check" title="Mark as learned">
-                                                    <input type="checkbox" data-learn={t.id} aria-label={`Learned: ${t.name}`} />
-                                                    <span class="rm-box"></span>
-                                                </label>
-                                                <div class="rm-topic-main">
-                                                    <span class="rm-topic-name">{t.name}</span>{topics.get(t.id)?.level && <span class:list={['lvl', `lvl-${topics.get(t.id)!.level.toLowerCase()}`]} title="How hard this is to understand">{topics.get(t.id)!.level}</span>}
-                                                    {t.merged.length > 0 && <span class="rm-covers">Covers {t.merged.map(m => m.name).join(', ')}</span>}
-                                                    {(s || r.length > 0 || c.length > 0) && (
-                                                        <div class="rm-links">
-                                                            {s && <a class="rm-start" href={s.url} target="_blank" rel="noopener noreferrer"><b>Start here</b>{s.title}<span>{s.source}{s.kind ? ` · ${s.kind}` : ''}{s.minutes ? ` · ${duration(s.minutes)}` : ''}</span></a>}
-                                                            {c.map(x => <a class="rm-canon" href={x.data.url} target="_blank" rel="noopener noreferrer" title={x.data.why}><b>Canon</b>{x.data.title}</a>)}
-                                                            {r.map(i => <a class="rm-read" href={i.link} target="_blank" rel="noopener noreferrer">{hasStart.has(t.id) && <b class="rm-recent">Recent</b>}{i.title}<span>{i.feedTitle}{i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}</span></a>)}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
-                            </div>
-                        ))}
-                    </div>
-                </details>
-            ))}
-        </div>
     </div>
     <ReadingClient />
 </Base>
@@ -190,9 +194,13 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
             const ids = [...new Set([...area.querySelectorAll<HTMLElement>('[data-topic]')].map(x => x.dataset.topic!))];
             const n = ids.filter(isDone).length;
             area.querySelector('[data-rm-area-count]')!.textContent = n ? `${n} of ${ids.length} learned` : `${ids.length} topics`;
-            const mini = document.querySelector<HTMLElement>(`[data-rm-mini="${area.dataset.rmArea}"]`);
-            if (mini) mini.style.width = `${ids.length ? (n / ids.length) * 100 : 0}%`;
             ids.forEach(id => { if (!seen.has(id)) { seen.add(id); total++; if (isDone(id)) done++; } });
+        });
+        // Each goal's link says how far along it is, once something in it is ticked.
+        document.querySelectorAll<HTMLElement>('[data-rm-goal]').forEach(g => {
+            const ids = [...new Set([...g.querySelectorAll<HTMLElement>('[data-topic]')].map(x => x.dataset.topic!))];
+            const n = ids.filter(isDone).length, areas = g.querySelectorAll('[data-rm-area]').length;
+            document.querySelector(`[data-rm-goal-count="${g.id}"]`)!.textContent = n ? `${n} of ${ids.length} learned` : `${areas} areas`;
         });
         document.querySelector('[data-rm-count]')!.textContent = `${done} / ${total} learned`;
         document.querySelectorAll<SVGCircleElement>('[data-map-dot]').forEach(c => {
@@ -226,7 +234,7 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
             setTimeout(() => el.classList.remove('is-target'), 2500);
         }
         // An open area is taller than the screen: start at its heading, not its middle.
-        el.scrollIntoView({ block: el === area ? 'start' : 'center' });
+        el.scrollIntoView({ block: el === area || el.matches('[data-rm-goal]') ? 'start' : 'center' });
     }
     // ---------- Topic map: tooltip, click to open, highlight a track ----------
     const tip = document.querySelector<HTMLElement>('[data-tmap-tip]');

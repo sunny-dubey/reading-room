@@ -5,19 +5,44 @@ import { getMarkets, fmtValue, fmtChange, sparkPath } from '../lib/markets';
 import { getMacroCalendar, upcoming, fmtDays } from '../lib/macro-calendar';
 const markets = await getMarkets();
 const day = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const groups = [...new Set(markets.map(m => m.group))];
+// A change that rounds to zero is no change: no arrow, no colour.
+const direction = (m: typeof markets[number]) => !m.change || !/[1-9]/.test(fmtChange(m)) ? 'flat' : m.change > 0 ? 'up' : 'down';
 const cal = upcoming(await getMacroCalendar(), Date.now(), 8);
+const SOON = 3; // the next few events; the rest fold away
 ---
 <Base title="Markets" description="The numbers that matter to an engineer who follows tech, macro and quant: last value, change over a week, and the last month." accent="reading">
     <div class="rd markets-page">
         <ReadingMast compact title="Markets" sub="A snapshot taken when this edition was built, not a live feed: the latest value, the change over a week (a month for monthly series) and the trend." />
-        {cal.length > 0 && (
-            <section class="fp-band" id="calendar">
-                <h2 class="fp-band-h"><span>Coming up in macro</span></h2>
+        <section class="fp-band" id="numbers">
+            <h2 class="fp-band-h"><span>The numbers</span></h2>
+            <div class="mk-grid">
+                {markets.map(m => {
+                    const dir = direction(m);
+                    const lo = Math.min(...m.points.map(p => p.v)), hi = Math.max(...m.points.map(p => p.v));
+                    const span = m.freq === 'monthly' ? '2 years' : '6 weeks';
+                    return (
+                        <article class={`mk ${dir}`}>
+                            <p class="mk-group">{m.group}</p>
+                            <h3 class="mk-name">{m.name}</h3>
+                            <p class="mk-val">{fmtValue(m)}</p>
+                            <p class="mk-chg"><b>{dir === 'up' ? `▲ ${fmtChange(m)}` : dir === 'down' ? `▼ ${fmtChange(m)}` : 'No change'}</b> {m.freq === 'monthly' ? 'in a month' : 'in a week'}</p>
+                            <svg class="mk-chart" viewBox="0 0 300 70" preserveAspectRatio="none" role="img" aria-label={`${m.name}, last ${span}: between ${fmtValue(m, lo)} and ${fmtValue(m, hi)}`}><path d={sparkPath(m.points, 300, 70, m.points.length)} /></svg>
+                            <p class="mk-meta">{span}: {fmtValue(m, lo)}–{fmtValue(m, hi)}</p>
+                            <p class="mk-why">{m.why}</p>
+                            <p class="mk-meta">{day(m.last!.t)} · <a href={m.sourceUrl} target="_blank" rel="noopener noreferrer">{m.source}</a>{!m.ok ? ' · source unreachable, showing the last good values' : ''}</p>
+                        </article>
+                    );
+                })}
+            </div>
+            <p class="side-note">Data: FRED, Federal Reserve Bank of St. Louis (with the original publishers named on each card), and CoinGecko. Some series are published with a lag (USD/INR about a week, Brent a few days); copper and India's 10-year yield are monthly. Nifty 50 and the Philadelphia Semiconductor Index are left out because no free source allows automated access.</p>
+        </section>
+
+        {(() => {
+            const Events = (list: typeof cal) => (
                 <table class="bf-table mc-table">
                     <thead><tr><th>When</th><th>Who</th><th>What</th><th>Where it stands</th><th>What it moves</th></tr></thead>
                     <tbody>
-                        {cal.map(e => (
+                        {list.map(e => (
                             <tr>
                                 <td class="mc-when"><b>{fmtDays(e)}</b> <time data-rel datetime={new Date(e.end).toISOString()}></time></td>
                                 <td><a href={e.url} target="_blank" rel="noopener noreferrer">{e.who}</a></td>
@@ -28,29 +53,18 @@ const cal = upcoming(await getMacroCalendar(), Date.now(), 8);
                         ))}
                     </tbody>
                 </table>
+            );
+            return cal.length > 0 && <section class="fp-band" id="calendar">
+                <h2 class="fp-band-h"><span>Coming up in macro</span></h2>
+                {Events(cal.slice(0, SOON))}
+                {cal.length > SOON && (
+                    <details class="mc-later">
+                        <summary>Later: {cal.length - SOON} more {cal.length - SOON === 1 ? 'date' : 'dates'}, to {fmtDays(cal.at(-1)!)}</summary>
+                        {Events(cal.slice(SOON))}
+                    </details>
+                )}
                 <p class="side-note">Fed and ECB dates come from their official calendars, read when this edition was built. RBI dates come from the RBI's 2026-27 schedule, and US CPI dates from the BLS schedule (checked by hand; BLS doesn't allow automated access). Current rates: FRED and the RBI's homepage. "What it moves" describes how each decision usually travels through markets; "Now" is computed from FRED (the 2-year Treasury against the Fed's target, the latest inflation against each target). It's background for reading the news, not investment advice.</p>
-            </section>
-        )}
-        {groups.map(g => (
-            <section class="fp-band">
-                <h2 class="fp-band-h"><span>{g}</span></h2>
-                <div class="mk-grid">
-                    {markets.filter(m => m.group === g).map(m => {
-                        const dir = (m.change ?? 0) > 0 ? 'up' : (m.change ?? 0) < 0 ? 'down' : 'flat';
-                        const lo = Math.min(...m.points.map(p => p.v)), hi = Math.max(...m.points.map(p => p.v));
-                        return (
-                            <article class={`mk ${dir}`}>
-                                <p class="mk-name">{m.name}<span>{m.why}</span></p>
-                                <p class="mk-val">{fmtValue(m)} <span class="mk-chg">{dir === 'up' ? '▲' : dir === 'down' ? '▼' : '■'} {fmtChange(m)} <small>{m.freq === 'monthly' ? 'vs last month' : 'vs a week ago'}</small></span></p>
-                                <svg class="mk-chart" viewBox="0 0 300 70" preserveAspectRatio="none" aria-label={`${m.name} over the last ${m.freq === 'monthly' ? '2 years' : 'month and a half'}`}><path d={sparkPath(m.points, 300, 70, m.points.length)} /></svg>
-                                <p class="mk-meta">{m.freq === 'monthly' ? 'Monthly' : 'Daily'} · last {day(m.last!.t)} · range {fmtValue(m, lo)}–{fmtValue(m, hi)}{!m.ok ? ' · source unreachable, showing the last good values' : ''}</p>
-                                <p class="mk-src">Source: <a href={m.sourceUrl} target="_blank" rel="noopener noreferrer">{m.source}</a></p>
-                            </article>
-                        );
-                    })}
-                </div>
-            </section>
-        ))}
-        <p class="side-note">Data: FRED, Federal Reserve Bank of St. Louis (with the original publishers named on each card), and CoinGecko. Some series are published with a lag (USD/INR about a week, Brent a few days); copper and India's 10-year yield are monthly. Nifty 50 and the Philadelphia Semiconductor Index are left out because no free source allows automated access.</p>
+            </section>;
+        })()}
     </div>
 </Base>

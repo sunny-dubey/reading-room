@@ -59,7 +59,7 @@ const KIND: Record<string, string> = { article: 'Article', docs: 'Docs', video: 
         <section class="rm-paths" aria-labelledby="path-more">
             <h2 id="path-more">Go further</h2>
             <ul role="list">
-                <li><a href={u(`/roadmap/#${path.area}`)}><b>Every topic in this area</b><span>On the Roadmap</span></a></li>
+                <li><a href={u(`/roadmap/#${path.goal}`)}><b>Every area for this goal</b><span>On the Roadmap</span></a></li>
                 {all.filter(p => p.id !== path.id).map(p => <li><a href={u(`/paths/${p.id}/`)}><b>{p.title}</b><span>{p.steps.length} steps · {duration(p.minutes)}</span></a></li>)}
             </ul>
         </section>
