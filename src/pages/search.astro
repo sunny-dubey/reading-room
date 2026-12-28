@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+// Each one matches Roadmap topics (not only the last day's articles), so it always finds something.
+const EXAMPLES = ['idempotency', 'raft', 'queueing', 'caching', 'load balancing', 'rate limiting', 'postgres', 'evals'];
 ---
 <Base title="Search">
     <div class="narrow">
@@ -8,7 +10,13 @@ import Base from '../layouts/Base.astro';
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="q" class="search-input" type="search" placeholder="idempotency, raft, evals, queueing…" autocomplete="off" autofocus aria-label="Search" />
         </label>
-        <p id="status"></p>
+        <p id="status" role="status"></p>
+        <div id="examples" class="search-try">
+            <p id="examples-label">Try one of these</p>
+            <ul role="list" aria-labelledby="examples-label">
+                {EXAMPLES.map(x => <li><button type="button" data-q={x}>{x}</button></li>)}
+            </ul>
+        </div>
         <ul id="results" class="rows" role="list"></ul>
     </div>
 </Base>
@@ -17,7 +25,8 @@ import Base from '../layouts/Base.astro';
     const input = document.getElementById('q') as HTMLInputElement;
     const list = document.getElementById('results')!;
     const status = document.getElementById('status')!;
-    let docs: Doc[] = [];
+    const examples = document.getElementById('examples')!;
+    let docs: Doc[] = [], state: 'loading' | 'ready' | 'failed' = 'loading';
 
     const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
@@ -33,7 +42,12 @@ import Base from '../layouts/Base.astro';
         const url = new URL(location.href);
         q ? url.searchParams.set('q', q) : url.searchParams.delete('q');
         history.replaceState(null, '', url);
-        if (!q) { list.innerHTML = ''; status.textContent = ''; return; }
+        examples.hidden = !!q;
+        if (!q || state !== 'ready') {
+            list.innerHTML = '';
+            status.textContent = !q ? '' : state === 'loading' ? 'Loading…' : 'The search index could not be loaded. Reload the page to try again.';
+            return;
+        }
         const terms = q.split(/\s+/);
         const scored = docs.map(d => {
             const title = d.title.toLowerCase(), tags = d.tags.join(' '), text = d.text.toLowerCase();
@@ -48,7 +62,9 @@ import Base from '../layouts/Base.astro';
             score += ({ topic: 1.5, canon: 1 } as Record<string, number>)[d.kind] ?? 0;
             return { d, score };
         }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
-        status.textContent = `${scored.length} result${scored.length === 1 ? '' : 's'}`;
+        examples.hidden = scored.length > 0;
+        status.textContent = scored.length ? `${scored.length} result${scored.length === 1 ? '' : 's'}`
+            : `Nothing matches “${input.value.trim()}”. ${terms.length > 1 ? 'Every word has to match, so try just one of them' : 'Check the spelling, or try a shorter or broader word'}.`;
         list.innerHTML = scored.map(({ d }) => {
             const ext = d.kind !== 'topic';
             return `<li class="tile hoverable k-${d.kind}"><div class="row"><span class="kind">${d.kind}</span>
@@ -59,9 +75,19 @@ import Base from '../layouts/Base.astro';
 
     fetch(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/search-index.json`).then(r => r.json()).then((data: Doc[]) => {
         docs = data;
+        state = 'ready';
         const initial = new URLSearchParams(location.search).get('q');
         if (initial) input.value = initial;
         run();
-    });
+    }).catch(() => { state = 'failed'; run(); });
     input.addEventListener('input', run);
+    examples.addEventListener('click', e => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-q]');
+        if (!b) return;
+        input.value = b.dataset.q!;
+        run();
+        // The button is hidden now; keep keyboard readers next to the results without opening a phone's keyboard.
+        status.tabIndex = -1;
+        status.focus();
+    });
 </script>

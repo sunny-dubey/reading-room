@@ -301,7 +301,17 @@ a.tile:hover, .tile.hoverable:hover { border-color: color-mix(in srgb, var(--acc
 .search-box { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 6px 8px 6px 18px; border-radius: 999px; margin-bottom: 18px; }
 .search-box svg { width: 18px; height: 18px; color: var(--faint); flex: none; }
 .search-input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 0; border: 0; background: none; color: var(--fg); outline: none; }
-#status { font: 12.5px var(--mono); color: var(--faint); margin: 0 4px 12px; }
+.search-box .search-input:focus-visible { outline: none; }
+.search-box:focus-within { outline: 2px solid var(--c-reading); outline-offset: 2px; }
+.search-input::placeholder { color: var(--faint); opacity: 1; }
+#status { font: 14px/1.5 var(--sans); color: var(--muted); margin: 0 4px 12px; outline: none; }
+.search-try { margin: 0 4px 12px; }
+.search-try p { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+.search-try ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.search-try button { min-height: 44px; padding: 0 16px; border: 1px solid var(--border-2); border-radius: 999px; background: none; font: 500 15px var(--sans); color: var(--fg); cursor: pointer; }
+.search-try button:hover { background: var(--tile); }
+#results .kind { font: 500 13px var(--sans); color: var(--faint); }
+@media (max-width: 700px) { #results .row-blurb { font-size: 16px; line-height: 1.5; } }
 
 /* ---------- Footer ---------- */
 .site-footer { max-width: var(--wide); margin: 0 auto; padding: 28px 24px 40px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--faint); }
@@ -963,7 +973,7 @@ a.u { text-decoration: underline; text-underline-offset: 2px; }
     .outages .out-rel td:nth-child(4) { white-space: nowrap; }
     .outages .out-rel :is(th, td):last-child { padding-right: 0; }
     .outages .out-rel :is(.out-kind, .out-n) { display: block; margin: 0; font-size: 13px; }
-    /* "Longest" is one outlier per provider, and the case studies above give each duration: it's the column to lose. */
+    /* "Longest" is one outlier per provider: the column to lose on a phone. Wider screens show it. */
     .outages .out-rel :is(th, td):nth-child(5) { display: none; }
 }
 
