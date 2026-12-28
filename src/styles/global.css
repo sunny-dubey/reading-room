@@ -2075,6 +2075,9 @@ main:focus { outline: none; }
 .sec-mast .cat-dot.big { background: var(--ed-accent); }
 .sec-more { display: grid; gap: 34px; margin-top: 34px; }
 .sec-more .canon { padding: 26px 28px; border: 0; border-radius: var(--r-lg); background: var(--tile); box-shadow: none; }
+.sec-more .canon-title { font-size: 16px; }
+.sec-more .canon-why { font-size: 15px; line-height: 1.45; }
+.sec-more :is(.canon-check .num, .canon-meta, .kind-tag, .canon-progress, .canon-parts li .dim) { font-family: var(--sans); font-size: 13px; }
 .sec-sources ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 4px 32px; font-size: 14px; }
 .light-reads > summary.fp-band-h { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; font-size: 19px; color: var(--fg); }
 @media (min-width: 900px) { .sec-more .canon-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; } }
@@ -2162,6 +2165,8 @@ main:focus { outline: none; }
     .site-footer a { padding-block: 9px; }
     .foot-map div { gap: 0; }
     .sec-more .canon { padding: 18px 16px; }
+    .sec-more .canon-why { font-size: 16px; }
+    .sec-more .canon-check input { inset: -8px; width: 42px; height: 42px; }
     .sec-sources a { padding: 8px 0; }
     .web-main a, .web-src-about a { padding-block: 8px; }
     .practice-links a { padding: 8px 14px; }
