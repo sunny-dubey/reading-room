@@ -488,6 +488,16 @@
   category: swe
   limit: 2
 
+- id: ajit-singh
+  title: "Ajit Singh"
+  url: 'https://singhajit.com/feed.xml'
+  site: https://singhajit.com/
+  category: backend
+  limit: 4
+  maxAgeDays: 90
+  weight: 0
+  skipTitles: '^dev weekly'   # weekly news roundup; keep the system design explainers
+
 
 # ---------- big tech engineering blogs (added 2026-11-25; the Big tech section collects every feed with bigtech: true) ----------
 - id: salesforce-eng
