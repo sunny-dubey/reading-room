@@ -1,0 +1,49 @@
+[
+ {
+  "id": "supabase:01MAFX82HQ07TBWW25NMMNW6B4",
+  "provider": "Supabase",
+  "title": "Errors while connecting to projects in eu-west-1 on 21 December",
+  "url": "https://status.supabase.com//incidents/01MAFX82HQ07TBWW25NMMNW6B4",
+  "start": 1797827400000,
+  "duration": 36600000,
+  "severity": "minor",
+  "cause": "These errors were due to a transient issue in a component of our infrastructure in that region."
+ },
+ {
+  "id": "github:07jlls0lbzmr",
+  "provider": "GitHub",
+  "title": "Disruption with some GitHub services",
+  "url": "https://www.githubstatus.com/incidents/07jlls0lbzmr",
+  "start": 1796922240000,
+  "duration": 780000,
+  "severity": "major",
+  "cause": "Because of a specific difference in how our database servers in one cloud region are configured, each redeploy of a tools package briefly slowed their operating system disks."
+ },
+ {
+  "id": "github:t1q0vzcsl87y",
+  "provider": "GitHub",
+  "title": "Incident with Copilot",
+  "url": "https://www.githubstatus.com/incidents/t1q0vzcsl87y",
+  "start": 1796921400000,
+  "duration": 4440000,
+  "severity": "minor",
+  "rca": {
+   "title": "How to use evals to make GitHub Copilot more effective",
+   "url": "https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/",
+   "source": "GitHub availability reports"
+  }
+ },
+ {
+  "id": "fly:01M8VB5VVF767HHVSBF1Y7QEAR",
+  "provider": "Fly.io",
+  "title": "Capacity Issues in the SJC Region",
+  "url": "https://status.flyio.net//incidents/01M8VB5VVF767HHVSBF1Y7QEAR",
+  "start": 1796206800000,
+  "severity": "minor",
+  "rca": {
+   "title": "ARN: outbound IPv4 broken for some Machines with static egress IPs",
+   "url": "https://fly.io/infra-log/arn-outbound-ipv4-broken/",
+   "source": "Fly.io infra log"
+  }
+ }
+]
