@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { parse } from 'yaml';
 import { getCollection } from 'astro:content';
 import { getOutages, type Incident } from './outages';
+import { topicAreas, topicPath } from './topic-links';
 
 export type PuzzleType = 'bug' | 'estimate' | 'scenario' | 'interleave' | 'complexity';
 export const TYPE_LABEL: Record<PuzzleType, string> = { bug: 'Spot the bug', estimate: 'Back of the envelope', scenario: 'What happens next?', interleave: 'Interleavings', complexity: 'Complexity & bits' };
@@ -28,11 +29,12 @@ async function build() {
         getCollection('canon'), getCollection('roadmap'), getOutages(),
     ]);
     const topicName = new Map(roadmap.flatMap(a => a.data.topics.map(t => [t.id, t.name] as [string, string])));
+    const areaOf = topicAreas(roadmap);
     const puzzles = raw.map(p => {
         const [kind, id] = (p.read ?? '').split(':');
         let readLink: Puzzle['readLink'];
         if (kind === 'canon') { const c = canon.find(x => x.id === id); if (c) readLink = { title: c.data.title, href: c.data.url, external: true }; }
-        if (kind === 'topic' && topicName.has(id)) readLink = { title: topicName.get(id)!, href: `/roadmap/#${id}`, external: false };
+        if (kind === 'topic' && topicName.has(id)) readLink = { title: topicName.get(id)!, href: topicPath(areaOf.get(id)!, id), external: false };
         if (p.read && !readLink) console.warn(`[puzzles] unknown read "${p.read}" in ${p.id}`);
         return { ...p, readLink };
     });
@@ -52,7 +54,9 @@ async function build() {
         .slice(0, 14);
     const drill: Incident | undefined = drills.length ? drills[day % drills.length] : undefined;
 
-    return { puzzles, order, today, numbers, drill, now: outages.now };
+    // Everything that can come back for a retry (src/lib/review.ts), as the browser's keys.
+    const retryKeys = [...puzzles.map(p => `pz:${p.id}`), ...numbers.map(c => `num:${c.id}`)].join(' ');
+    return { puzzles, order, today, numbers, drill, retryKeys, now: outages.now };
 }
 
 /** Generic "first things to check" for an incident's opening symptom. A thinking aid, not the answer. */

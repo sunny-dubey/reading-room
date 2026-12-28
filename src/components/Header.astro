@@ -12,7 +12,7 @@ const STUDY = [['/roadmap/', 'Roadmap'], ['/canon/', 'Canon'], ['/puzzles/', 'Pu
 const PARTS = [
     { href: '/digest/', label: 'Summary', also: [] },
     { href: '/discover/', label: 'Discover', also: ['/startups/', '/big-tech/', '/communities/'] },
-    { href: '/learn/', label: 'Learn', also: [...CATEGORIES.filter(c => !AI.includes(c.id)).map(c => `/${c.slug}/`), '/roadmap/', '/paths/', '/canon/', '/week/', '/sources/', '/notebook/'] },
+    { href: '/learn/', label: 'Learn', also: [...CATEGORIES.filter(c => !AI.includes(c.id)).map(c => `/${c.slug}/`), '/roadmap/', '/paths/', '/canon/', '/week/', '/sources/', '/what-broke/', '/notebook/'] },
     { href: '/ai/', label: 'AI', also: CATEGORIES.filter(c => AI.includes(c.id)).map(c => `/${c.slug}/`) },
     { href: '/news/', label: 'News', also: ['/business/', '/briefing/', '/markets/', '/outages/', '/pulse/'] },
     { href: '/try/', label: 'Try it', also: ['/puzzles/'] },

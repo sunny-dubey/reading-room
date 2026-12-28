@@ -1,10 +1,10 @@
 // Puzzles, number cards and the incident drill, in the browser. Results stay in localStorage.
-const ymd = (d = new Date()) => d.toLocaleDateString('en-CA');
+import { dueNow, backIn, ymd, type Results } from './review';
+import { getReviews, recordReview } from './review-client';
 const load = <T>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? '') ?? d; } catch { return d; } };
 const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 // ---------- Puzzles ----------
-type Results = Record<string, { ok: boolean; at: number }>;
 const RESULTS = 'puzzles:results';
 
 function solvedStreak(results: Results) {
@@ -29,15 +29,47 @@ function finish(card: HTMLElement, ok: boolean | null, record = true) {
     result.hidden = false;
     card.classList.add('is-answered');
     card.querySelector<HTMLElement>('[data-pz-reveal]')?.setAttribute('hidden', '');
-    if (record && ok !== null) {
-        const r = load<Results>(RESULTS, {});
-        if (!r[card.dataset.puzzle!]) { r[card.dataset.puzzle!] = { ok, at: Date.now() }; save(RESULTS, r); }
+    // On a retry, looking at the answer counts as a miss; a first look at the answer isn't recorded.
+    const retry = card.classList.contains('is-retry');
+    if (record && (ok !== null || retry)) {
+        const r = load<Results>(RESULTS, {}), id = card.dataset.puzzle!;
+        // Schedule first: an old miss is only known from the results. A solved puzzle keeps the day it was solved (the streak).
+        const back = recordReview(`pz:${id}`, ok === true);
+        if (!r[id] || (ok && !r[id].ok)) { r[id] = { ok: ok === true, at: Date.now() }; save(RESULTS, r); }
+        if (back) verdict.textContent += ` It comes back ${backIn(back)}.`;
+        else if (retry) verdict.textContent += ' That one is learned.';
+        card.querySelector('[data-pz-retry]')?.remove();
         paintStreaks();
+        paintRetries();
     }
 }
 
+/** "3 to retry today", wherever a page has room for it. The element lists the keys the site still has. */
+export function paintRetries() {
+    document.querySelectorAll<HTMLElement>('[data-retry-line]').forEach(el => {
+        const n = dueNow(getReviews(), new Set(el.dataset.retryLine!.split(' '))).length;
+        el.hidden = n === 0;
+        el.querySelector('[data-retry-n]')!.textContent = `${n} to retry today`;
+    });
+}
+
+/** The puzzle page: what is due today moves to the top, at most five at a time. */
+function mountRetryBox() {
+    const box = document.querySelector<HTMLElement>('[data-retry-box]'), list = box?.querySelector<HTMLElement>('[data-retry-list]');
+    if (!box || !list) return;
+    const cards = dueNow(getReviews()).map(k => k.startsWith('pz:') ? document.getElementById(`pz-${k.slice(3)}`) : document.querySelector<HTMLElement>(`[data-num-pool] [data-card="${CSS.escape(k.slice(4))}"]`)).filter(c => c !== null);
+    for (const c of cards.slice(0, 5)) {
+        const from = c.closest<HTMLElement>('[data-today-puzzle]');
+        c.hidden = false; list.append(c);
+        if (from) from.hidden = true;
+    }
+    box.hidden = !cards.length;
+    if (cards.length > 5) box.querySelector('[data-retry-more]')!.textContent = `${cards.length - 5} more after these: reload the page when you're done.`;
+}
+
 export function mountPuzzles(root: ParentNode = document) {
-    const results = load<Results>(RESULTS, {});
+    const results = load<Results>(RESULTS, {}), due = new Set(dueNow(getReviews()));
+    mountRetryBox();
     root.querySelectorAll<HTMLElement>('[data-puzzle]').forEach(card => {
         const answer = JSON.parse(card.dataset.answer!);
         const prev = results[card.dataset.puzzle!];
@@ -75,10 +107,18 @@ export function mountPuzzles(root: ParentNode = document) {
                 if (x.dataset.line ? lineIn(n) >= 0 : n === answer) x.classList.add('is-right');
             });
             card.querySelector('.pz-progress')?.remove();
-            finish(card, null);
+            // An estimate is worked out on paper, so the reader says whether they had it.
+            const knew = card.querySelector<HTMLElement>('[data-pz-knew]');
+            if (!knew) return finish(card, null);
+            finish(card, null, false);
+            knew.hidden = false;
+            knew.querySelectorAll<HTMLButtonElement>('[data-knew]').forEach(b => b.addEventListener('click', () => { knew.hidden = true; finish(card, b.dataset.knew === 'yes'); }));
         });
-        // Already answered on an earlier visit: show the result.
-        if (prev) {
+        // Missed before and due again: a fresh try. Otherwise, answered on an earlier visit: show the result.
+        if (due.has(`pz:${card.dataset.puzzle}`)) {
+            card.classList.add('is-retry');
+            card.querySelector('.pz-title')?.insertAdjacentHTML('afterend', '<p class="pz-retry" data-pz-retry>You missed this one before. Try it again.</p>');
+        } else if (prev) {
             card.querySelectorAll<HTMLElement>('[data-line], [data-opt]').forEach(x => {
                 const n = Number(x.dataset.line ?? x.dataset.opt);
                 if (x.dataset.line ? lineIn(n) >= 0 : n === answer) x.classList.add('is-right');
@@ -87,23 +127,33 @@ export function mountPuzzles(root: ParentNode = document) {
         }
     });
     paintStreaks();
+    paintRetries();
 }
 
 // ---------- Numbers you should know: one card a day, click to reveal ----------
 export function mountNumbers() {
+    document.querySelectorAll<HTMLElement>('[data-num-card]').forEach(card => {
+        card.querySelector<HTMLButtonElement>('[data-num-reveal]')?.addEventListener('click', e => {
+            card.querySelector<HTMLElement>('[data-num-result]')!.hidden = false;
+            (e.currentTarget as HTMLElement).hidden = true;
+        });
+        card.querySelectorAll<HTMLButtonElement>('[data-num-knew]').forEach(b => b.addEventListener('click', () => {
+            const ok = b.dataset.numKnew === 'yes', back = recordReview(`num:${card.dataset.card}`, ok);
+            const said = document.createElement('p');
+            said.className = 'num-src'; said.setAttribute('role', 'status');
+            said.textContent = back ? `It comes back ${backIn(back)}.` : 'Good. This one is done.';
+            b.parentElement!.replaceWith(said);
+            paintRetries();
+        }));
+    });
     const box = document.querySelector<HTMLElement>('[data-numbers]');
-    if (!box) return;
-    const cards = [...box.querySelectorAll<HTMLElement>('[data-card]')];
-    if (!cards.length) return;
+    const cards = [...(box?.querySelectorAll<HTMLElement>('[data-card]') ?? [])];
+    if (!box || !cards.length) return;
     const day = Math.floor((Date.now() + 5.5 * 3600e3) / 864e5);
     const card = cards[(day * 7) % cards.length];
     cards.forEach(c => (c.hidden = c !== card));
     const meta = box.querySelector<HTMLElement>('[data-num-meta]');
     if (meta) meta.textContent = `A new one every day · all ${cards.length} on the puzzle page`;
-    card.querySelector<HTMLButtonElement>('[data-num-reveal]')?.addEventListener('click', e => {
-        card.querySelector<HTMLElement>('[data-num-result]')!.hidden = false;
-        (e.currentTarget as HTMLElement).hidden = true;
-    });
 }
 
 // ---------- Incident drill ----------

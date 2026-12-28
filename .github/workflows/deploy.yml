@@ -41,6 +41,16 @@ jobs:
             !.cache/models
           key: articles-${{ github.run_id }}
           restore-keys: articles-
+      # The outage library (/what-broke/) lives on its own branch, so it outlasts the cache. No branch yet is fine.
+      # Any other failure to read it stops the build: going on would publish, and then save, a shorter library.
+      - name: Restore the outage library
+        run: |
+          mkdir -p .cache
+          branch=$(git ls-remote --heads origin incident-library)   # on its own line, so a failed lookup stops the job
+          if [ -n "$branch" ]; then
+            git fetch --depth=1 origin incident-library
+            git show FETCH_HEAD:incident-library.json > .cache/incident-library.json
+          fi
       - run: npm test
       - run: npm run build 2>&1 | tee build.log; test ${PIPESTATUS[0]} -eq 0
         shell: bash
@@ -53,6 +63,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: incident-library
+          path: .cache/incident-library.json
+          include-hidden-files: true
+          retention-days: 7
 
   deploy:
     needs: build
@@ -63,6 +79,40 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Saves the outage library to the `incident-library` branch when it grew or changed (never when it shrank).
+  # That branch holds one file and nothing builds from it, so this can't start another run.
+  library:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: incident-library
+          path: ${{ runner.temp }}/library
+      - name: Commit the library if it changed
+        run: |
+          new="$RUNNER_TEMP/library/incident-library.json"
+          branch=$(git ls-remote --heads origin incident-library)   # on its own line, so a failed lookup stops the job
+          if [ -n "$branch" ]; then
+            git fetch --depth=1 origin incident-library
+            git checkout -B incident-library FETCH_HEAD
+            if [ "$(jq length "$new")" -lt "$(jq length incident-library.json)" ]; then echo "The new library is shorter; not saving it"; exit 1; fi
+          else
+            git checkout --orphan incident-library
+            git rm -rfq .
+          fi
+          cp "$new" incident-library.json
+          git add incident-library.json
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Outage library: $(jq length incident-library.json) incidents"
+          git push origin incident-library
 
   # GitHub disables scheduled workflows in public repos after 60 days without repository activity.
   # When the last commit is 45+ days old, commit a one-line date file so the daily edition keeps running.
@@ -90,7 +140,7 @@ jobs:
   # Alert: a failed build, deploy or keepalive opens a GitHub issue (GitHub emails you about it);
   # the next successful run closes it.
   alert:
-    needs: [build, deploy, keepalive]
+    needs: [build, deploy, library, keepalive]
     if: always()
     runs-on: ubuntu-latest
     permissions:

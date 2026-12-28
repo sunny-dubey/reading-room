@@ -37,3 +37,6 @@ test('old ticks carry over when topics are folded', () => {
     assert.equal(learnedWith(new Set(['lfu']), 'lru', ['lfu', 'fifo']), false);
     assert.equal(learnedWith(new Set(), 'raft', []), false);
 });
+
+test('every area has at least one hand-picked first read', () =>
+    assert.deepEqual(areas.filter(a => !a.topics.some(t => HAS.has(t.id))).map(a => a.n), []));

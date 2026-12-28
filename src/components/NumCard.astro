@@ -1,0 +1,17 @@
+---
+// One number to know: reveal it, then say whether you knew it. A missed one comes back (src/lib/review.ts).
+import type { NumberCard } from '../lib/puzzles';
+interface Props { c: NumberCard; hidden?: boolean }
+const { c, hidden = false } = Astro.props;
+const fmt = (n: number) => (Math.abs(n) >= 1e7 || (Math.abs(n) < 0.01 && n !== 0) ? n.toExponential(2).replace('e+', ' × 10^') : n.toLocaleString('en-US', { maximumSignificantDigits: 4 }));
+---
+<div class="num-card" data-num-card data-card={c.id} hidden={hidden}>
+    <p class="num-q">{c.q}</p>
+    <button type="button" class="pz-reveal" data-num-reveal>Show the answer</button>
+    <div class="num-result" data-num-result hidden>
+        <p class="num-a">{fmt(c.answer)} {c.unit}</p>
+        <p class="num-how">{c.how}</p>
+        <p class="num-src">Source: {c.source}</p>
+        <p class="num-knew"><button type="button" class="pz-reveal" data-num-knew="yes">I knew it</button><button type="button" class="pz-reveal" data-num-knew="no">Ask me again</button></p>
+    </div>
+</div>

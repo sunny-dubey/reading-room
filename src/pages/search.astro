@@ -5,7 +5,7 @@ const EXAMPLES = ['idempotency', 'raft', 'queueing', 'caching', 'load balancing'
 ---
 <Base title="Search">
     <div class="narrow">
-        <header class="page-head"><h1>Search</h1><p class="lead">Paths, Roadmap topics, the Canon and recent articles.</p></header>
+        <header class="page-head"><h1>Search</h1><p class="lead">Paths, Roadmap topics, the Canon, incidents and recent articles.</p></header>
         <label class="tile search-box">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="q" class="search-input" type="search" placeholder="idempotency, raft, evals, queueing…" autocomplete="off" autofocus aria-label="Search" />
@@ -59,14 +59,14 @@ const EXAMPLES = ['idempotency', 'raft', 'queueing', 'caching', 'load balancing'
                 else return { d, score: 0 };
             }
             // Topics and foundations first when equally relevant: they're the map, articles are the territory.
-            score += ({ path: 2, topic: 1.5, canon: 1 } as Record<string, number>)[d.kind] ?? 0;
+            score += ({ path: 2, area: 2, topic: 1.5, canon: 1 } as Record<string, number>)[d.kind] ?? 0;
             return { d, score };
         }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
         examples.hidden = scored.length > 0;
         status.textContent = scored.length ? `${scored.length} result${scored.length === 1 ? '' : 's'}`
             : `Nothing matches “${input.value.trim()}”. ${terms.length > 1 ? 'Every word has to match, so try just one of them' : 'Check the spelling, or try a shorter or broader word'}.`;
         list.innerHTML = scored.map(({ d }) => {
-            const ext = d.kind !== 'topic' && d.kind !== 'path';
+            const ext = !['topic', 'path', 'area'].includes(d.kind);
             return `<li class="tile hoverable k-${d.kind}"><div class="row"><span class="kind">${d.kind}</span>
                 <a class="row-title stretched" href="${esc(d.href)}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(d.title)}${ext ? ' ↗' : ''}</a></div>
                 <p class="row-blurb">${esc(snippet(d.text, terms[0]))}</p></li>`;

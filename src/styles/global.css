@@ -2268,3 +2268,43 @@ main:focus { outline: none; }
 .path-build { padding: 22px; border-radius: var(--r-lg); background: var(--tile); }
 .path-build p { margin: 8px 0 0; font-size: 16px; line-height: 1.55; } .path-build h3 { margin: 0; font: 650 19px/1.3 var(--sans); }
 .rm-path { margin: 6px 0 12px; font-size: 15px; } .rm-path a { font-weight: 650; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; } .rm-path span { font-size: 13px; color: var(--muted); }
+
+/* ---------- Coming back (2026-12-28): the next step on the home page, missed puzzles, area pages, the outage library ---------- */
+.home-back { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; padding: 24px 0 0; }
+.home-back[hidden], .home-back a[hidden], .retry-line[hidden] { display: none; }
+.home-back a { display: grid; gap: 3px; padding: 15px 18px; border-radius: var(--r-md); background: var(--tile); color: var(--fg); text-decoration: none; }
+.home-back a:hover { background: var(--tile-2); }
+.home-back small { font: 500 14px/1.35 var(--sans); color: var(--muted); }
+.home-back b { font: 650 18px/1.3 var(--sans); letter-spacing: -.01em; }
+.home-back a:hover b, .retry-line a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.retry-line { margin: 0 0 18px; font-size: 16px; line-height: 1.5; }
+.retry-line a { color: var(--ed-accent); font-weight: 600; }
+.pz-retry { font: 500 14px/1.4 var(--sans); color: var(--ed-accent); }
+.retry-box .num-card { align-content: start; padding-top: 14px; border-top: 1px solid var(--border-2); }
+.num-knew { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.rm-open { margin: 10px 0 6px; font-size: 16px; }
+.rm-open a { font-weight: 600; color: var(--ed-accent); }
+a.rm-topic-name { width: fit-content; text-decoration: none; }
+a.rm-topic-name:hover, .rm-open a:hover, .area-goal a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.area-goal { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0 0 22px; font-size: 16px; }
+.area-goal a { color: var(--ed-accent); font-weight: 600; text-decoration: none; }
+.area-page section { margin-bottom: 40px; }
+.area-page .rm-group + .rm-group { margin-top: 28px; }
+.area-page .rm-group-title { margin: 0 0 6px; font: 650 19px/1.3 var(--sans); letter-spacing: -.014em; color: var(--fg); }
+.area-page .rm-topic { padding: 14px 0; scroll-margin-top: 80px; }
+.area-page .rm-topic-name { font-weight: 600; }
+.area-page .rm-links a { padding: 6px 0; }
+.area-puzzles { display: grid; gap: 30px; }
+.area-puzzles details .pz { margin-top: 30px; }
+.area-puzzles h2, .broke-page section > h2 { margin: 0; font: 700 23px/1.2 var(--sans); letter-spacing: -.02em; }
+.broke-page section { margin: 0 0 42px; scroll-margin-top: 80px; }
+.broke-lesson { margin: 6px 0 8px; font-size: 16px; line-height: 1.5; color: var(--muted); }
+.broke-lesson a { color: var(--ed-accent); font-weight: 600; white-space: nowrap; }
+.broke-list { list-style: none; margin: 0; padding: 0; }
+.broke-list li { padding: 14px 0; border-top: 1px solid var(--border); }
+.broke-list li > a { font: 600 17px/1.35 var(--sans); color: var(--fg); text-decoration: none; }
+.broke-list li > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.broke-list p { margin: 4px 0; font-size: 16px; line-height: 1.5; color: var(--muted); }
+.broke-list span { font-size: 13px; color: var(--faint); }
+.retry-box { margin-bottom: 34px; }
+.num-knew[hidden] { display: none; }

@@ -987,3 +987,546 @@
   answer: 1
   explain: Percentiles aren't linear. Even with equal traffic, the average of p99s isn't the p99 of the combined data. Merge histograms or sketches (HDR, t-digest) and compute from those.
   read: topic:percentiles-tails
+
+# ---------- For the goal paths (2026-12-28): each answer computed, simulated or run ----------
+- id: est-sticky-sessions
+  type: estimate
+  title: Logged in, for now
+  prompt: Four app servers each keep login sessions in their own memory. A load balancer sends every request to a random server. You log in on one of them. What is the chance, in percent, that your next three requests all reach the server that knows you?
+  unit: "%"
+  answer: 1.6
+  hint: Each request has a one in four chance.
+  explain: (1/4)³ is about 1.6%. Keep the session somewhere every server can read, or in a signed cookie, and it stops mattering which server answers.
+  proof: 0.25 ^ 3 × 100 = 1.56
+  read: topic:stateless-services
+
+- id: sc-hit-rate
+  type: scenario
+  title: One percent of a cache
+  prompt: A cache answers 99% of 10,000 requests a second; the rest go to the database. After a change the hit rate is 98%. What happens to the database?
+  options:
+    - Its load goes up by about 1%
+    - Its load doubles
+    - Nothing you would notice, 98% is still excellent
+  answer: 1
+  explain: The database sees the misses. They went from 1% to 2% of requests, so from 100 to 200 a second. Watch the miss rate, not the hit rate.
+  proof: 10,000 × 0.01 = 100; 10,000 × 0.02 = 200
+  read: topic:what-is-caching
+
+- id: sc-random-balancing
+  type: scenario
+  title: A thousand requests, a thousand servers
+  prompt: You send 1,000 requests to 1,000 servers, each to a server picked at random. How many does the busiest server usually get?
+  options:
+    - One or two, it evens out
+    - Five or six
+    - About thirty
+  answer: 1
+  hint: How often does the same number come up twice when you pick at random?
+  explain: Random isn't even. Picking two servers at random and using the less busy one brings the worst case down to three, which is why many load balancers do that.
+  proof: Simulated 400 times. The busiest got 5 or 6 in 359 runs; with the best of two, 3 in 395 runs.
+  read: topic:what-is-load-balancing
+
+- id: est-ten-services
+  type: estimate
+  title: Ten calls to draw one page
+  prompt: A page needs ten services, one after another, and each one works 99.9% of the time. For how many minutes in a 30-day month is the page broken?
+  unit: minutes
+  answer: 430
+  hint: The page works only when all ten do.
+  explain: 0.999¹⁰ is about 99.0%, so the page is broken 1% of the time, or roughly 7 hours. One program calling its own functions doesn't pay this.
+  proof: (1 − 0.999^10) × 43,200 = 430
+  read: topic:monolithic-architecture
+
+- id: sc-save-then-publish
+  type: scenario
+  title: Saved, but nobody heard
+  prompt: "A service saves an order to its database, then publishes an \"order placed\" event for the shipping service. It crashes between the two and restarts. What is true now?"
+  options:
+    - Neither happened, because the crash undid both
+    - The order exists and shipping never hears about it
+    - The message broker notices the missing event and asks for it
+  answer: 1
+  explain: The database and the broker don't share a transaction. Write the event to a table in the same transaction as the order and send it from there afterwards; this is called an outbox.
+  proof: "Three places to crash: before the save (nothing happened), between (order, no event), after both (fine)."
+  read: topic:event-driven-architecture
+
+- id: est-replica-lag
+  type: estimate
+  title: The leader dies, 200 ms ahead
+  prompt: A database takes 500 writes a second and copies them to a follower that runs 200 ms behind. The leader's disk is destroyed and the follower takes over. About how many confirmed writes are gone?
+  unit: writes
+  answer: 100
+  explain: Everything confirmed in the last 200 ms had not been copied yet. If that is unacceptable, wait for a follower before confirming a write, and accept slower writes.
+  proof: 500 × 0.2 = 100
+  read: topic:leader-follower-replication
+
+- id: est-add-a-shard
+  type: estimate
+  title: One more shard
+  prompt: Rows live on shard number (id mod 4). You add a fifth shard and switch to (id mod 5). What percentage of rows must move?
+  unit: "%"
+  answer: 80
+  tolerance: 1.15
+  hint: Which ids give the same answer both times? Look at 0 to 19.
+  explain: Only ids whose remainder is the same for 4 and 5 stay, which is 4 in every 20. Consistent hashing would move about 20%, just enough to fill the new shard.
+  proof: Counted for ids 0 to 99,999. 80,000 change shard.
+  read: topic:sharding-and-partitioning
+
+- id: sc-four-node-raft
+  type: scenario
+  title: Is four safer than three?
+  prompt: A Raft cluster has three machines. You add a fourth to survive more failures. How many can fail now with the cluster still working?
+  options:
+    - Two
+    - Still only one
+    - None until you add a fifth
+  answer: 1
+  explain: A majority of four is three, so losing two stops it, exactly as with three machines. Clusters have odd sizes because the even one costs more and survives no more.
+  proof: n − (⌊n/2⌋ + 1) for n = 3, 4, 5 gives 1, 1, 2.
+  read: topic:raft
+
+- id: sc-safe-to-repeat
+  type: scenario
+  title: Which one can you send twice?
+  prompt: A request times out and you don't know whether it worked. The balance was 100. Which of these is safe to send again?
+  options:
+    - "`balance = balance - 10`"
+    - "`balance = 90`"
+    - "`INSERT INTO payments (amount) VALUES (10)`"
+  answer: 1
+  explain: Setting a value twice leaves the same value. Subtracting twice gives 80, and inserting twice records two payments. Give the other two a unique request ID that the server checks first.
+  proof: Applied each twice. The balance was 90 for the second and 80 for the first; the third left two rows.
+  read: topic:idempotency
+
+- id: est-agent-tokens
+  type: estimate
+  title: An agent rereads everything
+  prompt: An agent starts with 2,000 tokens of instructions. Each of its 20 steps adds 1,000 tokens, and every step sends the whole conversation again. How many input tokens is that in total, without caching?
+  unit: tokens
+  answer: 230000
+  hint: The first step sends 2,000, the second 3,000.
+  explain: The conversation only ever reaches 22,000 tokens, but you pay to send it 20 times. This is why agents trim or summarise their history, and why prompt caching matters.
+  proof: Sum of 2,000 + 1,000k for k = 0 to 19 = 230,000
+  read: topic:working-memory
+
+- id: bug-agent-amnesia
+  type: bug
+  title: The agent that never learns
+  prompt: This agent calls the same tool again and again until it hits the step limit. Click the line at fault.
+  lang: python
+  code: |
+    history = [question]
+    for step in range(50):
+        action = model(history)
+        if action == "done":
+            break
+        result = run_tool(action)
+        history.append(action)
+  answer: [7]
+  hint: What does the model see on the second step that it didn't see on the first?
+  explain: The history gets the action but never the result, so the model still doesn't know the answer and asks again. Append the result too.
+  fix: |
+    history.append(action)
+    history.append(result)
+  proof: Ran with a stand-in model that stops once it sees the result. 50 tool calls as written, 1 with the fix.
+  read: topic:react-architecture
+
+- id: bug-approve-then-ask-again
+  type: bug
+  title: Approved one thing, ran another
+  prompt: A person must approve every command before the agent runs it. One approved `ls`, and the data was deleted. Click the line at fault.
+  lang: python
+  code: |
+    def next_step(model, person):
+        command = model.suggest()
+        if person.approves(command):
+            run(model.suggest())
+        else:
+            stop()
+  answer: [4]
+  explain: It asks the model again after the approval, and a model can answer differently each time. Run exactly the text that was approved.
+  fix: |
+    run(command)
+  proof: Ran with a model that says `ls` and then `rm -rf data`. The delete ran as written; `ls` ran with the fix.
+  read: topic:human-in-the-loop
+
+- id: est-70b-memory
+  type: estimate
+  title: Will it fit?
+  prompt: A model has 70 billion parameters, each stored in 16 bits. How many gigabytes is that before it has read a single word?
+  unit: GB
+  answer: 140
+  hint: 16 bits is two bytes.
+  explain: Two bytes each makes 140 GB, more than one 80 GB card holds. Stored in 4 bits it is 35 GB, which is why people quantize models.
+  proof: 70e9 × 2 / 1e9 = 140
+  read: topic:what-are-large-language-models
+
+- id: cx-first-merge
+  type: complexity
+  title: The first thing a tokenizer learns
+  prompt: "A byte-pair tokenizer starts from single letters and merges the pair that occurs most often. Its text is: hug hug pug hugs. Which pair does it merge first?"
+  options:
+    - h and u
+    - u and g
+    - g and s
+  answer: 1
+  explain: "\"ug\" occurs four times and \"hu\" three. Frequent pieces become single tokens and rare words stay in pieces, which is why a model can struggle to count letters."
+  proof: Counted. ug 4, hu 3, pu 1, gs 1.
+  read: topic:tokens-and-vocabulary
+
+- id: cx-cosine-or-dot
+  type: complexity
+  title: Which one is closer?
+  prompt: "Your query is the vector (1, 1). Document A is (1, 1) and document B is (10, 0). Which comes first?"
+  options:
+    - A with both dot product and cosine similarity
+    - A with cosine similarity, B with dot product
+    - B with both
+  answer: 1
+  hint: One of the two ignores length.
+  explain: Cosine only looks at direction, and A points exactly the same way. Dot product also rewards length, so the long vector wins. If your vectors all have length 1, the two agree.
+  proof: "Dot product: A 2, B 10. Cosine: A 1.0, B 0.71."
+  read: topic:embeddings
+
+- id: est-attention-scores
+  type: estimate
+  title: Every word looks at every word
+  prompt: In plain self-attention each token is compared with every token. For a prompt of 8,000 tokens, how many million scores does one head compute in one layer?
+  unit: million
+  answer: 64
+  explain: 8,000 × 8,000 is 64 million, for each head in each layer. Double the prompt and it is four times as many. A model that only looks backwards needs about half.
+  proof: 8000² / 1e6 = 64
+  read: topic:multi-head-attention
+
+- id: cx-temperature
+  type: complexity
+  title: Turning up the temperature
+  prompt: A model scores two next words 2 and 1. At temperature 1 it picks the first about 73% of the time. What happens at temperature 2?
+  options:
+    - It picks the first more often, about 88%
+    - It picks the first less often, about 62%
+    - Nothing changes, the order is the same
+  answer: 1
+  hint: The scores are divided by the temperature before they become probabilities.
+  explain: The scores become 1 and 0.5, which are closer together, so the choice is more even. A temperature of 0.5 pushes them apart and gives 88%.
+  proof: "e^(2/T) / (e^(2/T) + e^(1/T)): 88.1% at 0.5, 73.1% at 1, 62.2% at 2."
+  read: topic:temperature-and-sampling
+
+- id: est-one-token-at-a-time
+  type: estimate
+  title: Waiting for the last word
+  prompt: A model writes 50 tokens a second and your answer is 800 tokens long. How many seconds until it is finished?
+  unit: seconds
+  answer: 16
+  explain: Each token needs the one before it, so one answer can't be split across machines to finish sooner. Showing words as they come is why it doesn't feel like 16 seconds.
+  proof: 800 / 50 = 16
+  read: topic:autoregressive-generation
+
+- id: sc-composite-index
+  type: scenario
+  title: The index that didn't help
+  prompt: "A table has one index, on (country, created_at). Which query has to read the whole table?"
+  options:
+    - "`WHERE country = 'IN'`"
+    - "`WHERE country = 'IN' AND created_at > 9000`"
+    - "`WHERE created_at > 9000`"
+  answer: 2
+  hint: Think of a phone book sorted by surname, then first name.
+  explain: The index is sorted by country first, so recent dates are scattered through it. Searching by date alone needs an index that starts with the date.
+  proof: SQLite's query plan says SEARCH USING INDEX for the first two and SCAN for the third.
+  read: topic:indexing
+
+- id: bug-half-a-transfer
+  type: bug
+  title: Fifty that went nowhere
+  prompt: The program crashed during a transfer. One account lost 50 and the other never got it. Click the line at fault.
+  lang: python
+  code: |
+    def transfer(db, a, b, amount):
+        db.execute("UPDATE acc SET balance = balance - ? WHERE id = ?", (amount, a))
+        db.commit()
+        db.execute("UPDATE acc SET balance = balance + ? WHERE id = ?", (amount, b))
+        db.commit()
+  answer: [3]
+  explain: The first commit makes the withdrawal permanent on its own. Without it both updates are one transaction, and a crash between them undoes the first.
+  fix: |
+    db.execute("UPDATE acc SET balance = balance - ? WHERE id = ?", (amount, a))
+    db.execute("UPDATE acc SET balance = balance + ? WHERE id = ?", (amount, b))
+    db.commit()
+  proof: Crashed it before the second update, in SQLite. The balances were 50 and 0 as written, 100 and 0 with the fix.
+  read: topic:transactions
+
+- id: sc-two-doctors
+  type: scenario
+  title: Nobody on call
+  prompt: Two doctors are on call and at least one must be. Both ask to leave at the same moment. Each transaction sees two on call and removes its own doctor. The database uses snapshot isolation. What happens?
+  options:
+    - The second one fails, because the first changed the count
+    - Both succeed and nobody is on call
+    - They wait for each other forever
+  answer: 1
+  explain: They changed different rows, so snapshot isolation sees no conflict. This is write skew. Use serializable isolation, or lock the rows you based the decision on.
+  proof: Tried all 6 orders of two reads and two writes. In the 4 where they overlap, nobody is left.
+  read: topic:isolation-levels
+
+- id: sc-log-first
+  type: scenario
+  title: Why the log goes first
+  prompt: A database changes a page on disk, and only then writes the change to its log. The power fails between the two. What is wrong after the restart?
+  options:
+    - Nothing, the page has the new data
+    - The page may hold half of an unfinished transaction, and nothing says how to undo it
+    - The log replays the change a second time
+  answer: 1
+  explain: The log is how the database knows what to redo and what to undo. Written first, every changed page has a record explaining it; that is the "ahead" in write-ahead logging.
+  proof: Tried a crash at every point. Only the order page, then log leaves a changed page with no record.
+  read: topic:write-ahead-logging-wal
+
+- id: est-btree-levels
+  type: estimate
+  title: A billion keys away
+  prompt: Each page of a B-tree index points to 200 others. How many levels does it take to find one key among a billion?
+  unit: levels
+  answer: 4
+  tolerance: 1.2
+  hint: 200 × 200 × 200 is 8 million.
+  explain: Three levels reach 8 million keys and four reach 1.6 billion. The top levels stay in memory, so a lookup is often a single disk read.
+  proof: log(1e9) / log(200) = 3.9, rounded up
+  read: topic:storage-engines
+
+- id: est-three-and-a-half-nines
+  type: estimate
+  title: The price of 99.95%
+  prompt: You promise 99.95% availability. How many minutes may you be down in a 30-day month?
+  unit: minutes
+  answer: 21.6
+  explain: 0.05% of 43,200 minutes. One slow rollback can use it all, which is why teams agree in advance what they stop doing when it runs out.
+  proof: 0.0005 × 43,200 = 21.6
+  read: topic:high-availability
+
+- id: est-two-servers-one-balancer
+  type: estimate
+  title: Two of everything, almost
+  prompt: Two servers, each up 99% of the time and failing independently, sit behind one load balancer that is up 99.9%. How many hours a year is the service down?
+  unit: hours
+  answer: 9.6
+  hint: Work out the pair first. How often are both down?
+  explain: The pair is down only 0.01% of the time, under an hour a year. The single load balancer adds nearly nine. Redundancy is only as good as the part you have one of.
+  proof: (1 − 0.9999 × 0.999) × 8,760 = 9.6
+  read: topic:redundancy
+
+- id: est-retry-pileup
+  type: estimate
+  title: Three tries, three times
+  prompt: A calls B, B calls C, and C calls a database. Each of them tries up to three times. The database is down. How many calls does it get for one request to A?
+  unit: calls
+  answer: 27
+  tolerance: 1.2
+  explain: Each layer multiplies the tries of the one above, 3 × 3 × 3. Retry in one layer only, and stop when most calls are failing.
+  proof: 3^3 = 27
+  read: topic:timeout-management
+
+- id: bug-breaker-never-forgets
+  type: bug
+  title: The breaker that remembers everything
+  prompt: This circuit breaker should open after five failures in a row. It opens every day on a service that works 99% of the time. Click the line at fault.
+  lang: python
+  code: |
+    def call(self, request):
+        if self.failures >= 5:
+            raise CircuitOpen()
+        try:
+            return self.service(request)
+        except ServiceError:
+            self.failures += 1
+            raise
+  answer: [5]
+  hint: What should a success do to the count?
+  explain: Nothing ever sets the count back to zero, so five failures spread over days look like five in a row. Reset it when a call succeeds.
+  fix: |
+    result = self.service(request)
+    self.failures = 0
+    return result
+  proof: Ran 1,000 calls with one failure in every 100. It opened after 401 calls as written and never with the fix.
+  read: topic:circuit-breaker-pattern
+
+- id: est-slow-dependency
+  type: estimate
+  title: Slow is worse than down
+  prompt: A service has 200 threads. Each request waits for a dependency that usually takes 50 ms, so it can serve 4,000 a second. The dependency slows to 5 seconds. How many requests a second can it serve now?
+  unit: req/s
+  answer: 40
+  explain: Every thread is stuck for 5 seconds, so 200 / 5. Pages that never needed the dependency go down as well. A short timeout and a simpler answer without it keep the rest alive.
+  proof: 200 / 0.05 = 4,000; 200 / 5 = 40
+  read: topic:graceful-degradation
+
+- id: est-restore-time
+  type: estimate
+  title: The backup is fine. Now what?
+  prompt: Your 4 TB database is gone and the backup is good. It copies back at 200 MB a second. How many hours before you can even start the database?
+  unit: hours
+  answer: 5.6
+  explain: 20,000 seconds, and then it still has to replay the log. A backup tells you what you can recover; only a timed practice restore tells you how long you're down.
+  proof: 4e12 / 200e6 / 3600 = 5.56
+  read: topic:backup-and-restore
+
+- id: sc-cafe-wifi
+  type: scenario
+  title: What the café can see
+  prompt: "You open https://clinic.example/results?id=42 on a café's wifi, in a browser without encrypted client hello. What can the person running the wifi read?"
+  options:
+    - Nothing at all
+    - The name clinic.example, but not the page or the id
+    - The whole address, but not what the page says
+  answer: 1
+  explain: The site's name is sent unencrypted while the connection is set up, so the server knows which certificate to use. The path, the id and the page are encrypted.
+  proof: Built a TLS first message in Python for clinic.example and found the name in it as plain bytes.
+  read: topic:http-and-https
+
+- id: bug-someone-elses-invoice
+  type: bug
+  title: Someone else's invoice
+  prompt: A customer changed the number in the address and saw another customer's invoice. Click the line that should have stopped it.
+  lang: python
+  code: |
+    def get_invoice(user, invoice_id):
+        if user is None:
+            return 401
+        invoice = db.get(invoice_id)
+        if invoice is None:
+            return 404
+        return invoice
+  answer: [5]
+  hint: It checks who you are. What doesn't it check?
+  explain: Being logged in is authentication; being allowed to see this invoice is authorization, and nothing here checks it. Compare the owner, and answer 404 so nobody learns which numbers exist.
+  fix: |
+    if invoice is None or invoice.owner != user.id:
+        return 404
+  proof: Asked for user 2's invoice as user 1. It came back as written; 404 with the fix.
+  read: topic:authentication-and-authorization
+
+- id: bug-sql-by-hand
+  type: bug
+  title: A name with a quote in it
+  prompt: "Somebody searched for `x' OR '1'='1` and got every user. Click the line at fault."
+  lang: python
+  code: |
+    def find_user(db, name):
+        name = name.strip()
+        query = f"SELECT * FROM users WHERE name = '{name}'"
+        return db.execute(query).fetchall()
+  answer: [3]
+  explain: The text becomes part of the query, so the quote ends the name and the rest is read as SQL. Send the value separately and it can only ever be a value.
+  fix: |
+    query = "SELECT * FROM users WHERE name = ?"
+    return db.execute(query, (name,)).fetchall()
+  proof: Ran in SQLite with two users. 2 rows as written, 0 with the fix.
+  read: topic:sec-sql-injection
+
+- id: bug-hello-script
+  type: bug
+  title: Hello, script
+  prompt: A visitor put a script in their profile and it ran for everyone who opened the page. Click the line at fault.
+  lang: python
+  code: |
+    from html import escape
+
+    def profile(user):
+        return (
+            f"<h1>{escape(user.name)}</h1>"
+            f"<p>{user.bio}</p>"
+            f"<small>{escape(user.city)}</small>"
+        )
+  answer: [6]
+  explain: The bio goes into the page as it was typed, so a script tag in it is a real script. Escape it like the others, or use a template that escapes by default.
+  fix: |
+    f"<p>{escape(user.bio)}</p>"
+  proof: Rendered a bio containing a script tag. The tag was in the page as written and not with the fix.
+  read: topic:sec-xss
+
+- id: est-frozen-server
+  type: estimate
+  title: The second your test didn't see
+  prompt: A load test sends a request every 10 ms, but waits for each answer before sending the next. The server freezes for one second. The test records one slow request. How many should have been sent during that second?
+  unit: requests
+  answer: 100
+  explain: Real users don't wait for each other, so about 100 would have been stuck. The test records one and the percentiles look wonderful. This is called coordinated omission.
+  proof: 1 s / 0.010 s = 100
+  read: topic:hft-latency-measure
+
+- id: est-columns-first
+  type: estimate
+  title: The wrong way through a table
+  prompt: A large table of 4-byte numbers is stored row by row, and memory arrives in 64-byte lines. Reading along the rows fetches each line once. Reading down the columns fetches one for every number. How many times more fetches is that?
+  unit: times
+  answer: 16
+  tolerance: 1.2
+  explain: One line holds 16 numbers. Along a row you use all 16; down a column you use one and move on, and in a large table the line is gone before you come back.
+  proof: 64 / 4 = 16
+  read: topic:hft-cache-hierarchy
+
+- id: adv-false-sharing
+  type: bug
+  level: advanced
+  title: Two counters, one line
+  prompt: Two threads each update their own counter and never touch the other's. Together they are far slower than one alone. Click the declaration that needs to change.
+  lang: cpp
+  code: |
+    struct Stats {
+        // written by the sender thread
+        std::atomic<long> sent{0};
+        // written by the receiver thread
+        std::atomic<long> received{0};
+    };
+  answer: [3, 5]
+  hint: How far apart are they in memory?
+  explain: They sit in the same cache line, and only one core can write a line at a time, so it bounces between the two. Put them on separate lines.
+  fix: |
+    std::atomic<long> sent{0};
+    alignas(128) std::atomic<long> received{0};
+  proof: Timed 50 million updates per thread on an Apple laptop, three times. About 0.5 s as written, 0.08 s apart.
+  read: topic:hft-false-sharing
+
+- id: est-branch-misses
+  type: estimate
+  title: The price of a wrong guess
+  prompt: A loop has one unpredictable branch, so the processor guesses wrong half the time. A wrong guess costs 15 cycles at 3 GHz. How many seconds do the wrong guesses add over 100 million rounds?
+  unit: seconds
+  answer: 0.25
+  explain: 50 million misses at 5 nanoseconds each. Sort the data so the branch is predictable, or replace the branch with arithmetic.
+  proof: 100e6 × 0.5 × 15 / 3e9 = 0.25
+  read: topic:hft-branch-simd
+
+- id: adv-publish-too-early
+  type: bug
+  level: advanced
+  title: The message that wasn't there yet
+  prompt: One thread pushes and another pops. Once in a while the reader gets an old message. Click the line at fault.
+  lang: cpp
+  code: |
+    bool push(Message m) {
+        size_t h = head.load(std::memory_order_relaxed);
+        if (h - tail.load(std::memory_order_acquire) == N) return false;
+        head.store(h + 1, std::memory_order_release);
+        buffer[h % N] = m;
+        return true;
+    }
+  answer: [4]
+  hint: When does the reader find out there is something to read?
+  explain: Moving head tells the reader the slot is ready, and here that happens before the message is in it. Write the message first, then publish it.
+  fix: |
+    buffer[h % N] = m;
+    head.store(h + 1, std::memory_order_release);
+  proof: Tried every point at which the reader can run between the two steps. It can read an empty slot as written and never with the fix.
+  read: topic:hft-spsc-queue
+
+- id: est-packet-budget
+  type: estimate
+  title: Sixty-seven of what?
+  prompt: A 10 Gbit/s link is full of the smallest packets, 64 bytes each plus 20 bytes of gap and preamble. How many nanoseconds do you have for each one?
+  unit: ns
+  answer: 67
+  explain: 672 bits at 10 bits a nanosecond. One trip to main memory takes about 100, so going through the kernel for every packet is out of the question.
+  proof: 84 × 8 / 10 = 67.2
+  read: topic:hft-kernel-bypass

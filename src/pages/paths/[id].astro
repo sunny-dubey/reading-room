@@ -21,7 +21,7 @@ if (!puzzle) throw new Error(`[paths] ${path.id}: unknown puzzle "${path.puzzle}
 const KIND: Record<string, string> = { article: 'Article', docs: 'Docs', video: 'Video', podcast: 'Podcast', course: 'Course', game: 'Game', book: 'Book chapter', paper: 'Paper' };
 ---
 <Base title={path.title} description={path.promise} accent="reading">
-    <div class="rd calm path-page" data-path>
+    <div class="rd calm path-page" data-path={path.id}>
         <ReadingMast compact title={path.title} sub={`${path.promise} ${path.steps.length} steps, about ${duration(path.minutes)} of reading, then a puzzle and something to build.`}>
             <div class="rm-overall">
                 <span class="bar"><span data-path-bar style="width:0%"></span></span>
@@ -87,6 +87,9 @@ const KIND: Record<string, string> = { article: 'Article', docs: 'Docs', video: 
         a.href = `#${todo.id}`; a.textContent = todo.querySelector('h3')!.textContent;
         next.append('Next: ', a);
     };
-    boxes.forEach(b => b.addEventListener('change', () => { setProgress('learned', b.dataset.step!, b.checked); paint(); }));
+    // The home page continues the path you last ticked or read from.
+    const using = () => { try { localStorage.setItem('path:last', document.querySelector<HTMLElement>('[data-path]')!.dataset.path!); } catch {} };
+    document.querySelectorAll('.path-read a').forEach(a => a.addEventListener('click', using));
+    boxes.forEach(b => b.addEventListener('change', () => { using(); setProgress('learned', b.dataset.step!, b.checked); paint(); }));
     paint();
 </script>

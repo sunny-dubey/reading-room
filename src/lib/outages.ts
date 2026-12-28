@@ -303,7 +303,7 @@ async function build() {
     }).sort((a, b) => b.major - a.major || b.count - a.count);
 
     return {
-        now, incidents, cases, reliability, status: status.sort((a, b) => a.name.localeCompare(b.name)),
+        now, incidents, cases, lessons: incidents.filter(lesson), reliability, status: status.sort((a, b) => a.name.localeCompare(b.name)),
         stats: { ongoing: incidents.filter(i => i.ongoing).length, explained: incidents.filter(i => i.cause || i.rca).length },
     };
 }
