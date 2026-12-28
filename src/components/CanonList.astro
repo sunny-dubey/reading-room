@@ -1,16 +1,19 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-interface Props { items: CollectionEntry<'canon'>[]; track: string; }
-const { items, track } = Astro.props;
+// `bare`: on /canon/ the track's own heading sits above the list, so the title and intro are left out.
+interface Props { items: CollectionEntry<'canon'>[]; track: string; bare?: boolean; }
+const { items, track, bare = false } = Astro.props;
 const total = items.reduce((a, x) => a + x.data.minutes, 0);
 const hours = (m: number) => m >= 90 ? `${Math.round(m / 60)} h` : `${m} min`;
 ---
 <section class="canon" data-canon-track={track}>
     <header class="canon-head">
-        <div>
-            <h2>The Canon</h2>
-            <p>Foundational reads, in order. Tick them off as you go. About {hours(total)} in total.</p>
-        </div>
+        {bare ? <p>About {hours(total)} in total</p> : (
+            <div>
+                <h2>The Canon</h2>
+                <p>Foundational reads, in order. Tick them off as you go. About {hours(total)} in total.</p>
+            </div>
+        )}
         <div class="canon-progress" aria-live="polite">
             <span data-canon-count>0 / {items.length}</span>
             <span class="bar"><span data-canon-bar style="width:0%"></span></span>

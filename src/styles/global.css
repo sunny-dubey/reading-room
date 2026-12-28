@@ -299,10 +299,20 @@ a.tile:hover, .tile.hoverable:hover { border-color: color-mix(in srgb, var(--acc
 }
 
 /* ---------- Search ---------- */
-.search-box { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 6px 8px 6px 18px; border-radius: 999px; margin-bottom: 18px; }
+.search-box.tile { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 6px 8px 6px 18px; border-radius: 999px; margin-bottom: 18px; }
 .search-box svg { width: 18px; height: 18px; color: var(--faint); flex: none; }
 .search-input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 0; border: 0; background: none; color: var(--fg); outline: none; }
-#status { font: 12.5px var(--mono); color: var(--faint); margin: 0 4px 12px; }
+.search-box .search-input:focus-visible { outline: none; }
+.search-box:focus-within { outline: 3px solid var(--c-reading); outline-offset: 2px; }
+.search-input::placeholder { color: var(--faint); opacity: 1; }
+#status { font: 14px/1.5 var(--sans); color: var(--muted); margin: 0 4px 12px; outline: none; }
+.search-try { margin: 0 4px 12px; }
+.search-try p { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+.search-try ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.search-try button { min-height: 44px; padding: 0 16px; border: 1px solid var(--border-2); border-radius: 999px; background: none; font: 500 15px var(--sans); color: var(--fg); cursor: pointer; }
+.search-try button:hover { background: var(--tile); }
+#results .kind { font: 500 13px var(--sans); color: var(--faint); }
+@media (max-width: 700px) { #results .row-blurb { font-size: 16px; line-height: 1.5; } }
 
 /* ---------- Footer ---------- */
 .site-footer { max-width: var(--wide); margin: 0 auto; padding: 28px 24px 40px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--faint); }
@@ -456,6 +466,29 @@ a.u { text-decoration: underline; text-underline-offset: 2px; }
 .canon-tracks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: 22px; align-items: start; }
 .canon-track-title { margin: 0 0 10px 4px; font: 600 22px var(--serif); }
 .canon-track-title a { display: inline-flex; align-items: center; }
+
+/* /canon/: the track index, and a list without its own title. Desk pages keep the default look. */
+.canon-index ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 0 28px; margin: 4px 0 30px; padding: 0; }
+.canon-index a { display: flex; align-items: center; gap: 6px; min-height: 44px; border-bottom: 1px solid var(--border); color: var(--fg); }
+.canon-index-t { font: 600 15px/1.3 var(--sans); }
+.canon-index a:hover .canon-index-t { text-decoration: underline; text-underline-offset: 3px; }
+.canon-index-n { margin-left: auto; font-size: 13px; color: var(--faint); white-space: nowrap; }
+.canon-track { scroll-margin-top: 20px; min-width: 0; }
+.canon-tracks .canon-head { align-items: center; }
+.canon-tracks .canon-head p { margin: 0; }
+.canon-tracks .canon-progress { flex-direction: row; align-items: center; gap: 10px; font: 13px var(--sans); font-variant-numeric: tabular-nums; }
+.canon-tracks :is(.canon-check .num, .canon-meta, .kind-tag, .canon-parts li .dim) { font-family: var(--sans); font-size: 13px; }
+.canon-tracks .canon-title { font-size: 16px; line-height: 1.35; }
+.canon-tracks .canon-why { font-size: 15px; line-height: 1.45; }
+@media (max-width: 1099px) { .canon-track { scroll-margin-top: 116px; } }
+@media (max-width: 700px) {
+    .canon-tracks .canon-check input { inset: -8px; width: 42px; height: 42px; }
+    .canon-tracks .canon-title { font-size: 17px; }
+    .canon-tracks .canon-why { font-size: 16px; }
+    .canon-tracks .canon-parts summary { padding: 9px 0; }
+    .canon-tracks .canon-parts li { align-items: center; min-height: 40px; }
+    .canon-tracks .canon-parts label { display: grid; place-items: center; width: 40px; height: 40px; margin-left: -12px; flex: none; }
+}
 
 /* ---------- Concepts & Pulse ---------- */
 
@@ -883,9 +916,13 @@ a.u { text-decoration: underline; text-underline-offset: 2px; }
 .inc > summary::before { content: ''; position: absolute; left: 0; top: 19px; width: 8px; height: 8px; border-radius: 50%; background: #d97706; }
 
 .inc-tags { display: flex; flex-wrap: wrap; gap: 6px; font: 700 12px var(--sans); letter-spacing: 0; }
-.inc-sev { color: #b45309; }
+.inc-sev { --sev: #92400e; color: var(--sev); }
+[data-theme="dark"] .inc-sev { --sev: var(--s-migration); }
+/* Major differs by shape as well as colour. */
+.inc.sev-major .inc-sev { --sev: var(--ed-accent); padding: 0 7px; border: 1px solid currentColor; border-radius: 999px; }
+.inc.sev-major > summary::before { background: var(--s-outage); }
 
-.inc-live { color: #fff; background: var(--s-outage); padding: 1px 6px; border-radius: 4px; }
+.inc-live { color: var(--bg); background: var(--s-outage); padding: 1px 6px; border-radius: 4px; }
 .inc-kind { color: var(--faint); }
 .inc-title { font: 17px/1.3 var(--serif-d); color: var(--fg); }
 .inc-title b { font-weight: 700; }
@@ -918,6 +955,22 @@ a.u { text-decoration: underline; text-underline-offset: 2px; }
     
     .out-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .inc-timeline li { grid-template-columns: 1fr; }
+}
+
+/* Labels at 13px. On phones: reading text at 16px, and a reliability table that fits without scrolling sideways. */
+.outages :is(.inc-tags, .inc-facts dt, .inc-h, .out-rest > summary) { font-size: 13px; }
+.outages :is(.inc-meta, .out-stats span, .side-note, .side-note code, .out-rest-list .bf-date) { font-size: 13px; }
+.outages .out-sources .n { font: 13px var(--sans); font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) {
+    .outages :is(.inc-text, .inc-cause-line, .inc-facts dd) { font-size: 16px; }
+    .outages .out-rest > summary { padding: 12px 0; }
+    .outages .out-rel :is(th, td) { white-space: normal; vertical-align: top; padding-right: 10px; }
+    .outages .out-rel th { font-size: 13px; vertical-align: bottom; }
+    .outages .out-rel td:nth-child(4) { white-space: nowrap; }
+    .outages .out-rel :is(th, td):last-child { padding-right: 0; }
+    .outages .out-rel :is(.out-kind, .out-n) { display: block; margin: 0; font-size: 13px; }
+    /* "Longest" is one outlier per provider: the column to lose on a phone. Wider screens show it. */
+    .outages .out-rel :is(th, td):nth-child(5) { display: none; }
 }
 
 /* ---------- The puzzle page ---------- */
@@ -2079,6 +2132,9 @@ main:focus { outline: none; }
 .sec-mast .cat-dot.big { background: var(--ed-accent); }
 .sec-more { display: grid; gap: 34px; margin-top: 34px; }
 .sec-more .canon { padding: 26px 28px; border: 0; border-radius: var(--r-lg); background: var(--tile); box-shadow: none; }
+.sec-more .canon-title { font-size: 16px; }
+.sec-more .canon-why { font-size: 15px; line-height: 1.45; }
+.sec-more :is(.canon-check .num, .canon-meta, .kind-tag, .canon-progress, .canon-parts li .dim) { font-family: var(--sans); font-size: 13px; }
 .sec-sources ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 4px 32px; font-size: 14px; }
 .light-reads > summary.fp-band-h { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; font-size: 19px; color: var(--fg); }
 @media (min-width: 900px) { .sec-more .canon-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; } }
@@ -2122,6 +2178,10 @@ main:focus { outline: none; }
 .calm .su-target-list { gap: 12px; }
 .calm .su-target-list .su-t { background: var(--tile); }
 
+.su-page :is(.fp-band, #launches) { scroll-margin-top: 20px; }
+.su-page :is(.su-t-how b, .su-t-why b, .side-note, .biz-meta, .biz-meta *) { font-size: 13px; }
+@media (max-width: 1099px) { .su-page :is(.fp-band, #launches) { scroll-margin-top: 116px; } }
+
 /* Today's summary: the item, then where it's from on its own line. */
 .dg-meta { font-size: 13px; }
 
@@ -2153,6 +2213,7 @@ main:focus { outline: none; }
     .rm-links a { padding: 8px 0; }
     /* Tap targets */
     .out-kinds button, .tmap-legend button, .desk-chip { min-height: 40px; padding-inline: 14px; font-size: 14px; }
+    .su-jump a { display: inline-flex; align-items: center; min-height: 44px; }
     .calm .desk-index a { padding: 10px 0; }
     :is(.desk-pick, .qotd-hint, .pz-hint) summary { display: list-item; list-style-position: inside; width: fit-content; } /* keeps the arrow */
     .web-pz.compact .web-tick { margin-top: 10px; }
@@ -2166,6 +2227,8 @@ main:focus { outline: none; }
     .site-footer a { padding-block: 9px; }
     .foot-map div { gap: 0; }
     .sec-more .canon { padding: 18px 16px; }
+    .sec-more .canon-why { font-size: 16px; }
+    .sec-more .canon-check input { inset: -8px; width: 42px; height: 42px; }
     .sec-sources a { padding: 8px 0; }
     .web-main a, .web-src-about a { padding-block: 8px; }
     .practice-links a { padding: 8px 14px; }
