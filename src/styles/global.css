@@ -1302,18 +1302,6 @@ body { font-size: 15px; line-height: 1.5; }
 
 
 /* ---------- /markets/ ---------- */
-.mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px 22px; }
-.mk { border-top: 2px solid var(--fg); padding-top: 6px; display: grid; gap: 4px; }
-.mk-name { font: 600 16px var(--serif-d); color: var(--fg); display: grid; }
-.mk-name span { font: 400 12px var(--sans); color: var(--faint); }
-.mk-val { font: 600 24px var(--mono); color: var(--fg); font-variant-numeric: tabular-nums; }
-.mk-chg { font: 600 14px var(--mono); }
-.mk-chg small { font: 400 12px var(--sans); color: var(--faint); }
-.mk.up .mk-chg, .mk.up .mk-chart { color: #16a34a; } .mk.down .mk-chg, .mk.down .mk-chart { color: #dc2626; }
-.mk-chart { width: 100%; height: 70px; }
-.mk-chart path { fill: none; stroke: currentColor; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
-.mk-meta, .mk-src { font-size: 12.5px; color: var(--faint); }
-.mk-src a { color: var(--muted); text-decoration: underline; }
 
 /* ---------- Top stories (fills the lead column) ---------- */
 .top-stories { margin-top: 18px; border-top: 2px solid var(--fg); padding-top: 6px; }
@@ -2177,6 +2165,35 @@ main:focus { outline: none; }
 .su-page :is(.fp-band, #launches) { scroll-margin-top: 20px; }
 .su-page :is(.su-t-how b, .su-t-why b, .side-note, .biz-meta, .biz-meta *) { font-size: 13px; }
 @media (max-width: 1099px) { .su-page :is(.fp-band, #launches) { scroll-margin-top: 116px; } }
+
+/* Markets: the numbers first, as one grid. Colour only on the change; the line is neutral because it covers a longer time. */
+.mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 185px), 1fr)); gap: 12px; }
+.mk { display: flex; flex-direction: column; min-width: 0; border: 0; border-radius: var(--r-md); background: var(--tile); padding: 16px; }
+.mk-group, .mk-meta { font-size: 13px; line-height: 1.45; color: var(--faint); }
+.mk-name { margin: 0; font: 650 17px/1.3 var(--sans); color: var(--fg); }
+.mk-val { margin-top: 8px; font: 650 25px/1.2 var(--sans); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--fg); }
+.mk-chg { font-size: 14px; color: var(--muted); }
+.mk-chg b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.mk.up .mk-chg b { color: color-mix(in srgb, var(--c-library) 65%, var(--fg)); } .mk.down .mk-chg b { color: color-mix(in srgb, var(--s-outage) 75%, var(--fg)); }
+.mk-chart { width: 100%; height: 54px; margin: 12px 0 6px; color: var(--muted); }
+.mk-chart path { fill: none; stroke: currentColor; stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+.mk-why { margin: 8px 0; font-size: 14px; line-height: 1.45; color: var(--fg); }
+.mk-meta:last-child { margin-top: auto; }
+.mk-meta a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.markets-page .side-note { margin-top: 14px; max-width: 85ch; }
+.markets-page .mc-table :is(th, td) { vertical-align: top; }
+.markets-page .mc-table th { font-size: 13px; }
+.markets-page .mc-table td { font-size: 15px; line-height: 1.45; }
+.markets-page .mc-when time, .markets-page .mc-signal { font-size: 14px; line-height: 1.45; }
+.markets-page .mc-when time { display: block; margin: 0; font-size: 13px; }
+.mc-later > summary { min-height: 44px; padding: 11px 0; font: 600 15px var(--sans); color: var(--ed-accent); cursor: pointer; }
+.mkt-k, .mkt-more, .bf-tag.new, .calm .gets.compact .gets-k, .gets.compact .gets-k, .bt-co, .bt-co time, .dg-step-n, .fp-part-n { font-size: 13px; }
+@media (max-width: 600px) {
+    .mk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .mk { padding: 14px 12px; }
+    .markets-page .mc-table td { font-size: 16px; }
+    .markets-page .mc-table .mc-when { display: flex; align-items: baseline; gap: 8px; }
+}
 
 /* Today's summary: the item, then where it's from on its own line. */
 .dg-meta { font-size: 13px; }
