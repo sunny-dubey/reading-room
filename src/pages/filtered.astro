@@ -1,0 +1,24 @@
+---
+// What the taste filter (src/lib/taste.ts) left out in the last 7 days, with the reason, so its mistakes can be caught.
+import Base from '../layouts/Base.astro';
+import ReadingMast from '../components/ReadingMast.astro';
+import ReadingClient from '../components/ReadingClient.astro';
+import { categoryShort } from '../lib/feeds';
+import { getReading } from '../lib/reading';
+const { filtered, fetchedAt } = await getReading();
+---
+<Base title="Filtered out" description="What the local AI left out this week, and why." accent="reading">
+    <div class="rd calm">
+        <ReadingMast compact title="Filtered out" sub={`From the last 7 days: ${filtered.filter(i => i.skipped === 'ai').length} left out by the local AI, which compares each new article with ones Sunny kept or skipped, and ${filtered.filter(i => i.skipped === 'sunny').length} skipped by Sunny. Listed because the AI can be wrong.`} updated={fetchedAt} />
+        {filtered.length === 0 && <p class="fp-empty">Nothing was filtered out in the last 7 days.</p>}
+        <ol class="pulse-list">
+            {filtered.map(i => (
+                <li data-link={i.link}>
+                    <a href={i.link} target="_blank" rel="noopener noreferrer" data-read>{i.title}</a>
+                    <span class="dim">{i.feedTitle} · {categoryShort(i.category)}{i.skipped === 'sunny' ? ' · skipped by Sunny' : i.taste && ` · closest skipped article: “${i.taste.unlike.title}”`}</span>
+                </li>
+            ))}
+        </ol>
+    </div>
+    <ReadingClient />
+</Base>

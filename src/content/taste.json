@@ -1,0 +1,282 @@
+[
+  {
+    "url": "https://ziglang.org/devlog/2026/#2026-12-24",
+    "title": "New Floating Point Parsing/Formatting Implementation",
+    "subject": "software engineering",
+    "text": "Zig Devlog New Floating Point Parsing/Formatting Implementation Author: Marc Tiehuis Recently, I’ve finished upstreaming my work on a new floating-point parsing/formatting algorithm into the zig standard library. This is based on…",
+    "verdict": "skip"
+  },
+  {
+    "url": "https://engineering.fb.com/2026/12/14/data-infrastructure/from-batch-to-streaming-reusing-a-migration-methodology-at-meta-scale/",
+    "title": "From Batch to Streaming: Reusing a Migration Methodology at Meta Scale",
+    "subject": "system design & architecture",
+    "text": "Meta Engineering We’re sharing how we applied the methodology we recently used to migrate Meta’s data ingestion system to the migration of our ads ranking data pipelines. This post covers what we reused, what we had to build from…",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://blog.doyensec.com/2026/11/12/protospector.html",
+    "title": "Introducing ProtoSpector: A Burp Suite Extension for Analyzing, Tampering With, and Testing Protobuf and gRPC Traffic",
+    "subject": "security",
+    "text": "Doyensec Testing protocol buffers over HTTP can be a notoriously tedious process. Today, we’re excited to announce ProtoSpector , a Burp Suite extension designed to seamlessly decode and encode Protocol Buffer messages on the…",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://gowers.wordpress.com/2026/09/17/why-i-didnt-sign-the-fields-medallists-letter/",
+    "title": "Why I didn’t sign the Fields medallists’ letter",
+    "subject": "applied mathematics",
+    "text": "Gowers's Weblog (Timothy Gowers) [This post has been cross-posted to Terence Tao’s blog.] When I was around 11 I heard for the first time about Fermat’s Last Theorem. I was immediately captivated by the problem statement, as well as by the accompanying…",
+    "verdict": "skip"
+  },
+  {
+    "url": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261221~54ea4b183b.en.html",
+    "title": "Eurosystem position paper outlines concrete proposals related to upcoming reform of EU prudential framework",
+    "subject": "macro & markets",
+    "text": "European Central Bank: press ",
+    "verdict": "skip"
+  },
+  {
+    "url": "https://www.quantitativo.com/p/the-intersection-of-expected-returns",
+    "title": "The Intersection of Expected Returns",
+    "subject": "quantitative finance",
+    "text": "Quantitativo Trading the stocks 153 anomalies agree on: a +1.3 Sharpe idea",
+    "verdict": "skip"
+  },
+  {
+    "url": "https://seangoedecke.com/the-internet-didnt-get-worse-you-just-got-old/",
+    "title": "The internet didn't get worse, you just got old",
+    "subject": "agentic ai & ai engineering",
+    "text": "Sean Goedecke The internet was a very different place before 2005. Online discussion happened in forums and IRC channels, which were usually run as a labor of love. There was no real social media, and what there was — LiveJournal,…",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://pganalyze.com/blog/postgres-auto-explain-for-sql-server-dbas",
+    "title": "Capturing Production Query Plans in Postgres: auto_explain for SQL Server DBAs",
+    "subject": "distributed systems & databases",
+    "text": "pganalyze In the first post in this series , we discussed one of the major differences between SQL Server and Postgres with regards to diagnosing query issues after the fact. Specifically we talked about how you need to make some…",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://openai.com/index/the-demand-for-frontier-intelligence",
+    "title": "The demand for frontier intelligence",
+    "subject": "ml & llm foundations",
+    "text": "OpenAI: research and safety OpenAI Economic Research examines how business use of frontier reasoning models is growing and how usage varies across roles and capabilities.",
+    "verdict": "keep"
+  },
+  {
+    "url": "http://www.brendangregg.com/blog//2026-02-07/why-i-joined-openai.html",
+    "title": "Why I joined OpenAI",
+    "subject": "hft & low-latency engineering",
+    "text": "Brendan Gregg The staggering and fast-growing cost of AI datacenters is a call for performance engineering like no other in history; it's not just about saving costs – it's about saving the planet. I have joined OpenAI to work on…",
+    "verdict": "skip"
+  },
+  {
+    "url": "https://surfingcomplexity.blog/2026/12/22/ai-as-the-new-pc/",
+    "title": "AI as the new PC",
+    "subject": "postmortems",
+    "text": "Surfing Complexity (Lorin Hochstein) I graduated from university with a bachelor’s degree in computer engineering back in 1999. Throughout the course of my career, I’ve seen multiple technologies become popularized that shaped how software development was…",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://danluu.com/astra-testing/",
+    "title": "Test/verification technique effectiveness with Astra",
+    "subject": "software engineering",
+    "text": "Dan Luu When we looked at how well agents used test/verification techniques in August 1 , we saw that GPT-5.6 Sol generally did what you might call a caricature of various techniques when asked to use a technique or library…",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/",
+    "title": "Adding custom CodeQL queries to Code Scanning",
+    "subject": "system design & architecture",
+    "text": "GitHub Engineering Learn how to configure options in the advanced setup and add custom CodeQL queries. The post Adding custom CodeQL queries to Code Scanning appeared first on The GitHub Blog .",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://labs.watchtowr.com/you-wont-hear-about-these-even-in-myths-atlassian-jira-confluence-and-more-pre-auth-arbitrary-file-read-cve-2026-21589/",
+    "title": "You Won’t Hear About These, Even In Myths (Atlassian Jira, Confluence (and more) Pre-Auth Arbitrary File Read CVE-2026-21589)",
+    "subject": "security",
+    "text": "watchTowr Labs Welcome back to yet another episode of \"security was taken seriously\". Being who we are (and constantly being exposed to what we see…), we recognize we have been doomed to eternal damnation as we keep on watching…",
+    "verdict": "skip"
+  },
+  {
+    "url": "https://www.quantamagazine.org/the-ai-avalanche-continues-to-sweep-over-math-20261211/",
+    "title": "The AI Avalanche Continues to Sweep Over Math",
+    "subject": "applied mathematics",
+    "text": "Quanta Magazine (Mathematics) Since the start of December, AI models have resolved major open questions in analysis, topology, algebraic geometry, and number theory. The post The AI Avalanche Continues to Sweep Over Math first appeared on Quanta…",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://libertystreeteconomics.newyorkfed.org/2026/12/a-novel-way-to-recover-the-equity-term-structure/",
+    "title": "A Novel Way to Recover the Equity Term Structure",
+    "subject": "macro & markets",
+    "text": "Liberty Street Economics (New York Fed) What is the connection between maturity and risk compensation in equity markets? It is a central question in asset pricing, shedding light on investor preferences, expectations, and risks in the economy. However, the…",
+    "verdict": "skip"
+  },
+  {
+    "url": "https://quantocracy.com/recent-quant-links-from-quantocracy-as-of-12202026/",
+    "title": "Recent Quant Links from Quantocracy as of 12/20/2026",
+    "subject": "quantitative finance",
+    "text": "Quantocracy This is a summary of links recently featured on Quantocracy as of Sunday, 12/20/2026. To see our most recent links, visit the Quant Mashup. Read on readers! Automated Execution (2/3): What TradeStation Gets Right That a…",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://latent.space/p/goodfire-2/",
+    "title": "Do AI Models Know When They’re Cheating? — Daniel Balsam, Goodfire CTO",
+    "subject": "agentic ai & ai engineering",
+    "text": "Latent Space Watch the annotated video on YouTube for the replay chart, the Mountain Car demo and the attention experiment. “Models actually know when they’re cheating.” — Daniel Balsam A coding agent recognizes a b...",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://aphyr.com/posts/432-rip-kovacs",
+    "title": "RIP, Kovacs",
+    "subject": "distributed systems & databases",
+    "text": "Kyle Kingsbury (aphyr / Jepsen) Since 2005 aphyr.com has been served by kovacs , a Debian VM running on Linode . I ran my own mail server, web server, and a suite of little tools and toys. I’m shutting it down next week, but in honor of twenty years…",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://timdettmers.com/2026/01/13/use-agents-or-be-left-behind/",
+    "title": "Use Agents or Be Left Behind? A Personal Guide to Automating Your Own Work",
+    "subject": "ml & llm foundations",
+    "text": "Tim Dettmers If you are reading this, you probably feel the FOMO. Maybe you have seen the Twitter threads about coding agents completing entire features in minutes. Maybe a colleague mentioned they are “10x more productive” now — or…",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://blog.janestreet.com/writing-a-dsl-for-high-performance-parallel-programming-in-oxcaml/",
+    "title": "Writing a DSL for high performance parallel programming in OxCaml",
+    "subject": "hft & low-latency engineering",
+    "text": "Jane Street Tech Blog The following is part of a series of posts about 2026 summer intern projects—for more, see “What the interns have wrought, special jumbo 2026 edition”",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://surfingcomplexity.blog/2026/12/13/buildkite-incident-nov-11-2026/",
+    "title": "Buildkite incident – Nov 11, 2026",
+    "subject": "postmortems",
+    "text": "Surfing Complexity (Lorin Hochstein) Today’s incident writeup comes to us from Buildkite, which is a continuous-integration-as-a-service company. If you work in tech, you’ve dealt with these systems before: you push up your code to the git server, and then…",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://lalitm.com/staff-engineering-is-a-spectrum/",
+    "title": "Staff engineering is a spectrum",
+    "subject": "software engineering",
+    "text": "Lalit Maganti I recently joined Daniel Boaitey on Episode 5 of The Staff Plus Journey, out now on YouTube, Spotify and Apple Podcasts. The main throughline of the conversation is what I’ve written about before: that there’s no one…",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://www.moderntreasury.com/journal/why-sub-account-reconciliation-breaks-at-100-accounts-and-how-to-design-it-so-it-doesn-t",
+    "title": "Why sub-account reconciliation breaks at 100 accounts, and how to design it so it doesn't",
+    "subject": "system design & architecture",
+    "text": "Modern Treasury ",
+    "verdict": "skip"
+  },
+  {
+    "url": "https://www.latacora.com/blog/2026/12/17/in-knots-about-curves/",
+    "title": "In knots about curves",
+    "subject": "security",
+    "text": "Latacora A bunch of cryptographers are suddenly worried about their Christmas plans. A number we didn’t even know existed a month ago went from 3.46 to 2 overnight. That number tells us something about how hard it is to break…",
+    "verdict": "skip"
+  },
+  {
+    "url": "https://www.youtube.com/shorts/FRxrnyYaNuc",
+    "title": "16 ants on a circle",
+    "subject": "applied mathematics",
+    "text": "3Blue1Brown ",
+    "verdict": "skip"
+  },
+  {
+    "url": "https://www.bis.org/speeches/20261218-monetary-policy-age-ai-and-supply-shocks",
+    "title": "Monetary policy in the age of AI and supply shocks",
+    "subject": "macro & markets",
+    "text": "BIS: central bankers' speeches Speech by Mr Emmanuel Moulin, Governor of the Bank of France, at the CEPR (Centre for Economic Policy Research) Paris Symposium, Paris, 7 December 2026.",
+    "verdict": "skip"
+  },
+  {
+    "url": "https://qoppac.blogspot.com/2026/11/fitting-blunt-instrument-weights.html",
+    "title": "Fitting blunt instrument weights",
+    "subject": "quantitative finance",
+    "text": "Robert Carver (systematic trading) This is ... pauses to check... post #12 in my 2026 series on portfolio optimisation. And it will be the last! But don't be sad, I'll be following it up with some posts on my new 'autofitter' project which I've briefly…",
+    "verdict": "skip"
+  },
+  {
+    "url": "https://simonwillison.net/2026/Dec/27/endings-and-beginnings/",
+    "title": "Endings and Beginnings",
+    "subject": "agentic ai & ai engineering",
+    "text": "Simon Willison Endings and Beginnings Armin Ronacher's end-of-year review of the current state of agentic engineering and what needs to come next. There's a lot to think about in this one. I share Armin's concern that the people who…",
+    "verdict": "skip"
+  },
+  {
+    "url": "https://nats.io/blog/nats-ignition-mqtt-sparkplug/",
+    "title": "NATS + Ignition MQTT: Sparkplug B from Edge to Subscriber",
+    "subject": "distributed systems & databases",
+    "text": "NATS I’ve been building out an IIoT pipeline using NATS as the backbone for Sparkplug B telemetry from Ignition SCADA. This post covers the Docker setup: standalone NATS with JetStream and MQTT, Ignition Transmission…",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://pytorch.org/blog/pytorch-and-vllm-partner-with-hugging-face-on-xet-optimized-container-images/",
+    "title": "PyTorch and vLLM partner with Hugging Face on Xet-optimized container images",
+    "subject": "ml & llm foundations",
+    "text": "PyTorch blog TL;DR PyTorch and vLLM are partnering with Hugging Face on the release of the Hugging Face Xet-optimized container registry, cr.hf.co, which is now available to all. PyTorch’s nightly, CI and... The post PyTorch and…",
+    "verdict": "keep"
+  },
+  {
+    "url": "http://xania.org/202608/how-compiler-explorer-runs-on-aws?utm_source=feed&utm_medium=rss",
+    "title": "How Compiler Explorer Runs on AWS in 2026",
+    "subject": "hft & low-latency engineering",
+    "text": "Matt Godbolt (xania.org) A tour of the AWS services behind every Compiler Explorer compilation",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://blog.cloudflare.com/cname-a-record-order-dns-standards/",
+    "title": "What came first: the CNAME or the A record?",
+    "subject": "postmortems",
+    "text": "Cloudflare post-mortems A recent change to 1.1.1.1 accidentally altered the order of CNAME records in DNS responses, breaking resolution for some clients. This post explores the technical root cause, examines the source code of affected…",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://fabiensanglard.net/quake_shareware_cd/index.html",
+    "title": "Quake Shareware, a CD-ROM just a little too full",
+    "subject": "software engineering",
+    "text": "Fabien Sanglard ",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://stripe.com/blog/atlas-10-year-census",
+    "title": "The 10-year Stripe Atlas census: How AI is reshaping startups",
+    "subject": "system design & architecture",
+    "text": "Stripe We asked more than 1,000 Stripe Atlas founders who started companies over the past decade how AI has affected their decisions across hiring, fundraising, and spending. The data shows how much the work of starting and…",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://securitylabs.datadoghq.com/articles/introducing-kangal-open-source-macos-forensics/",
+    "title": "Introducing Kangal: Open source macOS forensics for incident response and threat hunting",
+    "subject": "security",
+    "text": "Datadog Security Labs We're open-sourcing Kangal, a complete macOS forensics collector that gets documented triage evidence to investigators in under a minute.",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://www.johndcook.com/blog/2026/12/21/shape-vs-position/",
+    "title": "Shape vs Position",
+    "subject": "applied mathematics",
+    "text": "John D. Cook Kepler’s first law of planetary motion says the orbit of a planet is an ellipse with the sun at one of the two foci. The emphasis is usually on the fact that the orbit is an ellipse, not a circle. But the emphasis…",
+    "verdict": "skip"
+  },
+  {
+    "url": "https://bankunderground.co.uk/2026/11/26/beyond-banks-what-non-banks-do-and-dont-do-to-monetary-policy/",
+    "title": "Beyond banks: what non-banks do (and don’t do) to monetary policy",
+    "subject": "macro & markets",
+    "text": "Bank Underground (Bank of England staff) Nicolò Bandera, Kristina Bluwstein, Michael Kumhof, Mauricio Salgado-Moreno and Jacob Stevens Monetary policy has traditionally operated through a financial system dominated by banks. But that system is evolving, as…",
+    "verdict": "keep"
+  },
+  {
+    "url": "https://alphaarchitect.com/leveraged-etf-flows/",
+    "title": "Dip Buying Persists in Leveraged Single-Stock Funds",
+    "subject": "quantitative finance",
+    "text": "Alpha Architect A new working paper finds money pours into long leveraged single-stock ETFs after the stock falls, and losses drive flows more than twice as hard as gains. Dip Buying Persists in Leveraged Single-Stock Funds was…",
+    "verdict": "skip"
+  },
+  {
+    "url": "https://www.elastic.co/search-labs/blog/esql-aggregation-performance-clickbench",
+    "title": "How we made ES|QL aggregations in Elasticsearch faster with partitioning",
+    "subject": "agentic ai & ai engineering",
+    "text": "Elasticsearch Labs ES|QL now splits large STATS aggregations across threads. Keeping that split and the merge in cache in a columnar engine was an interesting challenge. The change made 12 of the 43 ClickBench queries faster, one by 15x.",
+    "verdict": "keep"
+  }
+]

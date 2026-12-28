@@ -10,7 +10,7 @@ export async function GET() {
     const version = `rr-${Date.now().toString(36)}`;
     const base = u('/');
     const precache = [
-        '/', '/digest/', '/discover/', '/learn/', '/news/', '/try/', '/ai/', '/thoughts/', '/briefing/', '/business/', '/communities/', '/big-tech/', '/markets/', '/outages/', '/puzzles/', '/week/', '/roadmap/', '/canon/', '/search/', '/sources/',
+        '/', '/digest/', '/discover/', '/learn/', '/news/', '/try/', '/ai/', '/thoughts/', '/briefing/', '/business/', '/communities/', '/big-tech/', '/markets/', '/outages/', '/puzzles/', '/week/', '/roadmap/', '/canon/', '/search/', '/sources/', '/filtered/',
         '/search-index.json',
         ...CATEGORIES.map(c => `/${c.slug}/`),
         ...(await getPaths()).map(p => `/paths/${p.id}/`),

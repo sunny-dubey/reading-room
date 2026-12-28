@@ -2268,3 +2268,11 @@ main:focus { outline: none; }
 .path-build { padding: 22px; border-radius: var(--r-lg); background: var(--tile); }
 .path-build p { margin: 8px 0 0; font-size: 16px; line-height: 1.55; } .path-build h3 { margin: 0; font: 650 19px/1.3 var(--sans); }
 .rm-path { margin: 6px 0 12px; font-size: 15px; } .rm-path a { font-weight: 650; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; } .rm-path span { font-size: 13px; color: var(--muted); }
+
+/* Best reads: the local AI's picks, on the home page. */
+.home-best { padding: 34px 0 6px; }
+.home-best h2 { margin: 0; font: 700 30px/1.2 var(--sans); letter-spacing: -.015em; }
+.home-best > p { margin: 6px 0 14px; font: 15px/1.5 var(--sans); color: var(--muted); }
+.home-best > p a { color: var(--fg); text-underline-offset: 3px; }
+.home-best .home-items { padding: 14px 24px; border-radius: var(--r-lg); background: var(--tile); }
+.home-best .home-items p { max-width: 72ch; }

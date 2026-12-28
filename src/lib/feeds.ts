@@ -22,6 +22,8 @@ export interface FeedItem {
     learn?: string;      // "You'll learn …": one sentence from the local model (learn.ts)
     check?: string;      // "Check yourself": one question about a deep read (skills.ts)
     hype?: boolean;      // judged hype by the substance skill: kept off the front page
+    taste?: import('./taste-score').Taste; // how close to what Sunny keeps (taste.ts)
+    skipped?: false | 'ai' | 'sunny'; // unlike what Sunny keeps, or skipped by Sunny: left out of the edition, listed on /filtered/
     content?: string;    // full feed HTML, used for summarising then dropped
     comments?: string;   // discussion link (Hacker News)
     points?: number;

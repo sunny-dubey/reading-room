@@ -27,7 +27,8 @@ import { getCommunities } from '../lib/communities';
 import { getStartups } from '../lib/startups';
 import { roleLine } from '../lib/hiring';
 
-const { learning, plan, learnPool, status, fetchedAt, now, deepCands, wire, topStories, desks, roadmap, bigtech, experimental, ai, thoughts } = await getReading();
+const { learning, plan, learnPool, status, fetchedAt, now, deepCands, wire, topStories, desks, roadmap, bigtech, experimental, ai, thoughts, bestReads, filtered } = await getReading();
+const leftOut = filtered.filter(i => i.skipped === 'ai').length;
 const su = await getStartups();
 const pz = await getPuzzles();
 const bf = await getBriefing();
@@ -96,7 +97,7 @@ const ORDER = ['learn', 'ai', 'discover', 'try', 'news', 'thoughts'];
 parts.sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug));
 // Each headline appears once on the home page: an earlier part keeps it.
 {
-    const seen = new Set<string>(lead ? [lead.link] : []);
+    const seen = new Set<string>([...(lead ? [lead.link] : []), ...bestReads.map(i => i.link)]);
     for (const p of parts) p.items = p.items.filter(x => !seen.has(x.href) && !!seen.add(x.href)).slice(0, p.slug === 'learn' ? 4 : 3);
 }
 const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.items.length && !(p.slug === 'ai' && ai.length)); // today's pick may be the only AI piece
@@ -161,6 +162,19 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
                 <script type="application/json" id="budget-pool" set:html={jsonScript(budgetPool)} />
             </div>
         </section>
+
+        <!-- ===== The local AI's picks: closest to what Sunny keeps, each with why ===== -->
+        {bestReads.length > 0 && (
+            <section class="home-best" aria-labelledby="best-h">
+                <h2 id="best-h">Best reads, picked by the local AI</h2>
+                <p>It compares every new article with ones Sunny kept or skipped.{leftOut > 0 && <> <a href={u('/filtered/')}>See the {leftOut} it left out this week</a></>}</p>
+                <ol class="home-items" role="list">
+                    {bestReads.map(i => (
+                        <li><a href={i.link} target="_blank" rel="noopener noreferrer" data-read>{i.title}</a><span>{read(i).meta}</span>{(i.learn ?? i.meta?.description) && <p>{i.learn ?? i.meta?.description}</p>}{i.taste && <span>Close to one Sunny kept: “{i.taste.like.title}”</span>}</li>
+                    ))}
+                </ol>
+            </section>
+        )}
 
         <!-- ===== For someone who knows what they want to get good at ===== -->
         <section class="home-goals" aria-labelledby="goals-h">

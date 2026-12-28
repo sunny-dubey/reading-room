@@ -6,6 +6,7 @@ import { isRoundup } from './summarize';
 import { getMeta, makeThumb, cleanDescription } from './meta';
 import { mapLimit } from './summarize';
 import * as skills from './skills';
+import { applyTaste } from './taste';
 import { buildPlan } from './plan';
 import type { ReadKind } from './summarize';
 
@@ -54,8 +55,13 @@ export const getReading = () => (readingCache ??= buildReading());
 async function buildReading() {
     const { items, status, fetchedAt } = await getFeeds();
     const now = +fetchedAt;
-    const learning = items.filter(i => !SIDE.has(i.category));
-    const roadmap = await getRoadmap(learning); // attaches .skill to matched articles
+    const fetched = items.filter(i => !SIDE.has(i.category));
+    const roadmap = await getRoadmap(fetched); // attaches .skill to matched articles
+    // The taste filter (taste.ts): articles unlike what Sunny keeps leave every reading page. Search and the Roadmap's
+    // reading lists still have them, and /filtered/ lists the last 7 days' (as far back as /week/) with the reason.
+    await applyTaste(fetched);
+    const learning = fetched.filter(i => !i.skipped);
+    const filtered = fetched.filter(i => i.skipped && +i.date <= now && now - +i.date < 7 * DAY).sort((a, b) => +b.date - +a.date);
     // The edition shows only what was published in the 24 hours before it was built (Sunny, 2026-11-21).
     // The week page, Pulse, Startups, search and the Roadmap's reading lists still use everything fetched.
     const edition = learning.filter(i => +i.date <= now && now - +i.date < EDITION_WINDOW);
@@ -159,6 +165,16 @@ async function buildReading() {
     const level = (i: FeedItem) => LEVELS.indexOf(i.brief?.level ?? 'Intermediate');
     const ai = byRank.filter(i => isAI(i) && bandOf(i) !== 'thoughts' && !i.hype && (i.brief?.worth ?? 0) >= 2.5).sort((a, b) => level(a) - level(b)).slice(0, 14);
     const thoughts = byRank.filter(i => bandOf(i) === 'thoughts' && !i.hype && (i.brief?.worth ?? 0) >= 2).slice(0, 4);
+    // Best reads: closeness to what Sunny keeps, weighed with the usual rank (30 × a score of 0.1 is about a Roadmap
+    // match). One per source, not the lead, and at most one opinion piece, never first.
+    const bestScore = (i: FeedItem) => rank(i, now) + 30 * (i.taste?.score ?? 0);
+    const bestReads: FeedItem[] = [];
+    for (const i of edition.filter(i => (i.taste?.score ?? 0) > 0 && !i.hype && i.link !== deepRead?.link && (i.brief?.worth ?? 0) >= 2.5 && !isRoundup(i.title) && !SELLING.test((i.embedText ?? i.title).slice(0, 500))).sort((a, b) => bestScore(b) - bestScore(a))) {
+        if (bestReads.length === 5) break;
+        if (bestReads.some(b => b.feedId === i.feedId)) continue;
+        if (bandOf(i) === 'thoughts' && (!bestReads.length || bestReads.some(b => bandOf(b) === 'thoughts'))) continue;
+        bestReads.push(i);
+    }
     // The reading plan (/digest/) picks from the whole edition: topStories leaves out whatever the desks and the wire
     // already show, which on most days is nearly everything.
     const planPool = byRank.filter(i => frontable(i) && (i.brief?.worth ?? 0) >= 3);
@@ -169,7 +185,7 @@ async function buildReading() {
         experimental: [...planPool.filter(i => bandOf(i) === 'experimental'), ...experimental],
     });
     // The article's own description and preview image for everything shown with a picture or a dek.
-    const showcase = [...new Set([...deepCands, ...topStories, ...experimental, ...thoughts, ...ai, ...desks.flatMap(d => d.items), ...wire])];
+    const showcase = [...new Set([...deepCands, ...bestReads, ...topStories, ...experimental, ...thoughts, ...ai, ...desks.flatMap(d => d.items), ...wire])];
     await mapLimit(showcase, 8, async i => {
         const m = await getMeta(i.link);
         i.meta = { description: cleanDescription(m.description, i.title), image: m.image };
@@ -188,7 +204,7 @@ async function buildReading() {
     await getStartups(now, roadmap); // the approach skill, for the Discover band
     // Within the time budget, pieces on the Roadmap are written up first.
     const roadmapFirst = (l: FeedItem[]) => [...l].sort((a, b) => (b.skill?.boost ?? 0) - (a.skill?.boost ?? 0));
-    await skills.learn([...plan, ...deepCands, ...topStories, ...roadmapFirst([...ai, ...bigtechDay, ...experimental, ...thoughts, ...showcase, ...deskTop])]);
+    await skills.learn([...bestReads, ...plan, ...deepCands, ...topStories, ...roadmapFirst([...ai, ...bigtechDay, ...experimental, ...thoughts, ...showcase, ...deskTop])]);
     await skills.check([...plan, ...deepCands.slice(0, 3), ...topStories]);
     await skills.saveSkills();
     const thumbFor = async (i: FeedItem, w: number) => { if (i.meta?.image) i.meta.thumb = await makeThumb(i.meta.image, w); };
@@ -204,7 +220,7 @@ async function buildReading() {
         return { ...c, total: mine.length, items: [...varied, ...list.filter(i => !varied.includes(i))].slice(0, 5) };
     }).filter(d => d.items.length);
 
-    return { edition, plan, learnPool, big, experimental, ai, thoughts, bigtech: { day: bigtechDay, week: bigtechWeek }, week: { big: weekBig, desks: weekDesks }, items, learning, status, fetchedAt, now, deepRead, deepCands, fresh, picks, desks, wire, topStories, postmortem, tracks, pulse, startups, roadmap };
+    return { edition, filtered, bestReads, plan, learnPool, big, experimental, ai, thoughts, bigtech: { day: bigtechDay, week: bigtechWeek }, week: { big: weekBig, desks: weekDesks }, items, learning, status, fetchedAt, now, deepRead, deepCands, fresh, picks, desks, wire, topStories, postmortem, tracks, pulse, startups, roadmap };
 }
 
 /** "Launch HN: Acme (YC W26) – Agents that file your taxes" → name, batch, tagline. */
