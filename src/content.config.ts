@@ -52,10 +52,21 @@ const roadmap = defineCollection({
             // Smaller topics folded into this one: their ids still work for ticks and deep links.
             merged: z.array(z.object({ id: z.string(), name: z.string() })).default([]),
             // The hand-picked first read, and the Canon reads that belong here.
-            start: z.object({ title: z.string(), source: z.string(), url: z.string().url(), minutes: z.number().int().positive().optional() }).optional(),
+            start: z.object({ title: z.string(), source: z.string(), url: z.string().url(), minutes: z.number().int().positive().optional(), kind: z.enum(['video', 'podcast', 'course', 'game']).optional() }).optional(),
             canon: z.array(z.string()).default([]),
         })),
     }),
 });
 
-export const collections = { feeds, canon, roadmap };
+// The home page's goals: a short path each (skills in order, a puzzle, something to build).
+const paths = defineCollection({
+    loader: file('./src/content/paths.yaml'),
+    schema: z.object({
+        title: z.string(), area: z.string(), promise: z.string(),
+        steps: z.array(z.object({ topic: z.string(), read: z.string().optional(), why: z.string() })).min(6).max(10),
+        puzzle: z.string(),
+        build: z.object({ title: z.string(), task: z.string(), done: z.string(), hours: z.number().positive() }),
+    }),
+});
+
+export const collections = { feeds, canon, roadmap, paths };

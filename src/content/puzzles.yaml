@@ -635,6 +635,42 @@
   proof: 2000 × 10e6 / 1e9 = 20
   read: topic:connection-pooling
 
+- id: est-kv-cache
+  type: estimate
+  title: What one chat costs the GPU
+  prompt: A 7B model has 32 layers and 4,096 numbers per layer for each token's key, and the same again for its value. Each number takes 2 bytes. How much memory does the KV cache need for one 4,096-token conversation?
+  unit: GiB
+  answer: 2
+  tolerance: 1.5
+  hint: Work out one token first, then multiply by the length.
+  explain: One token needs 2 × 32 × 4,096 × 2 bytes = 512 KiB. Times 4,096 tokens, that's 2 GiB for a single conversation, which is why memory often limits how many people one GPU can serve. Many newer models share keys and values between attention heads to shrink this.
+  proof: 2 × 32 × 4096 × 2 = 524,288 bytes; × 4096 = 2,147,483,648 bytes = 2 GiB
+  read: topic:kv-cache
+
+- id: est-agent-steps
+  type: estimate
+  title: Ninety-five percent, twenty times
+  prompt: An agent gets each step right 95% of the time. A task takes 20 steps, any wrong step ruins it, and mistakes are independent. How often does the whole task succeed?
+  unit: "%"
+  answer: 36
+  tolerance: 1.2
+  hint: Every step has to succeed, so multiply.
+  explain: 0.95 multiplied by itself 20 times is about 0.36, so it fails almost two times in three. To reach 90% overall, each step would need to be right about 99.5% of the time. Fewer steps and a check after each one help more than a cleverer prompt.
+  proof: 0.95^20 = 0.3585; 0.9^(1/20) = 0.9947
+  read: topic:agent-evaluation
+
+- id: est-microwave-race
+  type: estimate
+  title: Air against glass
+  prompt: Two cities are 1,180 km apart. Radio through air travels at about 300,000 km/s; light in fibre is about 1.468 times slower. With both routes perfectly straight, how much earlier does the radio signal arrive, one way?
+  unit: ms
+  answer: 1.84
+  tolerance: 1.3
+  hint: Time is distance divided by speed. Work out both, then subtract.
+  explain: Air takes about 3.94 ms and fibre about 5.78 ms, a gap of about 1.84 ms. Real fibre routes bend around rivers and railways, so the true gap is larger. That's why trading firms rent space on radio towers.
+  proof: 1180 / 299,792 = 3.936 ms; 1180 × 1.468 / 299,792 = 5.778 ms; difference 1.842 ms
+  read: topic:hft-microwave
+
 # ---------- What happens next? (distributed systems) ----------
 - id: sc-raft-minority-leader
   type: scenario

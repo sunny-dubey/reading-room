@@ -1,17 +1,19 @@
 import { CATEGORIES } from '../lib/feeds';
 import { u } from '../lib/url';
+import { getPaths } from '../lib/paths';
 
 // Service worker for offline reading (registered in Base.astro, production only).
 // Pages and JSON: network first, cache when offline, so a fresh edition always wins and a
 // cached one shows the stale-edition notice. Hashed assets, thumbnails and fonts: cache first.
 // The cache is named after the build, and old editions' caches are deleted on activate.
-export function GET() {
+export async function GET() {
     const version = `rr-${Date.now().toString(36)}`;
     const base = u('/');
     const precache = [
         '/', '/digest/', '/discover/', '/learn/', '/news/', '/try/', '/ai/', '/thoughts/', '/briefing/', '/business/', '/communities/', '/big-tech/', '/markets/', '/outages/', '/puzzles/', '/week/', '/roadmap/', '/canon/', '/search/', '/sources/',
         '/search-index.json',
         ...CATEGORIES.map(c => `/${c.slug}/`),
+        ...(await getPaths()).map(p => `/paths/${p.id}/`),
     ].map(u);
 
     const js = `

@@ -8,7 +8,8 @@
 #
 # area:  id, n (order), title, track (colour), why (used when a topic has no why of its own)
 # topic: id, name, optional group (sub-heading), optional why, optional about (extra words for matching)
-#        start  the hand-picked first read: free, readable, no papers. Required in areas 1-10 (tests/roadmap.test.ts).
+#        start  the hand-picked first read: free, readable, no papers. Required in areas 1-11, 32, 34, 39 and 46 (tests/roadmap.test.ts).
+#               kind (video, podcast, course, game) when it isn't something to read
 #        merged smaller topics folded into this one; their old ids keep working for ticks and links
 #        canon  Canon ids that belong here, picked by hand. A topic with a start gets no guessed Canon links.
 - id: computer-science-fundamentals
@@ -553,44 +554,61 @@
   topics:
   - id: fault-tolerance-fundamentals
     name: Fault Tolerance Fundamentals
+    start: { title: "The Zen of Erlang", source: "Fred Hebert", url: "https://ferd.ca/the-zen-of-erlang.html", minutes: 29 }
   - id: redundancy
     name: Redundancy
+    start: { title: "When Redundancy Actually Helps", source: "Marc Brooker", url: "https://brooker.co.za/blog/2019/06/20/redundancy.html", minutes: 4 }
   - id: high-availability
     name: High Availability
     why: Teaches you to count nines honestly and remove single points of failure one by one.
+    start: { title: "Embracing Risk", source: "Google SRE Book", url: "https://sre.google/sre-book/embracing-risk/", minutes: 20 }
+    canon: [simple-testing-failures]
   - id: failover-strategies
     name: Failover Strategies
     why: Teaches you to plan for the moment the primary disappears, the difference between a blip and an outage.
+    start: { title: "MySQL High Availability at GitHub", source: "GitHub", url: "https://github.blog/engineering/infrastructure/mysql-high-availability-at-github/", minutes: 15 }
   - id: active-active-architecture
     name: Active-Active Architecture
+    start: { title: "Multi-site Active/Active", source: "AWS Architecture Blog", url: "https://aws.amazon.com/blogs/architecture/disaster-recovery-dr-architecture-on-aws-part-iv-multi-site-active-active/", minutes: 6 }
   - id: active-passive-architecture
     name: Active-Passive Architecture
+    start: { title: "Pilot Light and Warm Standby", source: "AWS Architecture Blog", url: "https://aws.amazon.com/blogs/architecture/disaster-recovery-dr-architecture-on-aws-part-iii-pilot-light-and-warm-standby/", minutes: 8 }
   - id: circuit-breaker-pattern
     name: Circuit Breaker Pattern
+    start: { title: "Circuit Breaker", source: "Martin Fowler", url: "https://martinfowler.com/bliki/CircuitBreaker.html", minutes: 5 }
   - id: retry-pattern
     name: Retry Pattern
     why: Trains you to retry with limits, backoff and idempotency, so recovery never becomes the outage.
+    start: { title: "Timeouts, retries, and backoff with jitter", source: "AWS Builders' Library", url: "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter", minutes: 20 }
   - id: exponential-backoff
     name: Exponential Backoff
+    start: { title: "Exponential Backoff and Jitter", source: "Marc Brooker", url: "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/", minutes: 4 }
   - id: timeout-management
     name: Timeout Management
     why: Trains you to put a deadline on every remote call, the simplest defence against cascading failure.
+    start: { title: "Timeouts, retries, and backoff with jitter", source: "AWS Builders' Library", url: "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter", minutes: 20 }
   - id: bulkhead-pattern
     name: Bulkhead Pattern
+    start: { title: "Bulkhead pattern", source: "Microsoft Learn", url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead", minutes: 6 }
   - id: graceful-degradation
     name: Graceful Degradation
     why: Trains you to decide in advance what to sacrifice under stress, so the core keeps working.
+    start: { title: "Addressing Cascading Failures", source: "Google SRE book", url: "https://sre.google/sre-book/addressing-cascading-failures/", minutes: 40 }
   - id: health-checks
     name: Health Checks
   - id: disaster-recovery
     name: Disaster Recovery
+    start: { title: "Disaster recovery options in the cloud", source: "AWS", url: "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html", minutes: 19 }
   - id: backup-and-restore
     name: Backup & Restore
     why: Teaches you that a backup only counts once you've restored it, the habit that prevents permanent data loss.
+    start: { title: "Postmortem of database outage of January 31", source: "GitLab", url: "https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/", minutes: 25 }
   - id: rpo-and-rto
     name: RPO & RTO
+    start: { title: "Strategies for Recovery in the Cloud", source: "AWS Architecture Blog", url: "https://aws.amazon.com/blogs/architecture/disaster-recovery-dr-architecture-on-aws-part-i-strategies-for-recovery-in-the-cloud/", minutes: 7 }
   - id: chaos-engineering
     name: Chaos Engineering
+    start: { title: "Principles of Chaos Engineering", source: "principlesofchaos.org", url: "https://principlesofchaos.org/", minutes: 4 }
 - id: microservices-architecture
   n: 12
   title: Microservices Architecture
@@ -692,6 +710,7 @@
   topics:
   - id: authentication-and-authorization
     name: Authentication & Authorization
+    start: { title: "Authentication Cheat Sheet", source: "OWASP", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html", minutes: 24 }
   - id: oauth-2-0
     name: OAuth 2.0
     why: Teaches delegated authorisation properly, so you stop copying auth flows you don't understand.
@@ -711,11 +730,13 @@
     name: Encryption in Transit
   - id: tls
     name: TLS
+    start: { title: "The Illustrated TLS 1.3 Connection", source: "Michael Driscoll", url: "https://tls13.xargs.org/", minutes: 45 }
   - id: password-hashing
     name: Password Hashing
   - id: api-security
     name: API Security
     why: Makes you think like an attacker about every endpoint, which is how secure systems actually get built.
+    start: { title: "OWASP Top 10 API Security Risks", source: "OWASP", url: "https://owasp.org/API-Security/editions/2023/en/0x11-t10/", minutes: 2 }
   - id: rate-limiting-and-ddos-protection
     name: Rate Limiting & DDoS Protection
   - id: sql-injection
@@ -1593,10 +1614,13 @@
     name: OS, CPU, Memory & Processes
     group: CS Fundamentals
     about: virtual memory, process isolation, system calls, kernel and user space
+    start: { title: "Putting the \"You\" in CPU: The Basics", source: "Lexi Mattick and Hack Club", url: "https://cpu.land/the-basics", minutes: 11 }
+    canon: [meltdown]
   - id: sec-binary-and-filesystems
     name: Data Structures, Binary & Filesystems
     group: CS Fundamentals
     about: binary formats, ELF, PE, file systems, inodes, encodings
+    start: { title: "The 101 of ELF files on Linux", source: "Linux Audit", url: "https://linux-audit.com/elf-binaries-on-linux-understanding-and-analysis/", minutes: 14 }
   - id: osi-model
     name: OSI Model
     group: Networking
@@ -1613,29 +1637,37 @@
     name: Firewalls & Network Segmentation
     group: Networking
     about: firewall rules, network segmentation, VPN, NAT, packet filtering
+    start: { title: "Firewall", source: "Ubuntu Server docs", url: "https://documentation.ubuntu.com/server/how-to/security/firewalls/", minutes: 9 }
   - id: sec-cli-bash-powershell
     name: CLI, Bash & PowerShell
     group: Linux & Windows
+    start: { title: "OverTheWire: Bandit", source: "OverTheWire", url: "https://overthewire.org/wargames/bandit/", minutes: 300, kind: game }
   - id: sec-permissions-hardening
     name: Permissions & Hardening
     group: Linux & Windows
     about: file permissions, setuid, sudo, least privilege, system hardening, CIS benchmarks
+    start: { title: "Linux Hardening Guide", source: "Madaidan", url: "https://madaidans-insecurities.github.io/guides/linux-hardening.html", minutes: 50 }
   - id: sec-active-directory
     name: Active Directory
     group: Linux & Windows
     about: Active Directory, Kerberos, domain controllers, NTLM, Windows authentication
+    start: { title: "Active Directory Domain Services overview", source: "Microsoft Learn", url: "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview", minutes: 3 }
   - id: sec-scripting-automation
     name: Python, C, JavaScript & SQL for Security
     group: Programming
     about: writing exploits and tools in Python, C memory model, JavaScript in the browser, SQL
+    start: { title: "Socket Programming HOWTO", source: "Python docs", url: "https://docs.python.org/3/howto/sockets.html", minutes: 14 }
   - id: sec-cia-triad
     name: CIA Triad
     group: Security Fundamentals
     about: confidentiality, integrity, availability, security principles, least privilege, defense in depth
+    start: { title: "Security Spotlight: CIA Triad", source: "Center for Internet Security", url: "https://www.cisecurity.org/insights/spotlight/ei-isac-cybersecurity-spotlight-cia-triad", minutes: 2 }
   - id: sec-encryption-hashing
     name: Encryption & Hashing
     group: Security Fundamentals
     about: symmetric encryption, hashing, password hashing, bcrypt, argon2, salts
+    start: { title: "Cryptographic Right Answers", source: "Latacora", url: "https://www.latacora.com/blog/2018/04/03/cryptographic-right-answers/", minutes: 20 }
+    canon: [cryptopals]
   - id: authentication-and-authorization
     name: Authentication & Authorization
     group: Security Fundamentals
@@ -1644,31 +1676,38 @@
     group: Security Fundamentals
     why: Thinking like an attacker before you build is the cheapest security you'll ever buy.
     about: threat model, STRIDE, attack surface, vulnerabilities, CVE, CWE, risk
+    start: { title: "Threat Modeling Cheat Sheet", source: "OWASP", url: "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html", minutes: 11 }
   - id: sec-recon-tools
     name: Nmap, Wireshark & Kali Linux
     group: Security Tools
     about: port scanning, packet capture, network analysis, Kali Linux
+    start: { title: "Nmap tutorial", source: "Andrew Bennieston", url: "https://nmap.org/bennieston-tutorial/", minutes: 28 }
   - id: sec-exploit-tools
     name: Burp Suite, Metasploit & Netcat
     group: Security Tools
     about: using Burp Suite to intercept and modify HTTP requests, Metasploit modules, netcat listeners (hands-on tooling)
+    start: { title: "Intercepting HTTP traffic with Burp Proxy", source: "PortSwigger", url: "https://portswigger.net/burp/documentation/desktop/getting-started/intercepting-http-traffic", minutes: 2 }
   - id: sec-sql-injection
     name: SQL Injection
     group: Web Security
     why: The classic bug that still breaches companies. Understanding it teaches you why parameterised queries exist.
     about: SQL injection, SQLi, parameterized queries, prepared statements
+    start: { title: "What is SQL injection?", source: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security/sql-injection", minutes: 10 }
   - id: sec-xss
     name: Cross-Site Scripting (XSS)
     group: Web Security
     about: XSS, cross-site scripting, content security policy, output encoding, DOM
+    start: { title: "What is cross-site scripting (XSS)?", source: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security/cross-site-scripting", minutes: 8 }
   - id: sec-csrf
     name: CSRF
     group: Web Security
     about: cross-site request forgery, SameSite cookies, CSRF tokens
+    start: { title: "What is CSRF?", source: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security/csrf", minutes: 6 }
   - id: sec-ssrf
     name: SSRF
     group: Web Security
     about: server-side request forgery, cloud metadata endpoint, internal network access
+    start: { title: "What is SSRF?", source: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security/ssrf", minutes: 8 }
   - id: api-security
     name: API Security
     group: Web Security
@@ -1676,22 +1715,29 @@
     name: OWASP Top 10
     group: Web Security
     about: OWASP Top 10, broken access control, injection, insecure design, security misconfiguration
+    start: { title: "OWASP Top 10", source: "OWASP", url: "https://owasp.org/Top10/", minutes: 60 }
+    canon: [portswigger-academy]
   - id: sec-recon-scanning
     name: Reconnaissance & Vulnerability Scanning
     group: Ethical Hacking & Pentesting
     about: reconnaissance, attack surface discovery, subdomain enumeration, vulnerability scanning
+    start: { title: "Port Scanning Basics", source: "Nmap Network Scanning", url: "https://nmap.org/book/man-port-scanning-basics.html", minutes: 2 }
   - id: sec-exploitation
     name: Exploitation
     group: Ethical Hacking & Pentesting
     about: exploit, remote code execution, RCE, proof of concept, vulnerability chain
+    start: { title: "Web Security Academy", source: "PortSwigger", url: "https://portswigger.net/web-security", minutes: 600, kind: course }
   - id: sec-privilege-escalation
     name: Privilege Escalation
     group: Ethical Hacking & Pentesting
     about: privilege escalation, root, local privilege escalation, sandbox escape
+    start: { title: "Basic Linux Privilege Escalation", source: "g0tmi1k", url: "https://blog.g0tmi1k.com/2011/08/basic-linux-privilege-escalation/", minutes: 9 }
   - id: sec-aes-rsa-sha
     name: AES, RSA, SHA & Digital Signatures
     group: Cryptography
     about: AES, RSA, elliptic curves, SHA-256, digital signatures, cryptographic primitives, post-quantum cryptography, ML-KEM, which algorithm to choose
+    start: { title: "Cryptographic Right Answers", source: "Latacora", url: "https://www.latacora.com/blog/2018/04/03/cryptographic-right-answers/", minutes: 20 }
+    canon: [cryptopals]
   - id: tls
     name: TLS
     group: Cryptography
@@ -1699,43 +1745,53 @@
     name: PKI & Key Management
     group: Cryptography
     about: certificates, certificate authority, PKI, key rotation, KMS, HSM, secrets management
+    start: { title: "Everything you should know about certificates and PKI", source: "Smallstep", url: "https://smallstep.com/blog/everything-pki/", minutes: 45 }
   - id: sec-siem-edr
     name: SIEM, EDR & Threat Detection
     group: Defensive Security & SOC
     about: SIEM, EDR, detection engineering, detection rules, threat hunting, SOC
+    start: { title: "What is SIEM?", source: "Elastic", url: "https://www.elastic.co/what-is/siem", minutes: 8 }
   - id: sec-log-analysis
     name: Log Analysis
     group: Defensive Security & SOC
     about: security logs, log analysis, audit logs, anomaly detection
+    start: { title: "Logging Cheat Sheet", source: "OWASP", url: "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html", minutes: 19 }
   - id: sec-incident-response
     name: Incident Response
     group: Defensive Security & SOC
     why: When a breach happens, the first hours decide the damage. Knowing the playbook keeps you calm and useful.
     about: incident response, containment, eradication, breach investigation, ransomware response
+    start: { title: "Crisis Management", source: "Building Secure and Reliable Systems", url: "https://google.github.io/building-secure-and-reliable-systems/raw/ch17.html", minutes: 47 }
   - id: sec-forensics
     name: Disk, Memory & Network Forensics
     group: Digital Forensics
     about: digital forensics, memory forensics, disk image, timeline analysis, DFIR
+    start: { title: "CTF Field Guide: Forensics", source: "Trail of Bits", url: "https://trailofbits.github.io/ctf/forensics/", minutes: 22 }
   - id: sec-malware-analysis
     name: Malware Analysis & Reverse Engineering
     group: Digital Forensics
     about: malware analysis, reverse engineering, disassembly, Ghidra, IDA, ransomware, loader, remote access trojan (RAT), implant, backdoor, command and control (C2), malware campaign
+    start: { title: "Reverse Engineering 101", source: "Malware Unicorn", url: "https://malwareunicorn.org/workshops/re101.html", minutes: 180, kind: course }
   - id: sec-cloud-iam
     name: Cloud Security & IAM (AWS, Azure)
     group: Cloud Security
     about: cloud security, IAM policies, AWS, Azure, misconfiguration, S3 buckets, cloud identity
+    start: { title: "The flAWS challenge", source: "Scott Piper", url: "http://flaws.cloud/", minutes: 120, kind: game }
   - id: sec-container-security
     name: Docker & Kubernetes Security
     group: Cloud Security
     about: container security, Kubernetes security, container escape, image scanning, pod security
+    start: { title: "Docker Security Cheat Sheet", source: "OWASP", url: "https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html", minutes: 18 }
   - id: sec-cloud-monitoring
     name: Cloud Monitoring
     group: Cloud Security
     about: CloudTrail, cloud detection, cloud audit logs
+    start: { title: "What is AWS CloudTrail?", source: "AWS", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html", minutes: 6 }
   - id: sec-devsecops
     name: DevSecOps & CI/CD Security
     group: Security Engineering
     about: DevSecOps, CI/CD security, software supply chain security, package managers, package integrity, code signing, dependency scanning, SBOM, GitHub Actions security
+    start: { title: "CI/CD Security Cheat Sheet", source: "OWASP", url: "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html", minutes: 18 }
   - id: sec-zero-trust
     name: Zero Trust
     group: Security Engineering
@@ -1744,39 +1800,50 @@
     name: SAST, DAST & Security Automation
     group: Security Engineering
     about: static analysis, dynamic analysis, CodeQL, Semgrep, security automation
+    start: { title: "CodeQL zero to hero, part 1: static analysis", source: "GitHub", url: "https://github.blog/developer-skills/github/codeql-zero-to-hero-part-1-the-fundamentals-of-static-analysis-for-vulnerability-research/", minutes: 20 }
   - id: sec-binary-exploitation
     name: Exploit Development & Binary Exploitation
     group: Advanced Security
     about: buffer overflow, use-after-free, memory corruption, ROP, heap exploitation, memory safety
+    start: { title: "Smashing The Stack For Fun And Profit", source: "Aleph One", url: "https://phrack.org/issues/49/14", minutes: 90 }
   - id: sec-fuzzing
     name: Fuzzing
     group: Advanced Security
     about: fuzzing, fuzzers, AFL, libFuzzer, coverage-guided fuzzing
+    start: { title: "Fuzzing: Breaking Things with Random Inputs", source: "The Fuzzing Book", url: "https://www.fuzzingbook.org/html/Fuzzer.html", minutes: 40 }
   - id: sec-apts-red-team
     name: APTs & Red Team Operations
     group: Advanced Security
     about: advanced persistent threat, threat actors, red team, lateral movement, MITRE ATT&CK
+    start: { title: "MITRE ATT&CK", source: "MITRE", url: "https://attack.mitre.org/", minutes: 60 }
+    canon: [srs-book]
   - id: sec-labs-ctfs
     name: Home Labs, CTFs & Bug Hunting
     group: Practical Experience
     about: capture the flag, CTF, bug bounty, home lab
+    start: { title: "CTF Field Guide", source: "Trail of Bits", url: "https://trailofbits.github.io/ctf/", minutes: 60, kind: course }
   - id: sec-security-projects
     name: Security Tools & Projects
     group: Practical Experience
+    start: { title: "The Book of Secret Knowledge", source: "trimstray", url: "https://github.com/trimstray/the-book-of-secret-knowledge", minutes: 30 }
   - id: sec-certifications
     name: Certifications (Network+, Security+, CCNA, eJPT, PNPT, OSCP)
     group: Certifications & Career
+    start: { title: "Security Certification Roadmap", source: "Paul Jerimy", url: "https://pauljerimy.com/security-certification-roadmap/", minutes: 10 }
   - id: sec-portfolio-interviews
     name: Portfolio & Interviews
     group: Certifications & Career
+    start: { title: "Interview study notes for security engineering", source: "Grace Nolan", url: "https://github.com/gracenolan/Notes/blob/master/interview-study-notes-for-security-engineering.md", minutes: 19 }
   - id: sec-cves-breach-reports
     name: CVEs, Research Papers & Breach Reports
     group: Continuous Learning
     about: CVE, vulnerability disclosure, security research, breach report, data breach
+    start: { title: "What is a CVE?", source: "Red Hat", url: "https://www.redhat.com/en/topics/security/what-is-cve", minutes: 10 }
   - id: sec-emerging-threats
     name: Security Trends & Emerging Threats
     group: Continuous Learning
     about: emerging threats, AI security, prompt injection, supply chain attacks
+    start: { title: "M-Trends 2026", source: "Mandiant, Google Cloud", url: "https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026", minutes: 8 }
 - id: quantitative-finance
   n: 33
   title: Quantitative Finance
@@ -1898,74 +1965,97 @@
     name: "Measuring latency: percentiles, histograms, tick-to-trade"
     group: "Latency fundamentals"
     about: "latency measurement, tail latency, percentiles, HdrHistogram, tick-to-trade, coordinated omission, jitter"
+    start: { title: "Everything You Know About Latency Is Wrong", source: "Tyler Treat", url: "https://bravenewgeek.com/everything-you-know-about-latency-is-wrong/", minutes: 21 }
   - id: hft-clock-sync
     name: "Clocks and timestamping (PTP, hardware timestamps)"
     group: "Latency fundamentals"
     about: "clock synchronization, PTP, precision time protocol, hardware timestamping, NIC timestamps, TSC"
+    start: { title: "Clock Synchronization", source: "Signals and Threads", url: "https://signalsandthreads.com/clock-synchronization/", minutes: 60, kind: podcast }
   - id: hft-cache-hierarchy
     name: "CPU caches, cache lines and prefetching"
     group: "CPU & memory"
     about: "CPU cache, L1 L2 L3, cache line, cache miss, prefetching, memory hierarchy, TLB"
+    start: { title: "Gallery of Processor Cache Effects", source: "Igor Ostrovsky", url: "https://igoro.com/archive/gallery-of-processor-cache-effects/", minutes: 25 }
+    canon: [drepper-memory, rigtorp-low-latency]
   - id: hft-false-sharing
     name: "False sharing and cache coherence"
     group: "CPU & memory"
     about: "false sharing, cache coherence, MESI, contention between cores"
+    start: { title: "False Sharing", source: "Martin Thompson (Mechanical Sympathy)", url: "https://mechanical-sympathy.blogspot.com/2011/07/false-sharing.html", minutes: 15 }
   - id: hft-branch-simd
     name: "Branch prediction, SIMD and branch-free code"
     group: "CPU & memory"
     about: "branch prediction, branch misprediction, SIMD, AVX, vectorization, branchless code"
+    start: { title: "The Cost of Branching", source: "Sergey Slotin, Algorithmica", url: "https://en.algorithmica.org/hpc/pipelining/branching/", minutes: 5 }
   - id: hft-numa
     name: "NUMA, huge pages and memory placement"
     group: "CPU & memory"
     about: "NUMA, huge pages, memory allocation, page faults, memory placement"
+    start: { title: "Using huge pages on Linux", source: "Erik Rigtorp", url: "https://rigtorp.se/hugepages/", minutes: 7 }
   - id: hft-memory-ordering
     name: "Memory ordering and atomics"
     group: "Concurrency without locks"
     about: "memory ordering, atomics, acquire release, memory barriers, C++ memory model"
+    start: { title: "Hardware Memory Models", source: "Russ Cox", url: "https://research.swtch.com/hwmm", minutes: 25 }
   - id: hft-spsc-queue
     name: "Lock-free queues and ring buffers"
     group: "Concurrency without locks"
     about: "lock-free queue, ring buffer, SPSC queue, single producer single consumer, wait-free"
+    start: { title: "Optimizing a ring buffer for throughput", source: "Erik Rigtorp", url: "https://rigtorp.se/ringbuffer/", minutes: 20 }
+    canon: [disruptor-paper]
   - id: hft-disruptor
     name: "The LMAX Disruptor and single-threaded business logic"
     group: "Concurrency without locks"
     about: "LMAX Disruptor, single writer principle, mechanical sympathy, event processing"
+    start: { title: "The LMAX Architecture", source: "Martin Fowler", url: "https://martinfowler.com/articles/lmax.html", minutes: 40 }
+    canon: [disruptor-paper]
   - id: hft-kernel-bypass
     name: "Kernel bypass networking (DPDK, OpenOnload, ef_vi)"
     group: "OS & network"
     about: "kernel bypass, DPDK, OpenOnload, ef_vi, RDMA, user-space networking, zero copy"
+    start: { title: "Kernel bypass", source: "Cloudflare", url: "https://blog.cloudflare.com/kernel-bypass/", minutes: 8 }
   - id: hft-cpu-isolation
     name: "Core isolation, pinning and busy polling"
     group: "OS & network"
     about: "isolcpus, CPU pinning, affinity, IRQ affinity, busy polling, tickless kernel, frequency scaling"
+    start: { title: "Low latency tuning guide", source: "Erik Rigtorp", url: "https://rigtorp.se/low-latency-guide/", minutes: 30 }
   - id: hft-multicast
     name: "UDP multicast market data and gap recovery"
     group: "OS & network"
     about: "UDP multicast, market data feed, packet loss, gap recovery, A/B feed arbitration"
+    start: { title: "Multicast and the Markets", source: "Signals and Threads", url: "https://signalsandthreads.com/multicast-and-the-markets/", minutes: 65, kind: podcast }
   - id: hft-fpga
     name: "FPGAs and hardware in the trading path"
     group: "Hardware"
     about: "FPGA, hardware acceleration, smart NIC, tick to trade in hardware, ASIC"
+    start: { title: "Programmable Hardware", source: "Signals and Threads", url: "https://signalsandthreads.com/programmable-hardware/", minutes: 60, kind: podcast }
+    canon: [jane-street-talks]
   - id: hft-microwave
     name: "Microwave links and the speed of light"
     group: "Hardware"
     about: "microwave networks, millimeter wave, fiber latency, speed of light, colocation, Chicago New Jersey"
+    start: { title: "HFT in my backyard, part I", source: "Alexandre Laumonier", url: "https://sniperinmahwah.wordpress.com/2014/09/22/hft-in-my-backyard-part-i/", minutes: 11 }
   - id: hft-itch-fix
     name: "Exchange protocols: FIX, ITCH and OUCH"
     group: "Exchanges"
     about: "FIX protocol, ITCH, OUCH, binary protocols, order entry, market data protocol"
+    start: { title: "Financial Information eXchange (FIX)", source: "Wikipedia", url: "https://en.wikipedia.org/wiki/Financial_Information_eXchange", minutes: 13 }
   - id: hft-book-building
     name: "Building an order book from market data"
     group: "Exchanges"
     about: "order book reconstruction, book building, level 2, level 3, market by order, add modify cancel"
+    start: { title: "How to Build a Fast Limit Order Book", source: "HowToHFT, archived copy", url: "https://gist.github.com/halfelf/db1ae032dc34278968f8bf31ee999a25", minutes: 4 }
+    canon: [nasdaq-itch]
   - id: hft-matching-engine
     name: "Matching engine design"
     group: "Exchanges"
     about: "matching engine, price time priority, exchange architecture, order matching, sequencer"
+    start: { title: "How to Build an Exchange", source: "Jane Street", url: "https://www.janestreet.com/tech-talks/building-an-exchange/", minutes: 60, kind: video }
   - id: hft-colocation
     name: "Colocation and exchange connectivity"
     group: "Exchanges"
     about: "colocation, cross connect, exchange data centre, Mahwah, Carteret, Aurora"
+    start: { title: "What is colocation?", source: "Databento", url: "https://databento.com/microstructure/colocation", minutes: 2 }
   - id: hft-market-making
     name: "Market making and inventory risk"
     group: "Strategies & market structure"
@@ -1982,18 +2072,22 @@
     name: "Pre-trade risk checks and kill switches"
     group: "Strategies & market structure"
     about: "pre-trade risk checks, kill switch, fat finger, Knight Capital, risk limits"
+    start: { title: "Knightmare: A DevOps Cautionary Tale", source: "Doug Seven", url: "https://dougseven.com/2014/04/17/knightmare-a-devops-cautionary-tale/", minutes: 10 }
   - id: hft-hot-path
     name: "Writing the hot path: no allocation, warm caches"
     group: "Engineering practice"
     about: "hot path, low latency C++, no allocation, cache warming, templates, compile time, inlining"
+    start: { title: "When a Microsecond Is an Eternity: High Performance Trading Systems in C++", source: "Carl Cook (CppCon 2017)", url: "https://www.youtube.com/watch?v=NH1Tta7purM", minutes: 60, kind: video }
   - id: hft-profiling
     name: "Profiling: perf, PMU counters and flame graphs"
     group: "Engineering practice"
     about: "perf, performance counters, PMU, flame graphs, top-down analysis, profiling, VTune"
+    start: { title: "Linux perf Examples", source: "Brendan Gregg", url: "https://www.brendangregg.com/perf.html", minutes: 90 }
   - id: hft-replay
     name: "Deterministic replay and simulation of trading systems"
     group: "Engineering practice"
     about: "deterministic replay, event sourcing, market replay, backtesting infrastructure, simulation"
+    start: { title: "State Machine Replication, and Why You Should Care", source: "Signals and Threads", url: "https://signalsandthreads.com/state-machine-replication-and-why-you-should-care/", minutes: 80, kind: podcast }
 
 - id: software-engineering
   n: 35
@@ -2195,6 +2289,7 @@
     name: Batch Normalization
   - id: layer-normalization
     name: Layer Normalization
+    start: { title: "Batch and Layer Normalization", source: "Pinecone", url: "https://www.pinecone.io/learn/batch-layer-normalization/", minutes: 10 }
   - id: dropout-and-regularization
     name: Dropout & Regularization
   - id: cnns
@@ -2217,46 +2312,67 @@
   topics:
   - id: what-are-large-language-models
     name: What are Large Language Models?
+    start: { title: "Large language models, explained with a minimum of math and jargon", source: "Timothy B. Lee and Sean Trott", url: "https://www.understandingai.org/p/large-language-models-explained-with", minutes: 28 }
   - id: evolution-of-language-models
     name: Evolution of Language Models
+    start: { title: "Generalized Language Models", source: "Lilian Weng", url: "https://lilianweng.github.io/posts/2019-01-31-lm/", minutes: 34 }
+    canon: [chinchilla]
   - id: tokenization
     name: Tokenization
+    start: { title: "Tokenization algorithms", source: "Hugging Face docs", url: "https://huggingface.co/docs/transformers/tokenizer_summary", minutes: 6 }
   - id: tokens-and-vocabulary
     name: Tokens & Vocabulary
+    start: { title: "Understanding GPT tokenizers", source: "Simon Willison", url: "https://simonwillison.net/2023/Jun/8/gpt-tokenizers/", minutes: 6 }
   - id: embeddings
     name: Embeddings
+    start: { title: "The Illustrated Word2vec", source: "Jay Alammar", url: "https://jalammar.github.io/illustrated-word2vec/", minutes: 20 }
   - id: positional-encoding
     name: Positional Encoding
+    start: { title: "You could have designed state of the art positional encoding", source: "Hugging Face", url: "https://huggingface.co/blog/designing-positional-encoding", minutes: 32 }
   - id: transformer-blocks
     name: Transformer Blocks
+    start: { title: "The Illustrated Transformer", source: "Jay Alammar", url: "https://jalammar.github.io/illustrated-transformer/", minutes: 30 }
   - id: multi-head-attention
     name: Multi-Head Attention
+    start: { title: "Coding Self-Attention From Scratch", source: "Sebastian Raschka", url: "https://sebastianraschka.com/blog/2023/self-attention-from-scratch.html", minutes: 15 }
   - id: feed-forward-networks
     name: Feed Forward Networks
+    start: { title: "How might LLMs store facts", source: "3Blue1Brown", url: "https://www.3blue1brown.com/lessons/mlp", minutes: 23, kind: video }
   - id: residual-connections
     name: Residual Connections
+    start: { title: "The Transformer Block", source: "Dive into Deep Learning", url: "https://d2l.ai/chapter_attention-mechanisms-and-transformers/transformer.html", minutes: 28 }
   - id: layer-normalization
     name: Layer Normalization
   - id: context-windows
     name: Context Windows
+    start: { title: "Context Rot: how input length affects LLM performance", source: "Chroma", url: "https://research.trychroma.com/context-rot", minutes: 33 }
   - id: autoregressive-generation
     name: Autoregressive Generation
+    start: { title: "The Illustrated GPT-2", source: "Jay Alammar", url: "https://jalammar.github.io/illustrated-gpt2/", minutes: 23 }
   - id: next-token-prediction
     name: Next Token Prediction
+    start: { title: "Transformers, the tech behind LLMs", source: "3Blue1Brown", url: "https://www.3blue1brown.com/lessons/gpt", minutes: 27, kind: video }
   - id: temperature-and-sampling
     name: Temperature & Sampling
+    start: { title: "Generation configurations: temperature, top-k, top-p", source: "Chip Huyen", url: "https://huyenchip.com/2024/01/16/sampling.html", minutes: 15 }
   - id: top-k-and-top-p-sampling
     name: Top-K & Top-P Sampling
+    start: { title: "How to generate text with different decoding methods", source: "Hugging Face", url: "https://huggingface.co/blog/how-to-generate", minutes: 18 }
   - id: kv-cache
     name: KV Cache
+    start: { title: "KV Caching Explained", source: "Hugging Face", url: "https://huggingface.co/blog/not-lain/kv-caching", minutes: 10 }
   - id: model-parameters-and-model-size
     name: Model Parameters & Model Size
+    start: { title: "Transformer Math 101", source: "EleutherAI", url: "https://blog.eleuther.ai/transformer-math/", minutes: 11 }
   - id: dense-vs-mixture-of-experts-moe
     name: Dense vs Mixture of Experts (MoE)
+    start: { title: "Mixture of Experts Explained", source: "Hugging Face", url: "https://huggingface.co/blog/moe", minutes: 26 }
   - id: multimodal-llms
     name: Multimodal LLMs
+    start: { title: "Multimodality and Large Multimodal Models", source: "Chip Huyen", url: "https://huyenchip.com/2023/10/10/multimodal.html", minutes: 22 }
   - id: open-source-vs-closed-source-models
     name: Open-Source vs Closed-Source Models
+    start: { title: "The Open Source AI Definition", source: "Open Source Initiative", url: "https://opensource.org/ai/open-source-ai-definition", minutes: 4 }
 - id: llm-training-and-fine-tuning
   n: 40
   title: LLM Training & Fine-Tuning
@@ -2562,50 +2678,74 @@
   topics:
   - id: what-are-ai-agents
     name: What are AI Agents?
+    start: { title: "What \"agent\" means now", source: "Simon Willison", url: "https://simonwillison.net/2025/Sep/18/agents/", minutes: 6 }
   - id: llm-vs-ai-agent
     name: LLM vs AI Agent
+    start: { title: "Building effective agents", source: "Anthropic", url: "https://www.anthropic.com/research/building-effective-agents", minutes: 20 }
   - id: agent-architecture
     name: Agent Architecture
+    start: { title: "How to Build an Agent", source: "Thorsten Ball, Amp", url: "https://ampcode.com/how-to-build-an-agent", minutes: 28 }
   - id: reasoning-and-planning
     name: Reasoning & Planning
+    start: { title: "Agents", source: "Chip Huyen", url: "https://huyenchip.com/2025/01/07/agents.html", minutes: 45 }
+    canon: [weng-agents]
   - id: tool-calling
     name: Tool Calling
+    start: { title: "Writing effective tools for AI agents", source: "Anthropic", url: "https://www.anthropic.com/engineering/writing-tools-for-agents", minutes: 14 }
   - id: function-calling
     name: Function Calling
+    start: { title: "Tool use", source: "Hugging Face docs", url: "https://huggingface.co/docs/transformers/chat_extras", minutes: 7 }
   - id: agent-memory
     name: Agent Memory
+    start: { title: "LLM Powered Autonomous Agents", source: "Lilian Weng", url: "https://lilianweng.github.io/posts/2023-06-23-agent/", minutes: 40 }
   - id: short-term-memory
     name: Short-Term Memory
+    start: { title: "Memory overview", source: "LangChain docs", url: "https://docs.langchain.com/oss/python/langgraph/memory", minutes: 11 }
   - id: long-term-memory
     name: Long-Term Memory
+    start: { title: "Memory for agents", source: "Harrison Chase", url: "https://blog.langchain.com/memory-for-agents/", minutes: 5 }
   - id: working-memory
     name: Working Memory
+    start: { title: "Effective context engineering for AI agents", source: "Anthropic", url: "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents", minutes: 20 }
   - id: react-architecture
     name: ReAct Architecture
+    start: { title: "A simple Python implementation of the ReAct pattern", source: "Simon Willison", url: "https://til.simonwillison.net/llms/python-react-pattern", minutes: 6 }
   - id: planning-and-execution
     name: Planning & Execution
+    start: { title: "Agents", source: "Chip Huyen", url: "https://huyenchip.com/2025/01/07/agents.html", minutes: 45 }
   - id: task-decomposition
     name: Task Decomposition
+    start: { title: "Prompt Chaining", source: "Prompt Engineering Guide", url: "https://www.promptingguide.ai/techniques/prompt_chaining", minutes: 4 }
   - id: reflection-and-self-correction
     name: Reflection & Self-Correction
+    start: { title: "Reflexion", source: "Prompt Engineering Guide", url: "https://www.promptingguide.ai/techniques/reflexion", minutes: 4 }
   - id: multi-agent-systems
     name: Multi-Agent Systems
+    start: { title: "How we built our multi-agent research system", source: "Anthropic", url: "https://www.anthropic.com/engineering/multi-agent-research-system", minutes: 16 }
   - id: agent-communication
     name: Agent Communication
+    start: { title: "Core Concepts and Components in A2A", source: "A2A Protocol", url: "https://a2a-protocol.org/latest/topics/key-concepts/", minutes: 4 }
   - id: orchestration
     name: Orchestration
+    start: { title: "Building effective agents", source: "Anthropic", url: "https://www.anthropic.com/research/building-effective-agents", minutes: 20 }
   - id: human-in-the-loop
     name: Human-in-the-Loop
+    start: { title: "Contact humans with tool calls", source: "12-Factor Agents", url: "https://github.com/humanlayer/12-factor-agents/blob/main/content/factor-07-contact-humans-with-tools.md", minutes: 3 }
   - id: agent-state-management
     name: Agent State Management
+    start: { title: "Unify execution state and business state", source: "12-Factor Agents", url: "https://github.com/humanlayer/12-factor-agents/blob/main/content/factor-05-unify-execution-state.md", minutes: 2 }
   - id: durable-execution
     name: Durable Execution
+    start: { title: "The definitive guide to Durable Execution", source: "Temporal", url: "https://temporal.io/blog/what-is-durable-execution", minutes: 8 }
   - id: agent-failure-recovery
     name: Agent Failure Recovery
+    start: { title: "Agents", source: "Chip Huyen", url: "https://huyenchip.com/2025/01/07/agents.html", minutes: 45 }
   - id: mcp-model-context-protocol
     name: MCP (Model Context Protocol)
+    start: { title: "Model Context Protocol, introduction", source: "MCP docs", url: "https://modelcontextprotocol.io/introduction", minutes: 20 }
   - id: agent-evaluation
     name: Agent Evaluation
+    start: { title: "Demystifying evals for AI agents", source: "Anthropic", url: "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", minutes: 26 }
 - id: ai-application-architecture-area
   n: 47
   title: AI Application Architecture

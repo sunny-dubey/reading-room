@@ -4,13 +4,17 @@ import Base from '../layouts/Base.astro';
 import ReadingMast from '../components/ReadingMast.astro';
 import ReadingClient from '../components/ReadingClient.astro';
 import { getReading, rank } from '../lib/reading';
+import { getPaths, duration } from '../lib/paths';
 
 const { roadmap, now } = await getReading();
 const { areas, itemsByTopic, canonByTopic, topicMap, topics } = roadmap;
+const paths = await getPaths();
 import { CATEGORIES } from '../lib/feeds';
 // Topics with a hand-picked start don't need a weak match to fill the space: only close ones are shown.
 const RECENT = 0.5;
-const hasStart = new Set(areas.flatMap(a => a.data.topics.filter(t => t.start).map(t => t.id)));
+// A topic listed in several areas has its start written once; every listing shows it.
+const startOf = new Map(areas.flatMap(a => a.data.topics.flatMap(t => t.start ? [[t.id, t.start] as const] : [])));
+const hasStart = new Set(startOf.keys());
 const fits = (id: string) => (itemsByTopic.get(id) ?? []).filter(i => !hasStart.has(id) || (!i.skill?.denied && (i.skill?.sim ?? 0) >= RECENT));
 // Topic map: dots placed by meaning; size = how many reads teach the topic.
 const W = 1000, H = 600, PAD = 28;
@@ -60,6 +64,11 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
             </div>
             <p class="rm-goal"><strong>Final goal:</strong> design scalable applications, build reliable distributed systems, understand large-scale architectures, make strong trade-offs, and design systems used by millions. For AI: understand how AI systems actually work under the hood, from transformers, GPUs and inference to production RAG and agents.</p>
         </ReadingMast>
+
+        <section class="rm-paths" aria-labelledby="rm-paths-h">
+            <h2 id="rm-paths-h">Not sure where to start? Take a path</h2>
+            <ul role="list">{paths.map(p => <li><a href={u(`/paths/${p.id}/`)}><b>{p.title}</b><span>{p.steps.length} steps · {duration(p.minutes)}</span></a></li>)}</ul>
+        </section>
 
         {dots.length > 0 && (
             <section class="tmap" data-tmap>
@@ -123,7 +132,7 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
                                 <ul role="list">
                                     {g.items.map(t => {
                                         const r = reads(t.id);
-                                        const c = canonByTopic.get(t.id) ?? [];
+                                        const c = canonByTopic.get(t.id) ?? [], s = startOf.get(t.id);
                                         return (
                                             <li class="rm-topic" id={t.id} data-topic={t.id} data-merged={t.merged.map(m => m.id).join(' ') || undefined} data-canon={c.map(x => x.id).join(' ')}>
                                                 <label class="rm-check" title="Mark as learned">
@@ -133,9 +142,9 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
                                                 <div class="rm-topic-main">
                                                     <span class="rm-topic-name">{t.name}</span>{topics.get(t.id)?.level && <span class:list={['lvl', `lvl-${topics.get(t.id)!.level.toLowerCase()}`]} title="How hard this is to understand">{topics.get(t.id)!.level}</span>}
                                                     {t.merged.length > 0 && <span class="rm-covers">Covers {t.merged.map(m => m.name).join(', ')}</span>}
-                                                    {(t.start || r.length > 0 || c.length > 0) && (
+                                                    {(s || r.length > 0 || c.length > 0) && (
                                                         <div class="rm-links">
-                                                            {t.start && <a class="rm-start" href={t.start.url} target="_blank" rel="noopener noreferrer"><b>Start here</b>{t.start.title}<span>{t.start.source}{t.start.minutes ? ` · ${t.start.minutes} min` : ''}</span></a>}
+                                                            {s && <a class="rm-start" href={s.url} target="_blank" rel="noopener noreferrer"><b>Start here</b>{s.title}<span>{s.source}{s.kind ? ` · ${s.kind}` : ''}{s.minutes ? ` · ${duration(s.minutes)}` : ''}</span></a>}
                                                             {c.map(x => <a class="rm-canon" href={x.data.url} target="_blank" rel="noopener noreferrer" title={x.data.why}><b>Canon</b>{x.data.title}</a>)}
                                                             {r.map(i => <a class="rm-read" href={i.link} target="_blank" rel="noopener noreferrer">{hasStart.has(t.id) && <b class="rm-recent">Recent</b>}{i.title}<span>{i.feedTitle}{i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}</span></a>)}
                                                         </div>

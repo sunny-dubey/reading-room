@@ -1,0 +1,156 @@
+# The eight goals on the home page, each a short path: skills in order, one read per skill, a puzzle and something to build.
+# steps:  topic = a Roadmap topic id; why = what the step gives you; the read is the topic's `start` (roadmap.yaml)
+#         unless read names a Canon id. Ticking a step ticks the same topic on the Roadmap.
+# puzzle: a puzzles.yaml id · build: something small enough for a weekend, with a check that says when it's done
+- id: system-design
+  title: Design systems that scale
+  area: system-design-fundamentals
+  promise: Go from "what is a server for?" to defending a design and what it costs.
+  steps:
+    - { topic: client-server-architecture, why: "Every design starts with who asks, who answers and what travels between them." }
+    - { topic: layered-architecture, why: "The simplest way to keep a growing codebase understandable." }
+    - { topic: stateless-services, why: "Where the state lives decides what you can simply add more of." }
+    - { topic: capacity-estimation, why: "Know roughly how big it is before you design it." }
+    - { topic: what-is-caching, why: "The cheapest speed-up there is, and what it costs you." }
+    - { topic: what-is-load-balancing, why: "How several copies share the work, shown in motion." }
+    - { topic: monolithic-architecture, why: "What splitting a program into services buys you, and what it costs." }
+    - { topic: event-driven-architecture, why: "Four different things people mean by one word." }
+  puzzle: est-servers
+  build:
+    title: A URL shortener you can defend
+    task: Build one with a single database, then run two copies of the app behind a load balancer without changing the code. Write half a page on what breaks first at 100 times the traffic.
+    done: You can stop either copy while requests are running and no short link is lost.
+    hours: 6
+- id: distributed-systems
+  title: Understand distributed systems
+  area: distributed-systems-fundamentals
+  promise: Learn why machines that talk over a network disagree, and what to do about it.
+  steps:
+    - { topic: what-is-a-distributed-system, why: "Why one machine isn't enough, and what gets harder with two." }
+    - { topic: leader-follower-replication, why: "How to keep more than one copy, and how the copies drift apart." }
+    - { topic: strong-consistency, why: "What readers may see while the copies catch up." }
+    - { topic: cap-theorem, read: cp-or-ap, why: "What the famous theorem does and doesn't say." }
+    - { topic: sharding-and-partitioning, why: "What to do when the data no longer fits on one machine." }
+    - { topic: raft, read: raft-visual, why: "Watch a group of machines agree on one leader." }
+    - { topic: distributed-locking, why: "Why a lock with a timeout isn't enough on its own." }
+    - { topic: idempotency, read: brandur-idempotency, why: "How to retry safely when you can't tell whether it worked." }
+  puzzle: sc-two-node-failover
+  build:
+    title: A replicated key-value store
+    task: Run three copies of a small key-value server. Send writes to one leader, copy them to the others, and only confirm a write once two copies have it.
+    done: Stop one follower during writes, start it again, and all three end with the same data.
+    hours: 12
+- id: ai-agents
+  title: Build with AI agents
+  area: ai-agents-and-agentic-systems
+  promise: Build an agent yourself, then make it dependable enough to use.
+  steps:
+    - { topic: what-are-ai-agents, why: "A working definition, so the rest isn't marketing." }
+    - { topic: orchestration, read: building-agents, why: "The handful of patterns behind most useful systems, simplest first." }
+    - { topic: react-architecture, why: "The basic loop, think, act, observe, in a page of Python." }
+    - { topic: agent-architecture, why: "A code-editing agent built from nothing, step by step." }
+    - { topic: tool-calling, why: "Most agent failures are badly described tools." }
+    - { topic: working-memory, read: context-engineering, why: "What to put in front of the model, and what to leave out." }
+    - { topic: human-in-the-loop, why: "How an agent asks before doing something it can't undo." }
+    - { topic: agent-evaluation, why: "How you'll know a change made it better." }
+  puzzle: est-agent-steps
+  build:
+    title: An agent that answers questions about one of your repositories
+    task: Give it two tools, list files and read a file, and a limit of ten steps. Write 15 questions with known answers before you tune anything.
+    done: One command runs all 15 questions and prints how many it got right.
+    hours: 8
+- id: how-llms-work
+  title: Know how LLMs work
+  area: large-language-models-llms
+  promise: Follow one sentence from text to tokens to the next word.
+  steps:
+    - { topic: what-are-large-language-models, why: "The whole idea in plain words, before any maths." }
+    - { topic: tokens-and-vocabulary, why: "What the model actually sees instead of words." }
+    - { topic: embeddings, why: "How meaning becomes a list of numbers." }
+    - { topic: transformer-blocks, why: "The best-known picture of how the parts fit together." }
+    - { topic: multi-head-attention, why: "Write attention yourself, one matrix at a time." }
+    - { topic: autoregressive-generation, why: "How a model that predicts one word writes a page." }
+    - { topic: temperature-and-sampling, why: "Why the same question gets different answers." }
+    - { topic: kv-cache, why: "The trick that makes generation affordable, and what fills the GPU." }
+  puzzle: est-kv-cache
+  build:
+    title: A tiny text generator
+    task: Train a small character-level model on a book from Project Gutenberg, following "Let's build GPT" in the Canon. Add temperature and top-k sampling yourself.
+    done: Validation loss falls during training, and the same prompt gives visibly different text at temperature 0.2 and 1.2.
+    hours: 10
+- id: databases
+  title: Go deep on databases
+  area: database-fundamentals
+  promise: Understand what happens between your query and the disk.
+  steps:
+    - { topic: schema-design, why: "Decide what goes in which table before anything else." }
+    - { topic: indexing, why: "The structure behind most indexes, with pictures you can play with." }
+    - { topic: query-optimization, why: "Read what the database plans to do instead of guessing." }
+    - { topic: transactions, why: "All or nothing, even when two people write at once." }
+    - { topic: isolation-levels, why: "The strange results other people's transactions can cause." }
+    - { topic: write-ahead-logging-wal, why: "How a database survives losing power halfway through." }
+    - { topic: storage-engines, why: "Why some databases are fast to write and others fast to read." }
+    - { topic: sql-vs-nosql, why: "Now you can choose one for a reason." }
+  puzzle: bug-app-side-update
+  build:
+    title: A key-value store that survives a crash
+    task: Append every write to a log file before confirming it, keep an index in memory, and rebuild the index from the log on start.
+    done: Kill the process with `kill -9` in the middle of 10,000 writes; after a restart every confirmed write is still there.
+    hours: 8
+- id: reliability
+  title: Keep production up
+  area: reliability-and-fault-tolerance
+  promise: Learn how systems fail, and how to make failure small and boring.
+  steps:
+    - { topic: high-availability, why: "How reliable is reliable enough, and why 100% is the wrong target." }
+    - { topic: redundancy, why: "When a second copy helps and when it makes things worse." }
+    - { topic: timeout-management, read: retries-jitter, why: "The three settings behind many outages." }
+    - { topic: circuit-breaker-pattern, why: "Stop calling something that's already down." }
+    - { topic: graceful-degradation, read: cascading-failures, why: "How one overloaded server takes the rest with it." }
+    - { topic: failover-strategies, why: "How one large site switches databases without people noticing." }
+    - { topic: backup-and-restore, read: gitlab-2017, why: "An honest account of backups that weren't there." }
+    - { topic: chaos-engineering, why: "Break things on purpose, while you're watching." }
+  puzzle: sc-hot-key-expiry
+  build:
+    title: A client that survives a bad server
+    task: Write a small server that is slow or fails 30% of the time. Then write a client with a timeout, retries with jitter and a circuit breaker.
+    done: With the server fully down, the client fails fast, sends almost no traffic, and recovers by itself when the server returns.
+    hours: 5
+- id: security
+  title: Move into security
+  area: cybersecurity-engineering
+  promise: Learn how attacks work by doing them, legally, on systems made for it.
+  steps:
+    - { topic: http-and-https, why: "Web attacks are ordinary requests with something odd in them." }
+    - { topic: sec-cli-bash-powershell, read: bandit, why: "A game that teaches the command line. Play the first ten levels, then move on." }
+    - { topic: sec-threat-modeling, why: "Decide what could go wrong before looking for bugs." }
+    - { topic: authentication-and-authorization, why: "Where a great many real breaches begin." }
+    - { topic: sec-sql-injection, why: "The classic, with free labs to try it on." }
+    - { topic: sec-xss, why: "What happens when a page trusts what a visitor typed." }
+    - { topic: sec-exploit-tools, why: "See and change every request your browser sends." }
+    - { topic: sec-cves-breach-reports, why: "How flaws are named, scored and tracked." }
+  puzzle: adv-path-traversal
+  build:
+    title: Break your own app, then fix it
+    task: Write a small notes app with a login. Give it a SQL injection and a stored XSS on purpose, exploit both on your own machine, then fix them.
+    done: Two tests repeat the attacks. They succeed on the first version and fail on the fixed one.
+    hours: 8
+- id: low-latency
+  title: Write microsecond code
+  area: hft-low-latency
+  promise: Learn to measure, understand and remove every wasted microsecond.
+  steps:
+    - { topic: hft-latency-measure, why: "Most latency numbers are wrong. Start by measuring properly." }
+    - { topic: hft-cache-hierarchy, why: "Seven short experiments that show memory isn't flat." }
+    - { topic: hft-false-sharing, read: false-sharing, why: "Two threads slow each other down without sharing anything." }
+    - { topic: hft-branch-simd, why: "What a wrong guess costs the processor." }
+    - { topic: hft-memory-ordering, why: "Why another thread can see your writes in a different order." }
+    - { topic: hft-spsc-queue, read: rigtorp-ringbuffer, why: "A fast queue made several times faster with one idea." }
+    - { topic: hft-kernel-bypass, why: "What to do when the operating system is the slow part." }
+    - { topic: hft-book-building, why: "The data structure at the centre of every exchange." }
+  puzzle: est-microwave-race
+  build:
+    title: A single-producer, single-consumer queue
+    task: Write a ring buffer in C++ or Rust, then put the two counters on separate cache lines and keep a cached copy of the other side's counter.
+    done: Ten million messages arrive in order with no locks, and you have a before-and-after chart of p50 and p99.
+    hours: 8

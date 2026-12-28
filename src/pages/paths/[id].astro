@@ -1,0 +1,92 @@
+---
+// A goal from the home page as a short path: skills in order with one read each, a puzzle, something to build.
+// Data: src/content/paths.yaml. Ticking a step ticks the same topic on the Roadmap (kept in this browser).
+import { u } from '../../lib/url';
+import { md } from '../../lib/inline-md';
+import Base from '../../layouts/Base.astro';
+import ReadingMast from '../../components/ReadingMast.astro';
+import ReadingClient from '../../components/ReadingClient.astro';
+import PuzzleCard from '../../components/PuzzleCard.astro';
+import PuzzleClient from '../../components/PuzzleClient.astro';
+import { getPaths, duration } from '../../lib/paths';
+import { getPuzzles } from '../../lib/puzzles';
+
+export async function getStaticPaths() {
+    return (await getPaths()).map(p => ({ params: { id: p.id } }));
+}
+const all = await getPaths();
+const path = all.find(p => p.id === Astro.params.id)!;
+const puzzle = (await getPuzzles()).puzzles.find(p => p.id === path.puzzle);
+if (!puzzle) throw new Error(`[paths] ${path.id}: unknown puzzle "${path.puzzle}"`);
+const KIND: Record<string, string> = { article: 'Article', docs: 'Docs', video: 'Video', podcast: 'Podcast', course: 'Course', game: 'Game', book: 'Book chapter', paper: 'Paper' };
+---
+<Base title={path.title} description={path.promise} accent="reading">
+    <div class="rd calm path-page" data-path>
+        <ReadingMast compact title={path.title} sub={`${path.promise} ${path.steps.length} steps, about ${duration(path.minutes)} of reading, then a puzzle and something to build.`}>
+            <div class="rm-overall">
+                <span class="bar"><span data-path-bar style="width:0%"></span></span>
+                <span data-path-count>0 of {path.steps.length} done</span>
+            </div>
+        </ReadingMast>
+
+        <section aria-label="Steps">
+            <ol class="path-steps" role="list">
+                {path.steps.map((s, n) => (
+                    <li id={s.topic} data-link={s.read.url}>
+                        <label class="path-tick"><input type="checkbox" data-step={s.topic} data-merged={s.merged.join(' ') || undefined} aria-label={`Done: ${s.name}`} /><span aria-hidden="true">{n + 1}</span></label>
+                        <div>
+                            <h3>{s.name}</h3>
+                            <p>{s.why}</p>
+                            <p class="path-read"><a href={s.read.url} target="_blank" rel="noopener noreferrer" data-read>{s.read.title}</a><span>{KIND[s.read.kind]} · {s.read.by}{s.read.minutes ? ` · ${duration(s.read.minutes)}` : ''}</span></p>
+                        </div>
+                    </li>
+                ))}
+            </ol>
+            <p class="path-next" data-path-next hidden></p>
+        </section>
+
+        <section aria-labelledby="path-try"><h2 id="path-try">Check yourself</h2><PuzzleCard p={puzzle} /></section>
+
+        <section aria-labelledby="path-build">
+            <h2 id="path-build">Build something</h2>
+            <div class="path-build">
+                <h3>{path.build.title}</h3>
+                <p set:html={md(path.build.task)} />
+                <p><strong>Done when:</strong> <Fragment set:html={md(path.build.done)} /></p>
+            </div>
+        </section>
+
+        <section class="rm-paths" aria-labelledby="path-more">
+            <h2 id="path-more">Go further</h2>
+            <ul role="list">
+                <li><a href={u(`/roadmap/#${path.area}`)}><b>Every topic in this area</b><span>On the Roadmap</span></a></li>
+                {all.filter(p => p.id !== path.id).map(p => <li><a href={u(`/paths/${p.id}/`)}><b>{p.title}</b><span>{p.steps.length} steps · {duration(p.minutes)}</span></a></li>)}
+            </ul>
+        </section>
+    </div>
+    <ReadingClient />
+    <PuzzleClient />
+</Base>
+
+<script>
+    import { getSet, setProgress, learnedWith } from '../../lib/progress-client';
+    const boxes = [...document.querySelectorAll<HTMLInputElement>('[data-step]')];
+    const next = document.querySelector<HTMLElement>('[data-path-next]')!;
+    const paint = () => {
+        const learned = getSet('learned');
+        boxes.forEach(b => { b.checked = learnedWith(learned, b.dataset.step!, b.dataset.merged?.split(' ') ?? []); });
+        const done = boxes.filter(b => b.checked).length;
+        document.querySelector('[data-path-count]')!.textContent = `${done} of ${boxes.length} done`;
+        document.querySelector<HTMLElement>('[data-path-bar]')!.style.width = `${(done / boxes.length) * 100}%`;
+        // Point at the first step not done yet, once the reader has started.
+        const todo = boxes.find(b => !b.checked)?.closest('li');
+        next.hidden = done === 0;
+        next.replaceChildren();
+        if (!todo) { next.textContent = 'All steps done. Now build something with it.'; return; }
+        const a = document.createElement('a');
+        a.href = `#${todo.id}`; a.textContent = todo.querySelector('h3')!.textContent;
+        next.append('Next: ', a);
+    };
+    boxes.forEach(b => b.addEventListener('change', () => { setProgress('learned', b.dataset.step!, b.checked); paint(); }));
+    paint();
+</script>
