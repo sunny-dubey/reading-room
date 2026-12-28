@@ -31,7 +31,7 @@ const day = new Date(now).toISOString().slice(0, 10);
 // deeper, then something to try, then one on AI (src/lib/plan.ts). Each with what you'll learn, level, minutes and a question.
 const planMinutes = plan.reduce((n, i) => n + (i.brief?.minutes ?? 0), 0);
 const step = (i: (typeof plan)[number], k: number) =>
-    k === 0 ? firstStep(i) : bandOf(i) === 'experimental' ? 'Then try it' : k > 1 && isAI(i) ? 'And one on AI' : i.bigtech ? 'How a big team does it' : k === 1 ? 'Next' : 'Go deeper';
+    k === 0 ? firstStep(i) : bandOf(i) === 'experimental' ? 'Then try it' : k > 1 && isAI(i) ? (plan.slice(2, k).some(p => isAI(p) && bandOf(p) !== 'experimental') ? 'More on AI' : 'And one on AI') : i.bigtech ? 'How a big team does it' : k === 1 ? 'Next' : 'Go deeper';
 
 interface Line { title: string; href: string; meta: string; note?: string }
 const parts: { n: number; name: string; href: string; lines: Line[] }[] = [
