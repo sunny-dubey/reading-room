@@ -467,9 +467,12 @@ a.u { text-decoration: underline; text-underline-offset: 2px; }
 .canon-tracks .canon-head p { margin: 0; }
 .canon-tracks .canon-progress { flex-direction: row; align-items: center; gap: 10px; font: 13px var(--sans); font-variant-numeric: tabular-nums; }
 .canon-tracks :is(.canon-check .num, .canon-meta, .kind-tag, .canon-parts li .dim) { font-family: var(--sans); font-size: 13px; }
+.canon-tracks .canon-title { font-size: 16px; line-height: 1.35; }
+.canon-tracks .canon-why { font-size: 15px; line-height: 1.45; }
 @media (max-width: 1099px) { .canon-track { scroll-margin-top: 116px; } }
 @media (max-width: 700px) {
     .canon-tracks .canon-check input { inset: -8px; width: 42px; height: 42px; }
+    .canon-tracks .canon-title { font-size: 17px; }
     .canon-tracks .canon-why { font-size: 16px; }
     .canon-tracks .canon-parts summary { padding: 9px 0; }
     .canon-tracks .canon-parts li { align-items: center; min-height: 40px; }
