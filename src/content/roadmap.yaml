@@ -8,6 +8,9 @@
 #
 # area:  id, n (order), title, track (colour), why (used when a topic has no why of its own)
 # topic: id, name, optional group (sub-heading), optional why, optional about (extra words for matching)
+#        start  the hand-picked first read: free, readable, no papers. Required in areas 1-10 (tests/roadmap.test.ts).
+#        merged smaller topics folded into this one; their old ids keep working for ticks and links
+#        canon  Canon ids that belong here, picked by hand. A topic with a start gets no guessed Canon links.
 - id: computer-science-fundamentals
   n: 1
   title: Computer Science Fundamentals
@@ -17,38 +20,51 @@
   - id: how-the-internet-works
     name: How the Internet Works
     why: Knowing every hop from browser to server lets you debug what others call 'the network being weird'.
+    merged:
+    - { id: network-protocols, name: "Network Protocols" }
+    start: { title: "How does the Internet work?", source: "MDN", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/How_does_the_Internet_work", minutes: 7 }
   - id: client-server-architecture
     name: Client-Server Architecture
+    start: { title: "Client-server overview", source: "MDN", url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Client-Server_overview", minutes: 16 }
   - id: http-and-https
     name: HTTP & HTTPS
+    merged:
+    - { id: http-methods, name: "HTTP Methods" }
+    - { id: http-status-codes, name: "HTTP Status Codes" }
+    - { id: http-headers, name: "HTTP Headers" }
+    - { id: keep-alive-connections, name: "Keep-Alive Connections" }
+    start: { title: "Overview of HTTP", source: "MDN", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview", minutes: 10 }
   - id: dns-domain-name-system
     name: DNS (Domain Name System)
+    start: { title: "How DNS works, a comic", source: "How DNS works", url: "https://howdns.works/ep1/" }
   - id: tcp-and-udp
-    name: TCP & UDP
-  - id: ip-addresses-and-ports
-    name: IP Addresses & Ports
+    name: "TCP, UDP, IP & Ports"
+    merged:
+    - { id: ip-addresses-and-ports, name: "IP Addresses & Ports" }
+    start: { title: "Building Blocks of TCP", source: "High Performance Browser Networking", url: "https://hpbn.co/building-blocks-of-tcp/", minutes: 30 }
   - id: osi-model
     name: OSI Model
-  - id: network-protocols
-    name: Network Protocols
-  - id: rest-architecture
-    name: REST Architecture
-  - id: websockets
-    name: WebSockets
+    start: { title: "OSI model", source: "Wikipedia", url: "https://en.wikipedia.org/wiki/OSI_model" }
   - id: operating-system-fundamentals
-    name: Operating System Fundamentals
+    name: "Operating Systems, CPU & I/O"
+    merged:
+    - { id: cpu-and-i-o-basics, name: "CPU & I/O Basics" }
+    start: { title: "Putting the \"You\" in CPU: The Basics", source: "cpu.land", url: "https://cpu.land/the-basics", minutes: 12 }
   - id: processes-and-threads
     name: Processes & Threads
     why: Knowing how the OS runs your code explains concurrency bugs and performance at their root.
+    start: { title: "The Abstraction: The Process", source: "OSTEP", url: "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf", minutes: 13 }
   - id: concurrency-and-parallelism
     name: Concurrency & Parallelism
+    start: { title: "Concurrency is not parallelism (talk)", source: "Go blog", url: "https://go.dev/blog/waza-talk" }
   - id: memory-management
     name: Memory Management
     why: Knowing where memory goes lets you reason about leaks, GC pauses and performance from first principles.
-  - id: cpu-and-i-o-basics
-    name: CPU & I/O Basics
+    start: { title: "Memory Allocation", source: "Sam Rose", url: "https://samwho.dev/memory-allocation/", minutes: 14 }
+    canon: [drepper-memory]
   - id: linux-fundamentals
     name: Linux Fundamentals
+    start: { title: "Course Overview + The Shell", source: "MIT Missing Semester", url: "https://missing.csail.mit.edu/2020/course-shell/" }
 - id: system-design-fundamentals
   n: 2
   title: System Design Fundamentals
@@ -57,34 +73,34 @@
   topics:
   - id: what-is-system-design
     name: What is System Design?
+    start: { title: "The System Design Primer", source: "System Design Primer", url: "https://github.com/donnemartin/system-design-primer", minutes: 60 }
+    canon: [system-design-primer]
   - id: what-is-software-architecture
-    name: What is Software Architecture?
+    name: "Software Architecture & Trade-offs"
     why: Architecture is the set of decisions that are hard to change. Learning to spot them is the core of senior judgment.
+    merged:
+    - { id: architectural-trade-offs, name: "Architectural Trade-offs" }
+    start: { title: "Software Architecture Guide", source: "Martin Fowler", url: "https://martinfowler.com/architecture/", minutes: 12 }
+    canon: [aosa]
   - id: monolithic-architecture
-    name: Monolithic Architecture
-  - id: microservices-architecture
-    name: Microservices Architecture
-  - id: service-oriented-architecture-soa
-    name: Service-Oriented Architecture (SOA)
-  - id: client-server-architecture
-    name: Client-Server Architecture
-  - id: three-tier-architecture
-    name: Three-Tier Architecture
+    name: "Monoliths, Microservices & SOA"
+    merged:
+    - { id: microservices-architecture, name: "Microservices Architecture" }
+    - { id: service-oriented-architecture-soa, name: "Service-Oriented Architecture (SOA)" }
+    start: { title: "Microservices", source: "Martin Fowler", url: "https://martinfowler.com/articles/microservices.html", minutes: 35 }
   - id: layered-architecture
-    name: Layered Architecture
-  - id: event-driven-architecture
-    name: Event-Driven Architecture
+    name: "Layered & Three-Tier Architecture"
+    merged:
+    - { id: three-tier-architecture, name: "Three-Tier Architecture" }
+    start: { title: "Presentation Domain Data Layering", source: "Martin Fowler", url: "https://martinfowler.com/bliki/PresentationDomainDataLayering.html", minutes: 7 }
   - id: serverless-architecture
     name: Serverless Architecture
-  - id: distributed-systems-basics
-    name: Distributed Systems Basics
-    why: Builds the instinct that anything can fail independently, the foundation of reasoning about real systems.
-  - id: stateful-vs-stateless-systems
-    name: Stateful vs Stateless Systems
+    start: { title: "Serverless Architectures", source: "Mike Roberts", url: "https://martinfowler.com/articles/serverless.html", minutes: 63 }
   - id: synchronous-vs-asynchronous-communication
     name: Synchronous vs Asynchronous Communication
-  - id: architectural-trade-offs
-    name: Architectural Trade-offs
+    merged:
+    - { id: synchronous-vs-asynchronous-processing, name: "Synchronous vs Asynchronous Processing" }
+    start: { title: "Communication in a microservice architecture", source: "Microsoft Learn", url: "https://learn.microsoft.com/en-us/dotnet/architecture/microservices/architect-microservice-container-applications/communication-in-microservice-architecture", minutes: 10 }
 - id: requirements-and-design-fundamentals
   n: 3
   title: Requirements & Design Fundamentals
@@ -92,78 +108,79 @@
   why: Good designs start from the right requirements and numbers. Estimation stops you from over- or under-building.
   topics:
   - id: functional-requirements
-    name: Functional Requirements
-  - id: non-functional-requirements
-    name: Non-Functional Requirements
+    name: "Functional & Non-Functional Requirements"
+    merged:
+    - { id: non-functional-requirements, name: "Non-Functional Requirements" }
+    start: { title: "Functional and Nonfunctional Requirements Specification", source: "AltexSoft", url: "https://www.altexsoft.com/blog/functional-and-non-functional-requirements-specification-and-types/", minutes: 16 }
   - id: scalability
     name: Scalability
     why: Builds the habit of asking 'what breaks at 10× and 100×?' before it does.
+    start: { title: "A Word on Scalability", source: "Werner Vogels", url: "https://www.allthingsdistributed.com/2006/03/a_word_on_scalability.html", minutes: 3 }
   - id: availability
-    name: Availability
-  - id: reliability
-    name: Reliability
+    name: "Availability, Reliability & Durability"
+    merged:
+    - { id: reliability, name: "Reliability" }
+    - { id: durability, name: "Durability" }
+    start: { title: "Service Level Objectives", source: "Google SRE Book", url: "https://sre.google/sre-book/service-level-objectives/", minutes: 19 }
   - id: maintainability
     name: Maintainability
+    start: { title: "Is High Quality Software Worth the Cost?", source: "Martin Fowler", url: "https://martinfowler.com/articles/is-quality-worth-cost.html", minutes: 14 }
   - id: fault-tolerance
     name: Fault Tolerance
-  - id: performance
-    name: Performance
+    start: { title: "How Complex Systems Fail", source: "Richard Cook", url: "https://how.complexsystems.fail/", minutes: 9 }
   - id: latency-and-throughput
     name: Latency & Throughput
     why: Trains you to tell the two apart and see which one users actually feel.
-  - id: consistency
-    name: Consistency
-  - id: durability
-    name: Durability
+    merged:
+    - { id: performance, name: "Performance" }
+    start: { title: "Everything You Know About Latency Is Wrong", source: "Brave New Geek", url: "https://bravenewgeek.com/everything-you-know-about-latency-is-wrong/", minutes: 22 }
+    canon: [latency-numbers]
   - id: security
     name: Security
+    start: { title: "Secure Product Design Cheat Sheet", source: "OWASP", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Product_Design_Cheat_Sheet.html", minutes: 8 }
   - id: capacity-estimation
-    name: Capacity Estimation
-  - id: back-of-the-envelope-calculations
-    name: Back-of-the-Envelope Calculations
-  - id: traffic-estimation
-    name: Traffic Estimation
-  - id: storage-estimation
-    name: Storage Estimation
-  - id: bandwidth-estimation
-    name: Bandwidth Estimation
+    name: "Capacity Estimation & Napkin Math"
+    merged:
+    - { id: back-of-the-envelope-calculations, name: "Back-of-the-Envelope Calculations" }
+    - { id: traffic-estimation, name: "Traffic Estimation" }
+    - { id: storage-estimation, name: "Storage Estimation" }
+    - { id: bandwidth-estimation, name: "Bandwidth Estimation" }
+    start: { title: "Napkin Math", source: "Simon Eskildsen", url: "https://github.com/sirupsen/napkin-math", minutes: 17 }
+    canon: [latency-numbers]
 - id: networking-and-communication
   n: 4
   title: Networking & Communication
   track: backend
   why: How services talk decides latency, failure modes and what clients can do.
   topics:
-  - id: http-methods
-    name: HTTP Methods
-  - id: http-status-codes
-    name: HTTP Status Codes
-  - id: http-headers
-    name: HTTP Headers
   - id: cookies-and-sessions
     name: Cookies & Sessions
+    start: { title: "Using HTTP cookies", source: "MDN", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies", minutes: 15 }
   - id: tls-ssl
     name: TLS / SSL
+    start: { title: "How HTTPS works, a comic", source: "How HTTPS works", url: "https://howhttps.works/why-do-we-need-https/" }
+    canon: [illustrated-tls]
   - id: rest-apis
     name: REST APIs
+    merged:
+    - { id: rest-architecture, name: "REST Architecture" }
+    start: { title: "Web API Design Best Practices", source: "Microsoft Learn", url: "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design", minutes: 31 }
   - id: graphql
     name: GraphQL
+    start: { title: "Learn GraphQL", source: "GraphQL", url: "https://graphql.org/learn/" }
   - id: grpc
     name: gRPC
+    start: { title: "Introduction to gRPC", source: "gRPC", url: "https://grpc.io/docs/what-is-grpc/introduction/", minutes: 4 }
   - id: websockets
-    name: WebSockets
-  - id: server-sent-events-sse
-    name: Server-Sent Events (SSE)
-  - id: long-polling
-    name: Long Polling
+    name: "WebSockets, SSE & Long Polling"
+    merged:
+    - { id: server-sent-events-sse, name: "Server-Sent Events (SSE)" }
+    - { id: long-polling, name: "Long Polling" }
+    start: { title: "WebSockets vs SSE vs Long-Polling vs WebRTC vs WebTransport", source: "RxDB", url: "https://rxdb.info/articles/websockets-sse-polling-webrtc-webtransport.html", minutes: 18 }
   - id: api-versioning
     name: API Versioning
     why: Teaches you to design for change, so other teams can rely on you without freezing your system.
-  - id: api-rate-limiting
-    name: API Rate Limiting
-  - id: connection-pooling
-    name: Connection Pooling
-  - id: keep-alive-connections
-    name: Keep-Alive Connections
+    start: { title: "APIs as infrastructure: future-proofing Stripe with versioning", source: "Stripe", url: "https://stripe.com/blog/api-versioning", minutes: 9 }
 - id: database-fundamentals
   n: 5
   title: Database Fundamentals
@@ -174,83 +191,68 @@
     name: PostgreSQL
     group: Relational Databases
     why: Deep knowledge of the database you use most turns guesswork into precise, confident decisions.
+    start: { title: "The PostgreSQL Tutorial", source: "PostgreSQL docs", url: "https://www.postgresql.org/docs/current/tutorial.html" }
   - id: mysql
     name: MySQL
     group: Relational Databases
-  - id: tables-and-relationships
-    name: Tables & Relationships
-    group: Relational Databases
-  - id: primary-and-foreign-keys
-    name: Primary & Foreign Keys
-    group: Relational Databases
+    start: { title: "MySQL for Developers (video course)", source: "PlanetScale", url: "https://planetscale.com/learn/courses/mysql-for-developers" }
   - id: indexing
-    name: Indexing
+    name: "Indexes & B-Trees"
     group: Relational Databases
-  - id: b-tree-and-bplus-tree
-    name: B-Tree & B+ Tree
-    group: Relational Databases
-    why: Knowing how the index is laid out on disk lets you predict query speed instead of guessing.
+    merged:
+    - { id: b-tree-and-bplus-tree, name: "B-Tree & B+ Tree" }
+    start: { title: "B-trees and database indexes", source: "PlanetScale", url: "https://planetscale.com/blog/btrees-and-database-indexes", minutes: 14 }
+    canon: [use-the-index]
   - id: query-optimization
-    name: Query Optimization
+    name: "Query Optimization & Joins"
     group: Relational Databases
-  - id: joins
-    name: Joins
-    group: Relational Databases
+    merged:
+    - { id: joins, name: "Joins" }
+    start: { title: "Using EXPLAIN", source: "PostgreSQL docs", url: "https://www.postgresql.org/docs/current/using-explain.html", minutes: 32 }
+    canon: [use-the-index]
   - id: transactions
-    name: Transactions
+    name: "Transactions & ACID"
     group: Relational Databases
-  - id: acid-properties
-    name: ACID Properties
-    group: Relational Databases
-  - id: normalization-and-denormalization
-    name: Normalization & Denormalization
-    group: Relational Databases
-  - id: document-databases
-    name: Document Databases
-    group: NoSQL Databases
-  - id: key-value-stores
-    name: Key-Value Stores
-    group: NoSQL Databases
-  - id: wide-column-stores
-    name: Wide-Column Stores
-    group: NoSQL Databases
-  - id: graph-databases
-    name: Graph Databases
-    group: NoSQL Databases
-  - id: mongodb-cassandra-dynamodb
-    name: MongoDB / Cassandra / DynamoDB
-    group: NoSQL Databases
-    why: Seeing how document and wide-column stores differ builds the judgment to pick the right database.
+    merged:
+    - { id: acid-properties, name: "ACID Properties" }
+    start: { title: "Database Transactions", source: "PlanetScale", url: "https://planetscale.com/blog/database-transactions", minutes: 11 }
   - id: storage-engines
     name: Storage Engines
     group: Database Internals
+    start: { title: "B-Tree vs LSM-Tree", source: "TiKV", url: "https://tikv.org/deep-dive/key-value-engine/b-tree-vs-lsm/", minutes: 7 }
   - id: write-ahead-logging-wal
     name: Write-Ahead Logging (WAL)
     group: Database Internals
-  - id: mvcc
-    name: MVCC
-    group: Database Internals
-  - id: locking
-    name: Locking
-    group: Database Internals
-    why: Helps you see where contention hides in a database, so you can design around it instead of firefighting.
+    start: { title: "Write-Ahead Logging (WAL)", source: "PostgreSQL docs", url: "https://www.postgresql.org/docs/current/wal-intro.html", minutes: 3 }
   - id: isolation-levels
-    name: Isolation Levels
+    name: "Isolation, MVCC & Locking"
     group: Database Internals
+    merged:
+    - { id: mvcc, name: "MVCC" }
+    - { id: locking, name: "Locking" }
+    start: { title: "Transaction Isolation", source: "PostgreSQL docs", url: "https://www.postgresql.org/docs/current/transaction-iso.html", minutes: 18 }
+    canon: [jepsen-consistency]
   - id: sql-vs-nosql
-    name: SQL vs NoSQL
+    name: "SQL vs NoSQL: Choosing a Database"
     group: Database Design Decisions
     why: Teaches you to choose a database from access patterns and guarantees, not hype.
+    merged:
+    - { id: document-databases, name: "Document Databases" }
+    - { id: key-value-stores, name: "Key-Value Stores" }
+    - { id: wide-column-stores, name: "Wide-Column Stores" }
+    - { id: graph-databases, name: "Graph Databases" }
+    - { id: mongodb-cassandra-dynamodb, name: "MongoDB / Cassandra / DynamoDB" }
+    start: { title: "Understand data models", source: "Microsoft Learn", url: "https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/data-store-overview", minutes: 14 }
+    canon: [dynamo]
   - id: schema-design
-    name: Schema Design
+    name: "Data Modeling & Schema Design"
     group: Database Design Decisions
-  - id: read-heavy-vs-write-heavy-workloads
-    name: Read-Heavy vs Write-Heavy Workloads
-    group: Database Design Decisions
-  - id: data-modeling
-    name: Data Modeling
-    group: Database Design Decisions
-    why: Good models make features easy. This builds the judgment to design data that outlives the code.
+    merged:
+    - { id: tables-and-relationships, name: "Tables & Relationships" }
+    - { id: primary-and-foreign-keys, name: "Primary & Foreign Keys" }
+    - { id: normalization-and-denormalization, name: "Normalization & Denormalization" }
+    - { id: data-modeling, name: "Data Modeling" }
+    start: { title: "Database Normalization: 1NF, 2NF, 3NF & BCNF Examples", source: "DigitalOcean", url: "https://www.digitalocean.com/community/tutorials/database-normalization" }
 - id: caching
   n: 6
   title: Caching
@@ -259,47 +261,50 @@
   topics:
   - id: what-is-caching
     name: What is Caching?
-  - id: cache-hierarchy
-    name: Cache Hierarchy
-  - id: client-side-caching
-    name: Client-Side Caching
+    merged:
+    - { id: cache-hierarchy, name: "Cache Hierarchy" }
+    - { id: application-level-caching, name: "Application-Level Caching" }
+    - { id: database-caching, name: "Database Caching" }
+    start: { title: "Caching, an interactive guide", source: "PlanetScale", url: "https://planetscale.com/blog/caching", minutes: 12 }
   - id: browser-caching
-    name: Browser Caching
+    name: "Browser & HTTP Caching"
+    merged:
+    - { id: client-side-caching, name: "Client-Side Caching" }
+    - { id: ttl-time-to-live, name: "TTL (Time To Live)" }
+    start: { title: "HTTP caching", source: "MDN", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching", minutes: 24 }
   - id: cdn-caching
-    name: CDN Caching
-  - id: application-level-caching
-    name: Application-Level Caching
-  - id: database-caching
-    name: Database Caching
+    name: "CDNs & Edge Caching"
+    merged:
+    - { id: cdn-and-edge-computing, name: "CDN & Edge Computing" }
+    start: { title: "Content delivery networks (CDNs)", source: "web.dev", url: "https://web.dev/articles/content-delivery-networks", minutes: 18 }
   - id: redis
-    name: Redis
-  - id: memcached
-    name: Memcached
+    name: "Redis & Memcached"
+    merged:
+    - { id: memcached, name: "Memcached" }
+    - { id: redis-streams, name: "Redis Streams" }
+    start: { title: "Redis Explained", source: "Architecture Notes", url: "https://architecturenotes.co/p/redis", minutes: 18 }
   - id: cache-aside-pattern
-    name: Cache-Aside Pattern
-  - id: read-through-cache
-    name: Read-Through Cache
-  - id: write-through-cache
-    name: Write-Through Cache
-  - id: write-back-cache
-    name: Write-Back Cache
+    name: "Cache Patterns: Aside, Read-, Write-Through & Write-Back"
+    merged:
+    - { id: read-through-cache, name: "Read-Through Cache" }
+    - { id: write-through-cache, name: "Write-Through Cache" }
+    - { id: write-back-cache, name: "Write-Back Cache" }
+    start: { title: "Caching Strategies and How to Choose the Right One", source: "CodeAhoy", url: "https://codeahoy.com/2017/08/11/caching-strategies-and-how-to-choose-the-right-one/", minutes: 7 }
   - id: cache-invalidation
     name: Cache Invalidation
-  - id: ttl-time-to-live
-    name: TTL (Time To Live)
+    start: { title: "Cache made consistent", source: "Meta Engineering", url: "https://engineering.fb.com/2022/06/08/core-infra/cache-made-consistent/", minutes: 14 }
   - id: lru
-    name: LRU
-    group: Cache Eviction Policies
-  - id: lfu
-    name: LFU
-    group: Cache Eviction Policies
-  - id: fifo
-    name: FIFO
-    group: Cache Eviction Policies
+    name: "Cache Eviction: LRU, LFU & FIFO"
+    merged:
+    - { id: lfu, name: "LFU" }
+    - { id: fifo, name: "FIFO" }
+    start: { title: "Key eviction", source: "Redis docs", url: "https://redis.io/docs/latest/develop/reference/eviction/", minutes: 13 }
   - id: cache-stampede
     name: Cache Stampede
+    start: { title: "Sometimes I cache: implementing lock-free probabilistic caching", source: "Cloudflare", url: "https://blog.cloudflare.com/sometimes-i-cache/", minutes: 13 }
   - id: distributed-caching
     name: Distributed Caching
+    start: { title: "Caching challenges and strategies", source: "Amazon Builders' Library", url: "https://aws.amazon.com/builders-library/caching-challenges-and-strategies/", minutes: 16 }
 - id: load-balancing-and-traffic-management
   n: 7
   title: Load Balancing & Traffic Management
@@ -307,41 +312,43 @@
   why: How traffic is spread decides whether you scale smoothly or fall over under load.
   topics:
   - id: what-is-load-balancing
-    name: What is Load Balancing?
+    name: "Load Balancing & its Algorithms"
     why: The first tool for spreading work and surviving failures. Every larger design builds on it.
+    merged:
+    - { id: round-robin, name: "Round Robin" }
+    - { id: least-connections, name: "Least Connections" }
+    - { id: ip-hash, name: "IP Hash" }
+    - { id: sticky-sessions, name: "Sticky Sessions" }
+    start: { title: "Load Balancing", source: "Sam Rose", url: "https://samwho.dev/load-balancing/", minutes: 12 }
+    canon: [sre-load-balancing]
   - id: layer-4-vs-layer-7-load-balancing
     name: Layer 4 vs Layer 7 Load Balancing
+    merged:
+    - { id: cloud-load-balancers, name: "Cloud Load Balancers" }
+    start: { title: "Layer 4 vs Layer 7 Proxy Mode", source: "HAProxy", url: "https://www.haproxy.com/blog/layer-4-and-layer-7-proxy-mode", minutes: 8 }
   - id: reverse-proxy
-    name: Reverse Proxy
-  - id: forward-proxy
-    name: Forward Proxy
+    name: "Forward & Reverse Proxies"
+    merged:
+    - { id: forward-proxy, name: "Forward Proxy" }
+    start: { title: "Proxy servers and tunneling", source: "MDN", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Proxy_servers_and_tunneling", minutes: 3 }
   - id: nginx
     name: Nginx
+    start: { title: "Beginner’s Guide", source: "Nginx docs", url: "https://nginx.org/en/docs/beginners_guide.html", minutes: 9 }
   - id: haproxy
     name: HAProxy
-  - id: cloud-load-balancers
-    name: Cloud Load Balancers
-    why: Shows how traffic really enters your system, so you can debug the layer most engineers ignore.
-  - id: round-robin
-    name: Round Robin
-  - id: least-connections
-    name: Least Connections
-    why: Shows how a simple routing rule adapts to uneven load, and when it fails.
-  - id: ip-hash
-    name: IP Hash
+    start: { title: "The four essential sections of an HAProxy configuration", source: "HAProxy", url: "https://www.haproxy.com/blog/the-four-essential-sections-of-an-haproxy-configuration", minutes: 17 }
   - id: consistent-hashing
     name: Consistent Hashing
     why: A small idea that lets systems grow without reshuffling everything, and a model for elegant design.
+    start: { title: "Consistent Hashing", source: "Tom White", url: "https://tom-e-white.com/2007/11/consistent-hashing.html", minutes: 6 }
   - id: health-checks
     name: Health Checks
-  - id: sticky-sessions
-    name: Sticky Sessions
-  - id: horizontal-scaling
-    name: Horizontal Scaling
-  - id: vertical-scaling
-    name: Vertical Scaling
+    start: { title: "Implementing health checks", source: "Amazon Builders' Library", url: "https://aws.amazon.com/builders-library/implementing-health-checks/", minutes: 24 }
   - id: auto-scaling
     name: Auto Scaling
+    merged:
+    - { id: autoscaling, name: "Autoscaling" }
+    start: { title: "Autoscaling Workloads", source: "Kubernetes docs", url: "https://kubernetes.io/docs/concepts/workloads/autoscaling/", minutes: 4 }
 - id: distributed-systems-fundamentals
   n: 8
   title: Distributed Systems Fundamentals
@@ -349,68 +356,82 @@
   why: With more than one machine, consistency, replication and consensus stop being optional.
   topics:
   - id: what-is-a-distributed-system
-    name: What is a Distributed System?
+    name: "Distributed Systems & Why They're Hard"
     why: The mindset shift from one machine to many, where every assumption needs re-checking.
-  - id: distributed-system-challenges
-    name: Distributed System Challenges
+    merged:
+    - { id: distributed-system-challenges, name: "Distributed System Challenges" }
+    - { id: distributed-systems-basics, name: "Distributed Systems Basics" }
+    start: { title: "Distributed systems at a high level", source: "Mikito Takada", url: "https://book.mixu.net/distsys/intro.html", minutes: 14 }
+    canon: [young-bloods]
   - id: cap-theorem
-    name: CAP Theorem
+    name: "CAP & PACELC"
     why: Gives you the vocabulary to reason about what a system gives up during a network partition.
-  - id: pacelc-theorem
-    name: PACELC Theorem
+    merged:
+    - { id: pacelc-theorem, name: "PACELC Theorem" }
+    start: { title: "An Illustrated Proof of the CAP Theorem", source: "Michael Whittaker", url: "https://mwhittaker.github.io/blog/an_illustrated_proof_of_the_cap_theorem/", minutes: 3 }
+    canon: [cp-or-ap]
   - id: strong-consistency
-    name: Strong Consistency
-    group: Consistency Models
+    name: "Consistency Models: Strong to Eventual"
     why: Helps you see the real cost of 'everyone sees the latest write', so you only pay for it where it matters.
-  - id: eventual-consistency
-    name: Eventual Consistency
-    group: Consistency Models
-    why: Teaches you to design for stale reads on purpose and to explain the trade-off to product teams.
-  - id: causal-consistency
-    name: Causal Consistency
-    group: Consistency Models
-  - id: read-your-writes-consistency
-    name: Read-Your-Writes Consistency
-    group: Consistency Models
+    merged:
+    - { id: eventual-consistency, name: "Eventual Consistency" }
+    - { id: causal-consistency, name: "Causal Consistency" }
+    - { id: read-your-writes-consistency, name: "Read-Your-Writes Consistency" }
+    - { id: consistency, name: "Consistency" }
+    start: { title: "Eventually Consistent, Revisited", source: "Werner Vogels", url: "https://www.allthingsdistributed.com/2008/12/eventually_consistent.html", minutes: 15 }
+    canon: [jepsen-consistency]
   - id: leader-follower-replication
-    name: Leader-Follower Replication
-    group: Replication
-  - id: multi-leader-replication
-    name: Multi-Leader Replication
-    group: Replication
-  - id: leaderless-replication
-    name: Leaderless Replication
-    group: Replication
+    name: "Replication: Leader, Multi-Leader & Leaderless"
+    merged:
+    - { id: multi-leader-replication, name: "Multi-Leader Replication" }
+    - { id: leaderless-replication, name: "Leaderless Replication" }
+    - { id: data-replication-strategies, name: "Data Replication Strategies" }
+    start: { title: "Replication", source: "Mikito Takada", url: "https://book.mixu.net/distsys/replication.html", minutes: 25 }
+    canon: [dynamo]
   - id: sharding-and-partitioning
     name: Sharding & Partitioning
-  - id: data-replication-strategies
-    name: Data Replication Strategies
+    merged:
+    - { id: database-sharding, name: "Database Sharding" }
+    - { id: partitioning-strategies, name: "Partitioning Strategies" }
+    - { id: hotspot-mitigation, name: "Hotspot Mitigation" }
+    start: { title: "Database Sharding", source: "PlanetScale", url: "https://planetscale.com/blog/database-sharding", minutes: 15 }
   - id: distributed-transactions
-    name: Distributed Transactions
+    name: "Distributed Transactions & Two-Phase Commit"
     why: Shows why atomicity across services is so expensive, so you design to avoid needing it.
-  - id: two-phase-commit-2pc
-    name: Two-Phase Commit (2PC)
+    merged:
+    - { id: two-phase-commit-2pc, name: "Two-Phase Commit (2PC)" }
+    start: { title: "Consensus Protocols: Two-Phase Commit", source: "The Paper Trail", url: "https://www.the-paper-trail.org/post/2008-11-27-consensus-protocols-two-phase-commit/", minutes: 12 }
+    canon: [saga]
   - id: paxos
     name: Paxos
     group: Consensus Algorithms
     why: The classic consensus algorithm. Working through it is the deepest training in distributed reasoning there is.
+    start: { title: "Consensus Protocols: Paxos", source: "The Paper Trail", url: "https://www.the-paper-trail.org/post/2009-02-03-consensus-protocols-paxos/", minutes: 18 }
   - id: raft
     name: Raft
     group: Consensus Algorithms
     why: The most understandable consensus algorithm. Learning it gives you a precise model of how replicated systems agree.
-  - id: split-brain-problem
-    name: Split Brain Problem
+    start: { title: "Raft, visualised", source: "The Secret Lives of Data", url: "https://thesecretlivesofdata.com/raft/" }
+    canon: [raft]
   - id: quorum
-    name: Quorum
+    name: "Quorum & Split Brain"
     why: Shows how overlapping majorities give consistency without asking everyone, a beautifully simple idea to internalise.
+    merged:
+    - { id: split-brain-problem, name: "Split Brain Problem" }
+    start: { title: "Why an odd number of members? (etcd FAQ)", source: "etcd docs", url: "https://etcd.io/docs/v3.5/faq/#why-an-odd-number-of-cluster-members", minutes: 3 }
   - id: distributed-locking
     name: Distributed Locking
+    start: { title: "How to do distributed locking", source: "Martin Kleppmann", url: "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html", minutes: 18 }
   - id: clock-synchronization
     name: Clock Synchronization
     why: Teaches you never to trust timestamps across machines, which prevents a whole class of subtle bugs.
+    start: { title: "Living without atomic clocks: Where CockroachDB and Spanner diverge", source: "Cockroach Labs", url: "https://www.cockroachlabs.com/blog/living-without-atomic-clocks/", minutes: 11 }
+    canon: [lamport-clocks]
   - id: idempotency
     name: Idempotency
     why: 'The single most useful habit for reliable systems: make every retry safe.'
+    start: { title: "Designing robust and predictable APIs with idempotency", source: "Stripe", url: "https://stripe.com/blog/idempotency", minutes: 7 }
+    canon: [brandur-idempotency]
 - id: message-queues-and-event-streaming
   n: 9
   title: Message Queues & Event Streaming
@@ -418,52 +439,51 @@
   why: Async messaging decouples systems and absorbs spikes, and delivery guarantees decide correctness.
   topics:
   - id: message-queue-fundamentals
-    name: Message Queue Fundamentals
-  - id: synchronous-vs-asynchronous-processing
-    name: Synchronous vs Asynchronous Processing
-  - id: producer-consumer-pattern
-    name: Producer-Consumer Pattern
-  - id: message-brokers
-    name: Message Brokers
+    name: "Message Queues & Brokers"
+    merged:
+    - { id: producer-consumer-pattern, name: "Producer-Consumer Pattern" }
+    - { id: message-brokers, name: "Message Brokers" }
+    - { id: amazon-sqs, name: "Amazon SQS" }
+    start: { title: "The Big Little Guide to Message Queues", source: "Sudhir Jonathan", url: "https://sudhir.io/the-big-little-guide-to-message-queues", minutes: 32 }
+    canon: [queue-backlogs]
   - id: rabbitmq
     name: RabbitMQ
+    start: { title: "RabbitMQ tutorial: Hello World", source: "RabbitMQ docs", url: "https://www.rabbitmq.com/tutorials/tutorial-one-python", minutes: 8 }
   - id: apache-kafka
-    name: Apache Kafka
+    name: "Kafka: Topics, Partitions & Consumer Groups"
     why: Kafka trains you to see the log as the backbone of a system, the idea behind most modern data architectures.
-  - id: redis-streams
-    name: Redis Streams
-  - id: amazon-sqs
-    name: Amazon SQS
-    why: Shows how a managed queue trades ordering and exactly-once for simplicity, a trade-off you'll make again and again.
+    merged:
+    - { id: topics-and-partitions, name: "Topics & Partitions" }
+    - { id: consumer-groups, name: "Consumer Groups" }
+    - { id: message-ordering, name: "Message Ordering" }
+    start: { title: "Gently Down the Stream, an illustrated Kafka intro", source: "Gently Down the Stream", url: "https://www.gentlydownthe.stream/" }
+    canon: [db-inside-out]
   - id: publish-subscribe-pattern
     name: Publish-Subscribe Pattern
+    start: { title: "Publisher-Subscriber pattern", source: "Microsoft Learn", url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber", minutes: 11 }
   - id: event-driven-architecture
     name: Event-Driven Architecture
-  - id: topics-and-partitions
-    name: Topics & Partitions
-  - id: consumer-groups
-    name: Consumer Groups
-  - id: message-ordering
-    name: Message Ordering
-  - id: at-most-once
-    name: At-Most-Once
-    group: Delivery Guarantees
+    start: { title: "What do you mean by “Event-Driven”?", source: "Martin Fowler", url: "https://martinfowler.com/articles/201701-event-driven.html", minutes: 9 }
   - id: at-least-once
-    name: At-Least-Once
-    group: Delivery Guarantees
+    name: "Delivery Guarantees"
     why: Forces you to accept duplicates as normal and design idempotent consumers, a core distributed-systems instinct.
-  - id: exactly-once-semantics
-    name: Exactly-Once Semantics
-    group: Delivery Guarantees
+    merged:
+    - { id: at-most-once, name: "At-Most-Once" }
+    - { id: exactly-once-semantics, name: "Exactly-Once Semantics" }
+    start: { title: "You Cannot Have Exactly-Once Delivery", source: "Brave New Geek", url: "https://bravenewgeek.com/you-cannot-have-exactly-once-delivery/", minutes: 16 }
   - id: dead-letter-queues
     name: Dead Letter Queues
+    start: { title: "Using dead-letter queues in Amazon SQS", source: "AWS docs", url: "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html", minutes: 4 }
   - id: retry-mechanisms
     name: Retry Mechanisms
     why: Trains you to retry with limits, backoff and idempotency, so recovery never becomes the outage.
-  - id: event-replay
-    name: Event Replay
+    start: { title: "Retries, visualised", source: "Sam Rose", url: "https://encore.dev/blog/retries", minutes: 11 }
+    canon: [retries-jitter]
   - id: event-sourcing
-    name: Event Sourcing
+    name: "Event Sourcing & Replay"
+    merged:
+    - { id: event-replay, name: "Event Replay" }
+    start: { title: "Event Sourcing", source: "Martin Fowler", url: "https://martinfowler.com/eaaDev/EventSourcing.html", minutes: 28 }
 - id: scalability-and-performance
   n: 10
   title: Scalability & Performance
@@ -472,46 +492,59 @@
   topics:
   - id: horizontal-vs-vertical-scaling
     name: Horizontal vs Vertical Scaling
+    merged:
+    - { id: horizontal-scaling, name: "Horizontal Scaling" }
+    - { id: vertical-scaling, name: "Vertical Scaling" }
+    start: { title: "Horizontal scaling vs vertical scaling", source: "DigitalOcean", url: "https://www.digitalocean.com/resources/articles/horizontal-scaling-vs-vertical-scaling", minutes: 11 }
   - id: stateless-services
-    name: Stateless Services
+    name: "Stateless vs Stateful Services"
     why: Shows why pushing state out of services makes them trivial to scale and replace.
+    merged:
+    - { id: stateful-vs-stateless-systems, name: "Stateful vs Stateless Systems" }
+    start: { title: "The Twelve-Factor App: Processes", source: "The Twelve-Factor App", url: "https://12factor.net/processes", minutes: 3 }
+    canon: [twelve-factor]
   - id: database-scaling
     name: Database Scaling
     why: Teaches you the order of moves (indexes, caching, replicas, sharding) instead of jumping to the hardest one.
+    merged:
+    - { id: read-heavy-vs-write-heavy-workloads, name: "Read-Heavy vs Write-Heavy Workloads" }
+    start: { title: "How Figma's Databases Team Lived to Tell the Scale", source: "Figma", url: "https://www.figma.com/blog/how-figmas-databases-team-lived-to-tell-the-scale/", minutes: 19 }
   - id: read-replicas
     name: Read Replicas
     why: Teaches the simplest way to scale reads, and the replication-lag bugs that come with it.
-  - id: database-sharding
-    name: Database Sharding
-    why: Trains you to choose a shard key from access patterns, a decision that's very expensive to undo.
-  - id: partitioning-strategies
-    name: Partitioning Strategies
+    start: { title: "Scaling Postgres with Read Replicas & Using WAL to Counter Stale Reads", source: "Brandur Leach", url: "https://brandur.org/postgres-reads", minutes: 13 }
   - id: connection-pooling
     name: Connection Pooling
-  - id: query-optimization
-    name: Query Optimization
-  - id: cdn-and-edge-computing
-    name: CDN & Edge Computing
+    start: { title: "How to Manage Connections Efficiently in Postgres, or Any Database", source: "Brandur Leach", url: "https://brandur.org/postgres-connections", minutes: 11 }
   - id: data-compression
     name: Data Compression
     why: Teaches you to trade CPU for bytes deliberately, a lever for cost and speed in every system.
+    start: { title: "Compression in HTTP", source: "MDN", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Compression", minutes: 6 }
   - id: pagination
     name: Pagination
+    start: { title: "We need tool support for keyset pagination", source: "Use The Index, Luke", url: "https://use-the-index-luke.com/no-offset", minutes: 5 }
   - id: batching
     name: Batching
     why: Trains you to trade a little latency for a lot of throughput, one of the most powerful performance levers.
+    start: { title: "Smart Batching", source: "Martin Thompson", url: "https://mechanical-sympathy.blogspot.com/2011/10/smart-batching.html", minutes: 7 }
   - id: rate-limiting
     name: Rate Limiting
+    merged:
+    - { id: api-rate-limiting, name: "API Rate Limiting" }
+    start: { title: "Scaling your API with rate limiters", source: "Stripe", url: "https://stripe.com/blog/rate-limiters", minutes: 9 }
   - id: load-shedding
     name: Load Shedding
     why: Teaches you that rejecting some work on purpose is how systems survive overload.
+    start: { title: "Handling Overload", source: "Google SRE Book", url: "https://sre.google/sre-book/handling-overload/", minutes: 22 }
+    canon: [load-shedding]
   - id: backpressure
     name: Backpressure
-  - id: hotspot-mitigation
-    name: Hotspot Mitigation
+    start: { title: "Queues Don't Fix Overload", source: "Fred Hebert", url: "https://ferd.ca/queues-don-t-fix-overload.html", minutes: 9 }
+    canon: [queue-backlogs]
   - id: performance-bottleneck-analysis
     name: Performance Bottleneck Analysis
     why: Trains you to measure before optimising and find the one constraint that actually matters.
+    start: { title: "The USE Method", source: "Brendan Gregg", url: "https://www.brendangregg.com/usemethod.html", minutes: 17 }
 - id: reliability-and-fault-tolerance
   n: 11
   title: Reliability & Fault Tolerance
@@ -595,7 +628,7 @@
     name: CQRS
     why: Trains you to question whether reads and writes really need the same model, and when separating them pays off.
   - id: event-sourcing
-    name: Event Sourcing
+    name: "Event Sourcing & Replay"
   - id: distributed-tracing
     name: Distributed Tracing
   - id: service-mesh
@@ -828,11 +861,9 @@
   why: Live features like chat, presence and collaboration have their own scaling and consistency problems.
   topics:
   - id: websockets
-    name: WebSockets
+    name: "WebSockets, SSE & Long Polling"
   - id: server-sent-events
     name: Server-Sent Events
-  - id: long-polling
-    name: Long Polling
   - id: real-time-notifications
     name: Real-Time Notifications
   - id: presence-systems
@@ -968,7 +999,7 @@
   - id: database-schema-design
     name: Database Schema Design
   - id: capacity-estimation
-    name: Capacity Estimation
+    name: "Capacity Estimation & Napkin Math"
   - id: component-diagrams
     name: Component Diagrams
   - id: data-flow-diagrams
@@ -1061,7 +1092,7 @@
     name: MySQL
     group: Databases
   - id: redis
-    name: Redis
+    name: "Redis & Memcached"
     group: Databases
   - id: mongodb
     name: MongoDB
@@ -1174,7 +1205,7 @@
   - id: requirement-analysis
     name: Requirement Analysis
   - id: capacity-estimation
-    name: Capacity Estimation
+    name: "Capacity Estimation & Napkin Math"
   - id: identifying-bottlenecks
     name: Identifying Bottlenecks
   - id: choosing-the-right-components
@@ -1570,16 +1601,13 @@
     name: OSI Model
     group: Networking
   - id: tcp-and-udp
-    name: TCP & UDP
+    name: "TCP, UDP, IP & Ports"
     group: Networking
   - id: dns-domain-name-system
     name: DNS (Domain Name System)
     group: Networking
   - id: http-and-https
     name: HTTP & HTTPS
-    group: Networking
-  - id: ip-addresses-and-ports
-    name: IP Addresses & Ports
     group: Networking
   - id: sec-firewalls
     name: Firewalls & Network Segmentation
@@ -2339,7 +2367,7 @@
   - id: time-per-output-token-tpot
     name: Time Per Output Token (TPOT)
   - id: latency-and-throughput
-    name: Throughput & Latency
+    name: Latency & Throughput
   - id: kv-cache-management
     name: KV Cache Management
   - id: dynamic-batching
@@ -2411,9 +2439,9 @@
   - id: model-routing
     name: Model Routing
   - id: what-is-load-balancing
-    name: Load Balancing
-  - id: autoscaling
-    name: Autoscaling
+    name: "Load Balancing & its Algorithms"
+  - id: auto-scaling
+    name: Auto Scaling
   - id: gpu-resource-scheduling
     name: GPU Resource Scheduling
   - id: rate-limiting
@@ -2639,11 +2667,11 @@
   - id: service-discovery
     name: Service Discovery
   - id: what-is-load-balancing
-    name: Load Balancing
+    name: "Load Balancing & its Algorithms"
   - id: distributed-task-queues
     name: Distributed Task Queues
-  - id: message-brokers
-    name: Message Brokers
+  - id: message-queue-fundamentals
+    name: "Message Queues & Brokers"
   - id: kafka-and-rabbitmq
     name: Kafka & RabbitMQ
   - id: distributed-caching
@@ -2660,10 +2688,10 @@
   - id: paxos
     name: Paxos
     group: Consensus Algorithms
-  - id: data-replication-strategies
-    name: Replication
+  - id: leader-follower-replication
+    name: "Replication: Leader, Multi-Leader & Leaderless"
   - id: sharding-and-partitioning
-    name: Sharding
+    name: Sharding & Partitioning
   - id: fault-tolerance
     name: Fault Tolerance
   - id: circuit-breakers
@@ -2677,7 +2705,7 @@
   - id: backpressure
     name: Backpressure
   - id: cap-theorem
-    name: CAP Theorem
+    name: "CAP & PACELC"
   - id: multi-region-ai-systems
     name: Multi-Region AI Systems
 - id: ai-data-engineering
@@ -3047,7 +3075,7 @@
     name: PostgreSQL
     group: Data & Messaging
   - id: redis
-    name: Redis
+    name: "Redis & Memcached"
     group: Data & Messaging
   - id: kafka
     name: Kafka

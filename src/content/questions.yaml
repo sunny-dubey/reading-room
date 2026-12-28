@@ -3,7 +3,7 @@
 # topic: the roadmap topic id whose reads answer it (Canon + fresh articles are linked automatically)
 # hint:  a nudge, hidden until you ask for it. Not the full answer.
 - q: "Why can't a message queue give you exactly-once delivery, and how do real systems get exactly-once *effects* anyway?"
-  topic: exactly-once-semantics
+  topic: at-least-once
   hint: "Delivery is at-least-once because acks can be lost. The trick is making the consumer idempotent (dedupe keys, transactional outbox)."
 - q: "Your Postgres primary dies mid-write. What can the new primary have lost, and what decides how much?"
   topic: failover-strategies
@@ -24,7 +24,7 @@
   topic: latency-and-throughput
   hint: "A single page load fans out to many calls; the slowest one sets the user's experience."
 - q: "Why does a B-tree index make reads fast but writes slower, and when would an LSM tree win?"
-  topic: b-tree-and-bplus-tree
+  topic: indexing
   hint: "In-place updates vs append-only writes with background compaction."
 - q: "What exactly goes wrong if two services share one database?"
   topic: database-per-service
@@ -39,7 +39,7 @@
   topic: consistent-hashing
   hint: "Each node owns arcs of a ring; a new node only takes over the arcs next to its positions."
 - q: "When is eventual consistency good enough, and how would you explain the risk to a product manager?"
-  topic: eventual-consistency
+  topic: strong-consistency
   hint: "Think about the cost of a stale read in that feature, and how long \"eventually\" really is."
 - q: "What happens to a clock-based lock (a lease) when a process pauses for 30 seconds of garbage collection?"
   topic: distributed-locking

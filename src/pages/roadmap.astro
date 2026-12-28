@@ -8,11 +8,15 @@ import { getReading, rank } from '../lib/reading';
 const { roadmap, now } = await getReading();
 const { areas, itemsByTopic, canonByTopic, topicMap, topics } = roadmap;
 import { CATEGORIES } from '../lib/feeds';
+// Topics with a hand-picked start don't need a weak match to fill the space: only close ones are shown.
+const RECENT = 0.5;
+const hasStart = new Set(areas.flatMap(a => a.data.topics.filter(t => t.start).map(t => t.id)));
+const fits = (id: string) => (itemsByTopic.get(id) ?? []).filter(i => !hasStart.has(id) || (!i.skill?.denied && (i.skill?.sim ?? 0) >= RECENT));
 // Topic map: dots placed by meaning; size = how many reads teach the topic.
 const W = 1000, H = 600, PAD = 28;
 const dots = topicMap.map(p => {
     const t = topics.get(p.id)!;
-    const n = (itemsByTopic.get(p.id)?.length ?? 0) + (canonByTopic.get(p.id)?.length ?? 0);
+    const n = fits(p.id).length + (canonByTopic.get(p.id)?.length ?? 0) + (hasStart.has(p.id) ? 1 : 0);
     return { ...p, t, n, cx: PAD + p.x * (W - 2 * PAD), cy: PAD + p.y * (H - 2 * PAD) };
 });
 // Label only areas whose topics sit close together, at their centre.
@@ -44,8 +48,8 @@ const grouped = (topics: typeof areas[number]['data']['topics']) => {
     }
     return out;
 };
-const reads = (id: string) => (itemsByTopic.get(id) ?? []).sort((a, b) => rank(b, now) - rank(a, now)).slice(0, 3);
-const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t => (itemsByTopic.get(t.id) ?? []).map(i => i.link))).size;
+const reads = (id: string) => fits(id).sort((a, b) => rank(b, now) - rank(a, now)).slice(0, 3);
+const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t => fits(t.id).map(i => i.link))).size;
 ---
 <Base title="Roadmap" description="What I'm learning to become an exceptional engineer, topic by topic." accent="reading">
     <div class="rd">
@@ -121,17 +125,19 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
                                         const r = reads(t.id);
                                         const c = canonByTopic.get(t.id) ?? [];
                                         return (
-                                            <li class="rm-topic" id={t.id} data-topic={t.id} data-canon={c.map(x => x.id).join(' ')}>
+                                            <li class="rm-topic" id={t.id} data-topic={t.id} data-merged={t.merged.map(m => m.id).join(' ') || undefined} data-canon={c.map(x => x.id).join(' ')}>
                                                 <label class="rm-check" title="Mark as learned">
                                                     <input type="checkbox" data-learn={t.id} aria-label={`Learned: ${t.name}`} />
                                                     <span class="rm-box"></span>
                                                 </label>
                                                 <div class="rm-topic-main">
                                                     <span class="rm-topic-name">{t.name}</span>{topics.get(t.id)?.level && <span class:list={['lvl', `lvl-${topics.get(t.id)!.level.toLowerCase()}`]} title="How hard this is to understand">{topics.get(t.id)!.level}</span>}
-                                                    {(r.length > 0 || c.length > 0) && (
+                                                    {t.merged.length > 0 && <span class="rm-covers">Covers {t.merged.map(m => m.name).join(', ')}</span>}
+                                                    {(t.start || r.length > 0 || c.length > 0) && (
                                                         <div class="rm-links">
+                                                            {t.start && <a class="rm-start" href={t.start.url} target="_blank" rel="noopener noreferrer"><b>Start here</b>{t.start.title}<span>{t.start.source}{t.start.minutes ? ` · ${t.start.minutes} min` : ''}</span></a>}
                                                             {c.map(x => <a class="rm-canon" href={x.data.url} target="_blank" rel="noopener noreferrer" title={x.data.why}><b>Canon</b>{x.data.title}</a>)}
-                                                            {r.map(i => <a class="rm-read" href={i.link} target="_blank" rel="noopener noreferrer" >{i.title}<span>{i.feedTitle}{i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}</span></a>)}
+                                                            {r.map(i => <a class="rm-read" href={i.link} target="_blank" rel="noopener noreferrer">{hasStart.has(t.id) && <b class="rm-recent">Recent</b>}{i.title}<span>{i.feedTitle}{i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}</span></a>)}
                                                         </div>
                                                     )}
                                                 </div>
@@ -150,16 +156,20 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
 </Base>
 
 <script>
-    import { getSet, setProgress } from '../lib/progress-client';
+    import { getSet, setProgress, learnedWith } from '../lib/progress-client';
     let learned = getSet('learned');
     const canonDone = getSet('canon');
+    // Topics folded into another one: their old ticks and links (#old-id) still count.
+    const merged = new Map([...document.querySelectorAll<HTMLElement>('[data-merged]')].map(li => [li.dataset.topic!, li.dataset.merged!.split(' ')]));
+    const foldedInto = new Map([...merged].flatMap(([id, ms]) => ms.map(m => [m, id] as [string, string])));
+    const isDone = (id: string) => learnedWith(learned, id, merged.get(id) ?? []);
 
     function paint() {
         // Topic state: learned (ticked) > in progress (notes, saved, or a finished Canon read) > not started.
         document.querySelectorAll<HTMLElement>('[data-topic]').forEach(li => {
             const id = li.dataset.topic!;
-            const isLearned = learned.has(id);
-            const started = (li.dataset.canon ?? '').split(' ').some(c => c && canonDone.has(c));
+            const isLearned = isDone(id);
+            const started = (li.dataset.canon ?? '').split(' ').some(c => c && canonDone.has(c)) || (merged.get(id) ?? []).some(m => learned.has(m));
             li.classList.toggle('is-learned', isLearned);
             li.classList.toggle('is-started', !isLearned && started);
             const cb = li.querySelector<HTMLInputElement>('[data-learn]');
@@ -169,17 +179,17 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
         const seen = new Set<string>();
         document.querySelectorAll<HTMLElement>('[data-rm-area]').forEach(area => {
             const ids = [...new Set([...area.querySelectorAll<HTMLElement>('[data-topic]')].map(x => x.dataset.topic!))];
-            const n = ids.filter(id => learned.has(id)).length;
+            const n = ids.filter(isDone).length;
             area.querySelector('[data-rm-area-count]')!.textContent = n ? `${n} of ${ids.length} learned` : `${ids.length} topics`;
             const mini = document.querySelector<HTMLElement>(`[data-rm-mini="${area.dataset.rmArea}"]`);
             if (mini) mini.style.width = `${ids.length ? (n / ids.length) * 100 : 0}%`;
-            ids.forEach(id => { if (!seen.has(id)) { seen.add(id); total++; if (learned.has(id)) done++; } });
+            ids.forEach(id => { if (!seen.has(id)) { seen.add(id); total++; if (isDone(id)) done++; } });
         });
         document.querySelector('[data-rm-count]')!.textContent = `${done} / ${total} learned`;
         document.querySelectorAll<SVGCircleElement>('[data-map-dot]').forEach(c => {
             const id = c.dataset.mapDot!;
-            c.classList.toggle('is-learned', learned.has(id));
-            c.classList.toggle('is-started', !learned.has(id) && !!document.querySelector(`[data-topic="${id}"].is-started`));
+            c.classList.toggle('is-learned', isDone(id));
+            c.classList.toggle('is-started', !isDone(id) && !!document.querySelector(`[data-topic="${id}"].is-started`));
         });
         (document.querySelector('[data-rm-bar]') as HTMLElement).style.width = `${total ? (done / total) * 100 : 0}%`;
     }
@@ -189,6 +199,8 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
         if (!cb) return;
         cb.checked ? learned.add(cb.dataset.learn!) : learned.delete(cb.dataset.learn!);
         setProgress('learned', cb.dataset.learn!, cb.checked);
+        // Unticking also clears the folded topics, or they would tick it again.
+        if (!cb.checked) for (const m of merged.get(cb.dataset.learn!) ?? []) { learned.delete(m); setProgress('learned', m, false); }
         paint();
     });
 
@@ -196,7 +208,7 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
     function openFromHash() {
         const id = decodeURIComponent(location.hash.slice(1));
         if (!id) return;
-        const el = document.getElementById(id);
+        const el = document.getElementById(id) ?? document.getElementById(foldedInto.get(id) ?? '');
         if (!el) return;
         const area = el.closest('details') ?? (el.tagName === 'DETAILS' ? el : null);
         if (area) (area as HTMLDetailsElement).open = true;

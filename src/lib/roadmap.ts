@@ -75,10 +75,12 @@ async function build(articles: FeedItem[]) {
     // Unique topics (a topic listed in several areas keeps its first area as home).
     const topics = new Map<string, Topic>();
     const text = new Map<string, string>();
+    const picked = new Map<string, string[]>();   // topics with a hand-picked start: their Canon reads are picked by hand too
     for (const a of areas) for (const t of a.data.topics) {
         if (topics.has(t.id)) continue;
         topics.set(t.id, { id: t.id, name: t.name, group: t.group, why: t.why ?? a.data.why, areaId: a.id, areaTitle: a.data.title, areaN: a.data.n, track: a.data.track, level: topicLevel(a.data.n, `${t.name} ${t.about ?? ''}`) });
-        text.set(t.id, `${a.data.title}${t.group ? ` > ${t.group}` : ''} > ${t.name}. ${t.about ?? ''}`.trim());
+        text.set(t.id, `${a.data.title}${t.group ? ` > ${t.group}` : ''} > ${t.name}. ${t.about ?? ''} ${t.merged.map(m => m.name).join(', ')}`.trim());
+        if (t.start) picked.set(t.id, t.canon);
     }
     const topicList = [...topics.values()];
     const canon = await getCollection('canon');
@@ -110,11 +112,16 @@ async function build(articles: FeedItem[]) {
     const canonByTopic = new Map<string, CollectionEntry<'canon'>[]>();
     canon.forEach((c, idx) => {
         const [first, second] = best(cv[idx], 2);
-        for (const m of [first, second]) if (m && m.sim >= (m === first ? MATCH - 0.04 : MATCH + 0.03)) {
+        for (const m of [first, second]) if (m && !picked.has(m.t.id) && m.sim >= (m === first ? MATCH - 0.04 : MATCH + 0.03)) {
             if (!canonByTopic.has(m.t.id)) canonByTopic.set(m.t.id, []);
             canonByTopic.get(m.t.id)!.push(c);
         }
     });
+
+    for (const [id, ids] of picked) {
+        const cs = ids.map(x => canon.find(c => c.id === x)).filter((c): c is CollectionEntry<'canon'> => !!c);
+        if (cs.length) canonByTopic.set(id, cs);
+    }
 
     // Manual overrides (src/content/overrides.yaml): pin a topic for a URL, or "none".
     let overrides = new Map<string, string>();
@@ -161,6 +168,8 @@ async function build(articles: FeedItem[]) {
     const byName = new Map(topicList.map(tp => [tp.name.toLowerCase(), tp]));
     // "Read first" means something you can finish before the exercise: no whole books or courses.
     const focused = (c: CollectionEntry<'canon'>) => !(['book', 'course'].includes(c.data.kind) && c.data.minutes > 120);
+    // Folded topics answer to their old names too.
+    for (const a of areas) for (const t of a.data.topics) for (const m of t.merged) if (!byName.has(m.name.toLowerCase())) byName.set(m.name.toLowerCase(), topics.get(t.id)!);
     const canonById = new Map(canon.map(c => [c.id, c]));
     const practice: Practice[] = practiceTopics.map((t, idx) => {
         const c = curated.find(x => x.id === t.id);
@@ -168,7 +177,7 @@ async function build(articles: FeedItem[]) {
             const tps = (c.topics ?? []).map(n => byName.get(n.toLowerCase()) ?? (console.warn(`[practice] unknown topic "${n}"`), undefined)).filter(Boolean) as Topic[];
             const reads = (c.reads ?? []).map(id => canonById.get(id) ?? (console.warn(`[practice] unknown canon id "${id}"`), undefined))
                 .filter((x): x is CollectionEntry<'canon'> => !!x && (focused(x) || (console.warn(`[practice] "${x.id}" is a whole ${x.data.kind}; pick a focused read`), false)));
-            return { id: t.id, name: t.name, topics: tps, canon: reads, twist: c.twist };
+            return { id: t.id, name: t.name, topics: [...new Set(tps)], canon: reads, twist: c.twist };
         }
         const v = practiceVecs?.[idx];
         if (!v) return { id: t.id, name: t.name, topics: [], canon: [] };

@@ -9,7 +9,7 @@ export const GET: APIRoute = async () => {
     const seen = new Set<string>();
     const topics = roadmap.sort((a, b) => a.data.n - b.data.n).flatMap(a => a.data.topics
         .filter(t => !seen.has(t.id) && !!seen.add(t.id))
-        .map(t => ({ kind: 'topic', title: t.name, href: u(`/roadmap/#${t.id}`), tags: [a.data.title.toLowerCase()], text: `${a.data.title}${t.group ? ` · ${t.group}` : ''}. ${t.why ?? a.data.why} ${t.about ?? ''}` })));
+        .map(t => ({ kind: 'topic', title: t.name, href: u(`/roadmap/#${t.id}`), tags: [a.data.title.toLowerCase()], text: `${a.data.title}${t.group ? ` · ${t.group}` : ''}. ${t.why ?? a.data.why} ${t.about ?? ''} ${t.merged.map(m => m.name).join(', ')}` })));
     const index = [
         ...topics,
         ...canon.map(c => ({ kind: 'canon', title: c.data.title, href: c.data.url, tags: [categoryLabel(c.data.track).toLowerCase(), c.data.kind], text: `${c.data.author}. ${c.data.why}` })),

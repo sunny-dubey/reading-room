@@ -2066,6 +2066,10 @@ main:focus { outline: none; }
 .rm-links .rm-read::before { content: none; }
 .rm-links b { margin-right: 8px; font-weight: 600; font-size: 13px; color: var(--ed-accent); }
 .rm-links span { margin-left: 8px; font-size: 13px; color: var(--faint); }
+.rm-links .rm-start { font-weight: 600; }
+.rm-links .rm-start span { font-weight: 400; }
+.rm-links b.rm-recent { color: var(--muted); }
+.rm-covers { display: block; margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--muted); }
 
 /* Desks: the Canon and the sources use the whole width; no list inside its own scrollbar. */
 .sec-kicker { font-size: 14px; font-weight: 600; }
