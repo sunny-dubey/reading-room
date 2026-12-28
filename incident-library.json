@@ -10,6 +10,34 @@
   "cause": "These errors were due to a transient issue in a component of our infrastructure in that region."
  },
  {
+  "id": "github:clgx3d626whl",
+  "provider": "GitHub",
+  "title": "Incident with GitHub services",
+  "url": "https://www.githubstatus.com/incidents/clgx3d626whl",
+  "start": 1797623700000,
+  "duration": 2100000,
+  "severity": "minor",
+  "rca": {
+   "title": "Re-architecting GitHub’s DNS: Building a simpler, more resilient stack",
+   "url": "https://blog.github.com/engineering/architecture-optimization/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack/",
+   "source": "GitHub availability reports"
+  }
+ },
+ {
+  "id": "github:d3qyz0m9fr1n",
+  "provider": "GitHub",
+  "title": "Disruption with some GitHub services due to Docker outage",
+  "url": "https://www.githubstatus.com/incidents/d3qyz0m9fr1n",
+  "start": 1797455100000,
+  "duration": 2580000,
+  "severity": "major",
+  "rca": {
+   "title": "How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day",
+   "url": "https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/",
+   "source": "GitHub availability reports"
+  }
+ },
+ {
   "id": "github:07jlls0lbzmr",
   "provider": "GitHub",
   "title": "Disruption with some GitHub services",
@@ -17,7 +45,12 @@
   "start": 1796922240000,
   "duration": 780000,
   "severity": "major",
-  "cause": "Because of a specific difference in how our database servers in one cloud region are configured, each redeploy of a tools package briefly slowed their operating system disks."
+  "cause": "Because of a specific difference in how our database servers in one cloud region are configured, each redeploy of a tools package briefly slowed their operating system disks.",
+  "rca": {
+   "title": "How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day",
+   "url": "https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/",
+   "source": "GitHub availability reports"
+  }
  },
  {
   "id": "github:t1q0vzcsl87y",
@@ -28,8 +61,22 @@
   "duration": 4440000,
   "severity": "minor",
   "rca": {
-   "title": "How to use evals to make GitHub Copilot more effective",
-   "url": "https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/",
+   "title": "How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day",
+   "url": "https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/",
+   "source": "GitHub availability reports"
+  }
+ },
+ {
+  "id": "github:b88q5hs9vljn",
+  "provider": "GitHub",
+  "title": "Incident with Multiple GitHub Services",
+  "url": "https://www.githubstatus.com/incidents/b88q5hs9vljn",
+  "start": 1796917620000,
+  "duration": 240000,
+  "severity": "minor",
+  "rca": {
+   "title": "Adding custom CodeQL queries to Code Scanning",
+   "url": "https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/",
    "source": "GitHub availability reports"
   }
  },
