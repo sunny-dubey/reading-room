@@ -456,6 +456,26 @@ a.u { text-decoration: underline; text-underline-offset: 2px; }
 .canon-track-title { margin: 0 0 10px 4px; font: 600 22px var(--serif); }
 .canon-track-title a { display: inline-flex; align-items: center; }
 
+/* /canon/: the track index, and a list without its own title. Desk pages keep the default look. */
+.canon-index ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 0 28px; margin: 4px 0 30px; padding: 0; }
+.canon-index a { display: flex; align-items: center; gap: 6px; min-height: 44px; border-bottom: 1px solid var(--border); color: var(--fg); }
+.canon-index-t { font: 600 15px/1.3 var(--sans); }
+.canon-index a:hover .canon-index-t { text-decoration: underline; text-underline-offset: 3px; }
+.canon-index-n { margin-left: auto; font-size: 13px; color: var(--faint); white-space: nowrap; }
+.canon-track { scroll-margin-top: 20px; min-width: 0; }
+.canon-tracks .canon-head { align-items: center; }
+.canon-tracks .canon-head p { margin: 0; }
+.canon-tracks .canon-progress { flex-direction: row; align-items: center; gap: 10px; font: 13px var(--sans); font-variant-numeric: tabular-nums; }
+.canon-tracks :is(.canon-check .num, .canon-meta, .kind-tag, .canon-parts li .dim) { font-family: var(--sans); font-size: 13px; }
+@media (max-width: 1099px) { .canon-track { scroll-margin-top: 116px; } }
+@media (max-width: 700px) {
+    .canon-tracks .canon-check input { inset: -8px; width: 42px; height: 42px; }
+    .canon-tracks .canon-why { font-size: 16px; }
+    .canon-tracks .canon-parts summary { padding: 9px 0; }
+    .canon-tracks .canon-parts li { align-items: center; min-height: 40px; }
+    .canon-tracks .canon-parts label { display: grid; place-items: center; width: 40px; height: 40px; margin-left: -12px; flex: none; }
+}
+
 /* ---------- Concepts & Pulse ---------- */
 
 .pulse-list { max-width: 720px; margin: 0 auto; padding-left: 0; list-style: none; counter-reset: p; }

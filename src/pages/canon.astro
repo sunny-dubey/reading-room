@@ -6,16 +6,28 @@ import ReadingClient from '../components/ReadingClient.astro';
 import CanonList from '../components/CanonList.astro';
 import { getCanon } from '../lib/reading';
 const tracks = (await getCanon()).filter(t => t.items.length);
+const hours = (t: typeof tracks[number]) => Math.round(t.items.reduce((a, c) => a + c.data.minutes, 0) / 60);
 const total = tracks.reduce((a, t) => a + t.items.length, 0);
 ---
 <Base title="The Canon" description="Foundational reads for each track, in order." accent="reading">
     <div class="rd">
-        <ReadingMast compact title="The Canon" sub={`${total} foundational reads across ${tracks.length} tracks. New posts keep you current; these make you good.`} />
+        <ReadingMast compact title="The Canon" sub={`${total} foundational reads across ${tracks.length} tracks. New posts keep you current; these make you good. Tick them off as you go.`} />
+        <nav class="canon-index" aria-label="Tracks">
+            <ul role="list">
+                {tracks.map(t => (
+                    <li><a href={`#track-${t.id}`}>
+                        <span class="cat-dot" data-cat={t.id}></span>
+                        <span class="canon-index-t">{t.label}</span>
+                        <span class="canon-index-n"><span data-index-count={t.id}>{t.items.length} reads</span> · {hours(t)} h</span>
+                    </a></li>
+                ))}
+            </ul>
+        </nav>
         <div class="canon-tracks">
             {tracks.map(t => (
-                <div class="canon-track" data-cat={t.id}>
+                <div class="canon-track" id={`track-${t.id}`} data-cat={t.id}>
                     <h2 class="canon-track-title"><a href={u(`/${t.slug}/`)}><span class="cat-dot" data-cat={t.id}></span>{t.label}</a></h2>
-                    <CanonList items={t.items} track={t.id} />
+                    <CanonList items={t.items} track={t.id} bare />
                 </div>
             ))}
         </div>
@@ -23,3 +35,21 @@ const total = tracks.reduce((a, t) => a + t.items.length, 0);
     </div>
     <ReadingClient />
 </Base>
+
+<script>
+    // The index shows a track's progress once something in it is ticked.
+    import { getSet } from '../lib/progress-client';
+    const paint = () => {
+        const done = getSet('canon');
+        document.querySelectorAll<HTMLElement>('[data-index-count]').forEach(el => {
+            const items = [...document.querySelectorAll<HTMLElement>(`#track-${el.dataset.indexCount} [data-canon-id]`)];
+            const n = items.filter(i => done.has(i.dataset.canonId!)).length;
+            el.textContent = n ? `${n} of ${items.length} done` : `${items.length} reads`;
+        });
+    };
+    // Progress is saved by ReadingClient's own listener, so read it once that has run.
+    const later = () => setTimeout(paint);
+    document.addEventListener('change', later);
+    document.addEventListener('canon:changed', later);
+    paint();
+</script>
