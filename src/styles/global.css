@@ -2113,6 +2113,7 @@ main:focus { outline: none; }
 @media (max-width: 1099px) { .rm-goal-group { scroll-margin-top: 100px; } }
 .rm-areas + .tmap { margin-top: 48px; }
 .tmap-legend button { font-size: 13px; }
+.fp-part-n.fp-part-n.fp-part-n, li .bf-date.bf-date, li .mono.mono, .biz-meta.biz-meta, .biz-also.biz-also, .biz-also.biz-also a, .biz-meta.biz-meta :is(time, b) { font-size: 13px; }
 .rm-covers { display: block; margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--muted); }
 
 /* Desks: the Canon and the sources use the whole width; no list inside its own scrollbar. */
