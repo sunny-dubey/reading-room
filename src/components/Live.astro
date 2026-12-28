@@ -1,23 +1,10 @@
 ---
-// Live, between editions: see src/lib/live-client.ts. `talk={false}` shows the services only (Incidents page).
-interface Props { talk?: boolean }
-const { talk = true } = Astro.props;
-const SERVICES = [
-    ['GitHub', 'https://www.githubstatus.com'], ['Cloudflare', 'https://www.cloudflarestatus.com'], ['OpenAI', 'https://status.openai.com'], ['Claude', 'https://status.claude.com'],
-    ['Vercel', 'https://www.vercel-status.com'], ['npm', 'https://status.npmjs.org'], ['Docker', 'https://www.dockerstatus.com'], ['DigitalOcean', 'https://status.digitalocean.com'],
-];
+// Live, between editions: what engineers are discussing on Hacker News (home page). See src/lib/live-client.ts.
 ---
-<section class:list={['live', { 'live-only-status': !talk }]} data-live hidden aria-label="Live now">
+<section class="live" data-live hidden aria-label="Live now">
     <header class="live-bar"><h2><span class="live-dot" aria-hidden="true"></span>Live now</h2><p data-live-at></p></header>
-    <div class="live-cols">
-        {talk && <div><h3>Engineers are discussing on Hacker News</h3><ol role="list" data-live-hn hidden></ol></div>}
-        <div>
-            <h3>Services you build on</h3>
-            <ul class="live-status" role="list">
-                {SERVICES.map(([name, url]) => <li><a href={url} target="_blank" rel="noopener noreferrer" data-live-status={url} data-level="unknown"><i aria-hidden="true"></i>{name}<span data-live-word>…</span></a></li>)}
-            </ul>
-        </div>
-    </div>
+    <h3>Engineers are discussing on Hacker News</h3>
+    <ol role="list" data-live-hn></ol>
 </section>
 <script>
     import { mountLive } from '../lib/live-client';
