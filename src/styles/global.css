@@ -299,11 +299,11 @@ a.tile:hover, .tile.hoverable:hover { border-color: color-mix(in srgb, var(--acc
 }
 
 /* ---------- Search ---------- */
-.search-box { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 6px 8px 6px 18px; border-radius: 999px; margin-bottom: 18px; }
+.search-box.tile { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 6px 8px 6px 18px; border-radius: 999px; margin-bottom: 18px; }
 .search-box svg { width: 18px; height: 18px; color: var(--faint); flex: none; }
 .search-input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 0; border: 0; background: none; color: var(--fg); outline: none; }
 .search-box .search-input:focus-visible { outline: none; }
-.search-box:focus-within { outline: 2px solid var(--c-reading); outline-offset: 2px; }
+.search-box:focus-within { outline: 3px solid var(--c-reading); outline-offset: 2px; }
 .search-input::placeholder { color: var(--faint); opacity: 1; }
 #status { font: 14px/1.5 var(--sans); color: var(--muted); margin: 0 4px 12px; outline: none; }
 .search-try { margin: 0 4px 12px; }
@@ -2174,6 +2174,10 @@ main:focus { outline: none; }
 .calm .su-target-list { gap: 12px; }
 .calm .su-target-list .su-t { background: var(--tile); }
 
+.su-page :is(.fp-band, #launches) { scroll-margin-top: 20px; }
+.su-page :is(.su-t-how b, .su-t-why b, .side-note, .biz-meta, .biz-meta *) { font-size: 13px; }
+@media (max-width: 1099px) { .su-page :is(.fp-band, #launches) { scroll-margin-top: 116px; } }
+
 /* Today's summary: the item, then where it's from on its own line. */
 .dg-meta { font-size: 13px; }
 
@@ -2205,6 +2209,7 @@ main:focus { outline: none; }
     .rm-links a { padding: 8px 0; }
     /* Tap targets */
     .out-kinds button, .tmap-legend button, .desk-chip { min-height: 40px; padding-inline: 14px; font-size: 14px; }
+    .su-jump a { display: inline-flex; align-items: center; min-height: 44px; }
     .calm .desk-index a { padding: 10px 0; }
     :is(.desk-pick, .qotd-hint, .pz-hint) summary { display: list-item; list-style-position: inside; width: fit-content; } /* keeps the arrow */
     .web-pz.compact .web-tick { margin-top: 10px; }
