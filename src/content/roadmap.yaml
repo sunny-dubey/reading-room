@@ -2407,7 +2407,7 @@
     start: { title: "How might LLMs store facts", source: "3Blue1Brown", url: "https://www.3blue1brown.com/lessons/mlp", minutes: 23, kind: video }
   - id: residual-connections
     name: Residual Connections
-    start: { title: "The Transformer Block", source: "Dive into Deep Learning", url: "https://d2l.ai/chapter_attention-mechanisms-and-transformers/transformer.html", minutes: 28 }
+    start: { title: "The Transformer Block", source: "Dive into Deep Learning", url: "https://d2l.ai/chapter_transformers/transformer-block.html", minutes: 28 }
   - id: layer-normalization
     name: Layer Normalization
   - id: context-windows

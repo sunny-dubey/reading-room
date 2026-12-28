@@ -777,7 +777,7 @@
   track: security
   title: "The Protection of Information in Computer Systems"
   author: "Jerome Saltzer & Michael Schroeder"
-  url: https://www.cs.virginia.edu/~evans/cs551/saltzer/
+  url: https://web.mit.edu/Saltzer/www/publications/protection/
   kind: paper
   minutes: 60
   why: "The 1975 design principles (least privilege, fail-safe defaults, complete mediation) that every security decision still rests on."
@@ -1082,7 +1082,7 @@
   track: swe
   title: "You and Your Research"
   author: "Richard Hamming"
-  url: https://www.cs.virginia.edu/~robins/YouAndYourResearch.html
+  url: https://www.paulgraham.com/hamming.html
   kind: article
   minutes: 45
   why: "Hamming on why some researchers do important work and most don't. The best talk on doing work that matters."
