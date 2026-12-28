@@ -20,6 +20,7 @@ import { getPaths, duration } from '../lib/paths';
 import type { PathInfo } from '../lib/resume';
 import { getGitHub } from '../lib/github';
 import { KIND } from '../lib/summarize';
+import { learnLine } from '../lib/learn-line';
 import { getBusiness, outlet } from '../lib/business';
 import { getCommunities } from '../lib/communities';
 import { getStartups } from '../lib/startups';
@@ -58,8 +59,7 @@ const budgetPool = learning.filter(i => +i.date <= now && now - +i.date < EDITIO
     // Classics come after today's pieces, so a short slot always has something good in it.
     .concat(classics.map(c => ({ u: c.data.url, t: c.data.title, m: c.data.minutes, k: 'Classic', d: c.data.author })));
 const lead = deepCands[0];
-// The model's sentence without its "You'll learn that" opener, so five in a row don't read like a template.
-const whyRead = (i: FeedItem) => { const t = (i.learn ?? i.meta?.description ?? '').replace(/^You[’']ll learn (that |about )?/i, ''); return t && (/^[a-z]+\b(?![A-Z])/.test(t) ? t[0].toUpperCase() + t.slice(1) : t); };
+const whyRead = (i: FeedItem) => learnLine(i.learn ?? i.meta?.description);
 const notLead = (i: { link: string }) => i.link !== lead?.link;
 // A specialist's piece shouldn't be the first thing a newcomer meets: on such a day the classic goes first.
 const classicFirst = lead?.brief?.level === 'Advanced';

@@ -7,9 +7,9 @@ import Edition from '../components/Edition.astro';
 import { getReading } from '../lib/reading';
 const { fetchedAt } = await getReading();
 ---
-<Base title="Learn" description="The clearest pieces of the day, then every desk. Each card says what you’ll learn, how hard it is and how long it takes." accent="reading">
+<Base title="Learn" description="Today’s best pieces, then the latest from every desk." accent="reading">
     <div class="rd calm">
-        <ReadingMast compact title="Learn" sub="The clearest pieces of the day, then every desk. Each card says what you’ll learn, how hard it is and how long it takes." updated={fetchedAt} />
+        <ReadingMast compact title="Learn" sub="Today’s best pieces, then the latest from every desk." updated={fetchedAt} />
         <Edition part="learn" />
     </div>
     <ReadingClient />

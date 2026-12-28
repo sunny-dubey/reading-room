@@ -1799,18 +1799,6 @@ details.inc[open] .inc-cause-line { display: none; }
    the parts as plain lists in two columns, then goals that open the Roadmap.
    ===================================================================================================== */
 .home { max-width: 1080px; margin: 0 auto; padding: 0 4px; }
-.home-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 0 56px; align-items: center; padding: 48px 0 52px; }
-.home-hero h1 { margin: 0; font: 700 clamp(34px, 4.6vw, 54px)/1.06 var(--serif-d); letter-spacing: -.028em; color: var(--fg); text-wrap: balance; }
-.home-tag { margin: 18px 0 0; font: 17px/1.55 var(--sans); color: var(--muted); max-width: 46ch; }
-.home-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-.home-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--border-2); font: 600 15px var(--sans); color: var(--fg); text-decoration: none; }
-.home-btn:hover { border-color: var(--fg); }
-.home-btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.home-btn.primary:hover { opacity: .88; }
-.home-proof { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 24px 0 0; font: 14px/1.5 var(--sans); }
-.home-proof a { color: var(--faint); text-decoration: none; padding: 4px 0; }
-.home-proof a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
-.home-proof b { color: var(--fg); font-weight: 600; }
 
 /* The bug: the one framed thing on the page, because it's the one thing you can play with. */
 .home-bug { min-width: 0; padding: 22px 24px; border: 1px solid var(--border-2); border-radius: 16px; background: var(--tile); box-shadow: var(--shadow); }
@@ -1827,16 +1815,10 @@ details.inc[open] .inc-cause-line { display: none; }
 
 .home-bar { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; }
 .home-bar h2, .home-goals h2 { margin: 0; font: 700 28px/1.2 var(--serif-d); letter-spacing: -.015em; }
-.home-today { scroll-margin-top: 80px; padding-top: 26px; border-top: 1px solid var(--border); }
 .home-meta { margin: 0; font: 500 14px/1.5 var(--sans); color: var(--faint); }
 .home-meta .fp-since { display: inline; margin: 0; font: inherit; color: var(--ed-accent); }
 .home-meta .fp-since::before { content: ' · '; color: var(--faint); }
 .home .fp-stale { margin: 10px 0 0; font: 500 13px var(--sans); text-align: left; }
-.home-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 56px; padding: 18px 0 28px; }
-.home-two.solo { grid-template-columns: minmax(0, 1fr); }
-.home-two.classic-first .home-classic { order: -1; }
-.home-k { margin: 0 0 8px; font: 500 14px/1.4 var(--sans); color: var(--faint); }
-.home-k b { font-weight: 600; color: var(--ed-accent); }
 .home-pick h3 { margin: 0; font: 700 clamp(23px, 2.6vw, 29px)/1.2 var(--serif-d); letter-spacing: -.012em; text-wrap: balance; overflow-wrap: anywhere; }
 .home-pick h3::first-letter { text-transform: uppercase; }
 .home-pick h3 a { color: var(--fg); text-decoration: none; }
@@ -1880,9 +1862,6 @@ details.inc[open] .inc-cause-line { display: none; }
 .home-quiet a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 860px) {
-    .home-hero { grid-template-columns: minmax(0, 1fr); gap: 30px; padding: 26px 0 34px; }
-    .home-tag { max-width: none; font-size: 16px; margin-top: 14px; }
-    .home-two { grid-template-columns: minmax(0, 1fr); }
     .home-parts { columns: 1; padding-top: 24px; }
     .home-part { margin-bottom: 26px; }
 }
@@ -1908,9 +1887,9 @@ h1, h2, h3 { font-weight: 700 !important; letter-spacing: -.026em !important; }
 .ico { width: 19px; height: 19px; flex: none; }
 
 /* The field: teal to the edges of the window, whatever column it sits in. Its own text colours. */
-.nav-wrap, .rd-mast.compact, .sec-mast, .page-head, .home-hero { background: var(--field); }
-.rd-mast.compact, .sec-mast, .page-head, .home-hero { box-shadow: 0 0 0 100vmax var(--field); clip-path: inset(0 -100vmax); }
-.nav-wrap, .rd-mast.compact, .sec-mast, .page-head, .home-pitch { --fg: #fff; --muted: #cfe0df; --faint: #a9c6c5; --border: #ffffff1f; --border-2: #ffffff4d; --tile: #ffffff14; --tile-2: #ffffff1f; --ed-accent: #ffb29f; color: var(--fg); }
+.nav-wrap, .rd-mast.compact, .sec-mast, .page-head { background: var(--field); }
+.rd-mast.compact, .sec-mast, .page-head { box-shadow: 0 0 0 100vmax var(--field); clip-path: inset(0 -100vmax); }
+.nav-wrap, .rd-mast.compact, .sec-mast, .page-head { --fg: #fff; --muted: #cfe0df; --faint: #a9c6c5; --border: #ffffff1f; --border-2: #ffffff4d; --tile: #ffffff14; --tile-2: #ffffff1f; --ed-accent: #ffb29f; color: var(--fg); }
 .shell { padding-top: 0; }
 .rd-mast.compact { padding: 38px 0 30px; margin: 0 0 30px; border: 0; }
 .rd-mast.compact .rd-title { font-size: clamp(32px, 4.6vw, 50px); line-height: 1.05; margin: 0 0 8px; }
@@ -1937,11 +1916,6 @@ h1, h2, h3 { font-weight: 700 !important; letter-spacing: -.026em !important; }
 .sections-bar a[aria-current="page"] { background: #fff; color: #0f3d42; font-weight: 600; }
 
 /* Home: the first screen */
-.home-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px; padding: 44px 0 0; }
-.home-hero h1 { font-size: clamp(36px, 4.7vw, 60px); line-height: 1.02; letter-spacing: -.045em !important; }
-.home-tag { font-size: 18px; }
-.home-btn { min-height: 48px; padding: 0 22px; font-size: 16px; }
-.home-btn.primary { background: #ff7a5c; border-color: #ff7a5c; color: #33100a; }
 .home-bug { border: 0; border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--shadow-lg); }
 .shelf { grid-column: 1 / -1; min-width: 0; margin-top: 40px; overflow-x: auto; scrollbar-width: none; }
 .shelf::-webkit-scrollbar { display: none; }
@@ -1958,12 +1932,8 @@ h1, h2, h3 { font-weight: 700 !important; letter-spacing: -.026em !important; }
 .stack b { font: 700 15px var(--sans); } .stack span { font: 500 13px var(--sans); white-space: nowrap; }
 
 /* Home: cards */
-.home-today { border-top: 0; padding-top: 38px; }
 .home-bar h2, .home-goals h2, .live-bar h2 { font-size: 30px; }
-.home-two { gap: 24px; }
 .home-pick { display: flex; flex-direction: column; border-radius: var(--r-lg); background: var(--tile); padding: 0 24px 22px; overflow: hidden; }
-.home-art { display: block; margin: 0 -24px 20px; aspect-ratio: 5 / 2; overflow: hidden; background: color-mix(in srgb, var(--cc, var(--ed-accent)) 20%, var(--tile-2)); color: var(--cc, var(--ed-accent)); --paper: var(--tile); }
-.home-art :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
 .home-classic .home-next { margin-top: auto; padding-top: 12px; }
 .home-time { border: 0; padding: 0 0 34px; }
 .tb-chip[aria-pressed="true"] { background: var(--ed-accent); border-color: var(--ed-accent); color: var(--bg); }
@@ -1978,8 +1948,6 @@ h1, h2, h3 { font-weight: 700 !important; letter-spacing: -.026em !important; }
 .home-goals a { align-items: flex-end; min-height: 104px; padding: 16px; border: 0; border-radius: var(--r-md); background: var(--g); color: #12292c; font-weight: 650; line-height: 1.25; transition: transform .2s; }
 .home-goals a span { color: inherit; }
 .home-goals a:hover { text-decoration: none; transform: translateY(-3px); }
-:is(.home-goals li, .rm-goals a):nth-child(9n+1) { --g: #ff8f75; } :is(.home-goals li, .rm-goals a):nth-child(9n+2) { --g: #f4c44e; } :is(.home-goals li, .rm-goals a):nth-child(9n+3) { --g: #b9a5f0; } :is(.home-goals li, .rm-goals a):nth-child(9n+4) { --g: #7cc7e8; }
-:is(.home-goals li, .rm-goals a):nth-child(9n+5) { --g: #6fc6a4; } :is(.home-goals li, .rm-goals a):nth-child(9n+6) { --g: #f3a3b5; } :is(.home-goals li, .rm-goals a):nth-child(9n+7) { --g: #e7d9b8; } :is(.home-goals li, .rm-goals a):nth-child(9n+8) { --g: #a9cfd0; }
 
 @media (min-width: 1100px) {
     body { padding-left: 224px; }
@@ -1995,17 +1963,16 @@ h1, h2, h3 { font-weight: 700 !important; letter-spacing: -.026em !important; }
     .nav-study { display: flex; }
     .nav-study b { padding: 0 10px 4px; font: 500 14px var(--sans); color: var(--faint); }
     .nav .nav-tools { margin-top: auto; gap: 4px; }
-    .home-today, .rm-area, .rm-topic { scroll-margin-top: 0; }
+    .rm-area, .rm-topic { scroll-margin-top: 0; }
 }
 @media (max-width: 1000px) { .home-goals ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 860px) {
-    .home-hero { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 22px; }
     .shelf { margin-top: 6px; }
     .home-parts { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .home-part { padding: 18px 16px 10px; }
     .rd-mast.compact { padding: 20px 0 24px; }
 }
-@media (max-width: 600px) { .home-pick { padding: 0 16px 18px; } .home-art { margin-inline: -16px; } .home-goals a { min-height: 88px; padding: 14px; font-size: 16px; } }
+@media (max-width: 600px) { .home-pick { padding: 0 16px 18px; } .home-goals a { min-height: 88px; padding: 14px; font-size: 16px; } }
 
 /* The rest of the site: quiet headings, no newspaper rules, no spaced capitals. */
 .fp-band-h, .fp-box-h { display: block; text-align: left; margin: 0 0 8px; font: 700 23px/1.25 var(--sans); letter-spacing: -.02em; color: var(--fg); }
@@ -2014,7 +1981,6 @@ h1, h2, h3 { font-weight: 700 !important; letter-spacing: -.026em !important; }
 .fp-band-h span { font: inherit; letter-spacing: inherit; }
 .fp-kicker, .fp-kicker.sm, .gets-k, .su-t-k, .story-by, .fp-byline { font-weight: 500; font-size: 13px; letter-spacing: 0; }
 .fp .cover, .thumb { border-radius: var(--r-md); }
-.home-art .cover, .home-art .thumb { border-radius: 0; }
 .su-t { border: 0 !important; border-radius: var(--r-md); background: var(--tile); padding: 16px 18px !important; }
 
 /* Decks: "Another bug", "Another classic" */
@@ -2050,7 +2016,7 @@ h1, h2, h3 { font-weight: 700 !important; letter-spacing: -.026em !important; }
    Usability pass (2026-12-28): keyboard focus, the phone's parts row, the Roadmap, desk pages, puzzles.
    ===================================================================================================== */
 /* Focus: blue disappears on teal (1.9:1), so the field uses white. */
-.nav-wrap, .rd-mast.compact, .sec-mast, .page-head, .home-pitch, .shelf { --focus: #fff; }
+.nav-wrap, .rd-mast.compact, .sec-mast, .page-head, .shelf { --focus: #fff; }
 .spine:focus-visible, .stack a:focus-visible { outline-offset: -4px; }
 .spine:focus-visible, .stack a:focus-visible { --focus: currentColor; }
 main:focus { outline: none; }
@@ -2088,9 +2054,6 @@ main:focus { outline: none; }
 .rm-area-n, .rm-fresh { color: color-mix(in srgb, var(--cc) 50%, var(--fg)); }
 .rm-goals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
 .rm-goals a { display: grid; align-content: space-between; gap: 6px; padding: 14px 16px; border-radius: var(--r-md); background: var(--g, var(--tile)); color: #12292c; text-decoration: none; transition: transform .2s; }
-.rm-goals a:last-child { color: var(--fg); }
-.rm-goals a:hover { transform: translateY(-3px); }
-@media (prefers-reduced-motion: reduce) { .rm-goals a:hover { transform: none; } }
 .rm-goals b { font-size: 16px; font-weight: 650; line-height: 1.3; }
 .rm-goals span { font-size: 13px; color: inherit; font-variant-numeric: tabular-nums; }
 .rm-goal-group { display: flex; flex-direction: column; gap: 10px; padding-top: 30px; scroll-margin-top: 20px; }
@@ -2356,3 +2319,16 @@ a.rm-topic-name:hover, .rm-open a:hover, .area-goal a:hover { text-decoration: u
     .home-parts { gap: 26px; }
 }
 @media (max-width: 600px) { .home-goals ul { grid-template-columns: minmax(0, 1fr); } .home-goals a { min-height: 46px; padding: 0; } .home-bug { padding: 16px 14px; } }
+
+/* Roadmap goals: rows like the home page's Paths, not coloured tiles. */
+.rm-goals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+.rm-goals a, .rm-goals a:last-child { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 46px; padding: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; color: var(--fg); transition: none; }
+.rm-goals a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.rm-goals span { flex: none; color: var(--faint); }
+/* An article's own section headings, on lead stories */
+.gets-outline { margin: 10px 0 12px; padding: 0 0 0 18px; list-style: disc; font: 15px/1.5 var(--sans); color: var(--muted); }
+.gets-outline li { padding: 2px 0; }
+.gets-outline li::marker { color: var(--faint); }
+/* The shelf sits on the page now, not on the teal field: its focus ring needs the page's text colour. */
+.home .shelf a:focus-visible { --focus: var(--fg); }
+@media (max-width: 600px) { .rm-goals { grid-template-columns: minmax(0, 1fr); } .rm-goals a, .rm-goals a:last-child { grid-column: auto; min-height: 46px; padding: 0; } }

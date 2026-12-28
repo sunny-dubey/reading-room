@@ -13,7 +13,7 @@ const b = i.brief;
     {cover && <a href={i.link} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><Thumb i={i} w={360} h={150} /></a>}
     <p class="fp-kicker">
         <span class="new-badge" data-new hidden>New</span>
-        {kicker ?? categoryShort(i.category)}{b?.minutes ? ` · ${b.minutes} min` : ''}{b?.depth === 'deep' ? ' · Deep dive' : ''}
+        {kicker ?? categoryShort(i.category)}{!b?.kind && b?.minutes ? ` · ${b.minutes} min` : ''}
     </p>
     <h3 class="story-h"><a href={i.link} target="_blank" rel="noopener noreferrer" data-read>{i.title}</a></h3>
     {i.meta?.description && <p class="story-dek" title="The author's own description">{i.meta.description}</p>}

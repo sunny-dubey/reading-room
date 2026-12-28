@@ -182,10 +182,10 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
                 <div class="fp-lead-wrap">
                     {deepCands.map((d, n) => (
                         <article class="fp-lead" data-deep-lead={d.link} data-link={d.link} data-cat={d.category} hidden={n > 0}>
-                            <p class="fp-kicker">The deep read · {categoryShort(d.category)} · {mins(d.brief?.minutes)}</p>
+                            <p class="fp-kicker">{categoryShort(d.category)}{!d.brief?.kind && ` · ${mins(d.brief?.minutes)}`}</p>
                             <h2 class:list={["fp-lead-h", { long: d.title.length > 60 }]}><a href={d.link} target="_blank" rel="noopener noreferrer" data-read>{d.title}</a></h2>
                             {d.meta?.description && <p class="fp-dek" title="The author's own description">{d.meta.description}</p>}
-                            <Gets i={d} />
+                            <Gets i={d} outline />
                             {d.check && <p class="fp-check"><b>Check yourself:</b> {d.check}</p>}
                             <p class="fp-byline">By {d.feedTitle}</p>
                             <a href={d.link} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><Thumb i={d} w={760} h={280} class="fp-lead-art" eager={n === 0} /></a>
