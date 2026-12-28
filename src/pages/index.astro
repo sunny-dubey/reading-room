@@ -1,6 +1,6 @@
 ---
-// The front page: what the site is for beside a bug to find, today's pick beside a classic, what fits the time
-// you have, goals that open a path (/paths/), the six parts as short lists (what teaches first), then the live panel; parts with nothing new share one line at the end. The full bands live in src/components/Edition.astro.
+// The front page: today's pick and a classic beside a bug to find, what fits the time you have, best reads, the paths,
+// the six parts as short lists (what teaches first), the shelf of desks, then the live panel; parts with nothing new share one line at the end. The full bands live in src/components/Edition.astro.
 import { u } from '../lib/url';
 import { jsonScript } from '../lib/json-script';
 import Base from '../layouts/Base.astro';
@@ -8,10 +8,7 @@ import ReadingClient from '../components/ReadingClient.astro';
 import { categoryShort, type FeedItem } from '../lib/feeds';
 import { editionName, istTime, istDate, EDITION_WINDOW } from '../lib/edition';
 import PuzzleCard from '../components/PuzzleCard.astro';
-import Icon from '../components/Icon.astro';
 import Shelf from '../components/Shelf.astro';
-import Thumb from '../components/Thumb.astro';
-import Cover from '../components/Cover.astro';
 import Live from '../components/Live.astro';
 import PuzzleClient from '../components/PuzzleClient.astro';
 import { getCollection } from 'astro:content';
@@ -28,7 +25,7 @@ import { getCommunities } from '../lib/communities';
 import { getStartups } from '../lib/startups';
 import { roleLine } from '../lib/hiring';
 
-const { learning, plan, learnPool, status, fetchedAt, now, deepCands, wire, topStories, desks, roadmap, bigtech, experimental, ai, thoughts, bestReads, filtered } = await getReading();
+const { learning, plan, learnPool, fetchedAt, now, deepCands, wire, topStories, desks, roadmap, bigtech, experimental, ai, thoughts, bestReads, filtered } = await getReading();
 const leftOut = filtered.filter(i => i.skipped === 'ai').length;
 const su = await getStartups();
 const pz = await getPuzzles();
@@ -61,6 +58,8 @@ const budgetPool = learning.filter(i => +i.date <= now && now - +i.date < EDITIO
     // Classics come after today's pieces, so a short slot always has something good in it.
     .concat(classics.map(c => ({ u: c.data.url, t: c.data.title, m: c.data.minutes, k: 'Classic', d: c.data.author })));
 const lead = deepCands[0];
+// The model's sentence without its "You'll learn that" opener, so five in a row don't read like a template.
+const whyRead = (i: FeedItem) => { const t = (i.learn ?? i.meta?.description ?? '').replace(/^You[’']ll learn (that |about )?/i, ''); return t && (/^[a-z]+\b(?![A-Z])/.test(t) ? t[0].toUpperCase() + t.slice(1) : t); };
 const notLead = (i: { link: string }) => i.link !== lead?.link;
 // A specialist's piece shouldn't be the first thing a newcomer meets: on such a day the classic goes first.
 const classicFirst = lead?.brief?.level === 'Advanced';
@@ -106,64 +105,48 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
 ---
 <Base description="Learn something real every day: distributed systems, architecture, AI engineering, ML, security and maths." accent="reading">
     <div class="home">
-        <!-- ===== What this is, and something to do about it straight away ===== -->
-        <section class="home-hero" aria-labelledby="home-h">
-            <div class="home-pitch">
-                <h1 id="home-h">Learn how real systems are built, and how they break.</h1>
-                <p class="home-tag">The best new writing from {status.length} sources, sorted four times a day by what it teaches. No ads, no sign-up, no feed to scroll.</p>
-                <div class="home-actions">
-                    <a class="home-btn primary" href="#today">Read today's pick</a>
-                    <a class="home-btn" href={u('/roadmap/')}>See the Roadmap</a>
-                </div>
-            </div>
-            {/* Today's bug first; "Another bug" walks through the rest, unsolved ones first. */}
-            <div class="home-bug" data-deck="bug">
-                {bugDeck.map((p, n) => <div data-card hidden={n > 0}><PuzzleCard p={p} /></div>)}
-                <p class="home-next"><span data-deck-note></span><button type="button" data-next>Another bug →</button></p>
-            </div>
-            <Shelf stack={[{ href: '/puzzles/', title: 'Puzzles', note: `${pz.puzzles.length}, all checked` }, { href: '/roadmap/', title: 'Roadmap', note: `${areas} skill areas` }, { href: '/canon/', title: 'The Canon', note: `${canon.length} classics` }]} />
-        </section>
-
-        <!-- ===== For someone coming back: the next step of their path, and what's due for a retry (filled in the browser) ===== -->
-        <div class="home-back" data-back hidden>
-            <a data-resume hidden><small></small><b></b></a>
-            <a href={u('/puzzles/#retry')} data-retry-line={pz.retryKeys} hidden><small>Puzzles and numbers you missed</small><b data-retry-n></b></a>
-        </div>
-        <script type="application/json" id="path-steps" set:html={jsonScript(resumePaths)} />
-
-        <!-- ===== Today: the best new piece, and a classic ===== -->
-        <section class="home-today" id="today" aria-labelledby="today-h">
+        <!-- ===== First screen: today's pick and a classic beside a bug. No pitch: the reading is the front page. ===== -->
+        <section class="home-top" id="today" aria-labelledby="home-h">
             <header class="home-bar">
-                <h2 id="today-h">Today</h2>
-                <p class="home-meta"><span data-edition-date={fetchedAt.toISOString()}>{istDate(fetchedAt)}</span> · {editionName(fetchedAt)} edition, <time data-edition-time datetime={fetchedAt.toISOString()}>{istTime(fetchedAt)}</time><span class="fp-since" data-since hidden></span></p>
+                <h1 id="home-h"><span data-edition-date={fetchedAt.toISOString()}>{istDate(fetchedAt)}</span></h1>
+                <p class="home-meta">{editionName(fetchedAt)} edition, <time data-edition-time datetime={fetchedAt.toISOString()}>{istTime(fetchedAt)}</time><span class="fp-since" data-since hidden></span></p>
             </header>
             <p class="fp-stale" data-stale={fetchedAt.toISOString()} hidden></p>
-            <div class:list={['home-two', { solo: !lead, 'classic-first': classicFirst }]}>
-                {lead && (
-                    <article class="home-pick" data-link={lead.link}>
-                        <a class="home-art" data-cat={lead.category} href={lead.link} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true" data-read><Thumb i={lead} w={640} h={260} eager /></a>
-                        <p class="home-k"><b>New today</b>{lead.brief?.kind ? ` · ${KIND[lead.brief.kind].label}` : ''}{lead.brief?.level ? ` · ${lead.brief.level}` : ''}{lead.brief?.minutes ? ` · ${lead.brief.minutes} min` : ''}</p>
-                        <h3><a href={lead.link} target="_blank" rel="noopener noreferrer" data-read>{lead.title}</a></h3>
-                        <p class="home-why">{lead.meta?.description ?? lead.learn ?? (lead.brief?.kind && KIND[lead.brief.kind].intent)}</p>
-                        <p class="home-src">{lead.feedTitle}</p>
-                    </article>
-                )}
-                <div class="home-pick home-classic" data-deck="classic">
-                    {classicDeck.map((c, n) => (
-                        <article data-card data-link={c.data.url} hidden={n > 0}>
-                            <a class="home-art" data-cat={c.data.track} href={c.data.url} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true" data-read><Cover seed={c.data.title} track={c.data.track} w={640} h={260} /></a>
-                            <p class="home-k"><b>{classicFirst ? 'Start here: a classic' : 'A classic'}</b> · {categoryShort(c.data.track)} · {c.data.minutes} min</p>
-                            <h3><a href={c.data.url} target="_blank" rel="noopener noreferrer" data-read>{c.data.title}</a></h3>
-                            <p class="home-why">{c.data.why}</p>
-                            <p class="home-src">{c.data.author}</p>
+            <!-- ===== For someone coming back: the next step of their path, and what's due for a retry (filled in the browser) ===== -->
+            <div class="home-back" data-back hidden>
+                <a data-resume hidden><small></small><b></b></a>
+                <a href={u('/puzzles/#retry')} data-retry-line={pz.retryKeys} hidden><small>Puzzles and numbers you missed</small><b data-retry-n></b></a>
+            </div>
+            <script type="application/json" id="path-steps" set:html={jsonScript(resumePaths)} />
+            <div class="home-first">
+                <div class:list={['home-reads', { 'classic-first': classicFirst }]}>
+                    {lead && (
+                        <article class="home-pick" data-link={lead.link}>
+                            <h2><a href={lead.link} target="_blank" rel="noopener noreferrer" data-read>{lead.title}</a></h2>
+                            <p class="home-src">{[lead.feedTitle, lead.brief?.kind && KIND[lead.brief.kind].label, lead.brief?.level, lead.brief?.minutes && `${lead.brief.minutes} min`].filter(Boolean).join(' · ')}</p>
+                            <p class="home-why">{lead.meta?.description ?? lead.learn ?? (lead.brief?.kind && KIND[lead.brief.kind].intent)}</p>
                         </article>
-                    ))}
-                    <p class="home-next"><button type="button" data-next>Another classic →</button></p>
+                    )}
+                    <div class="home-pick home-classic" data-deck="classic">
+                        {classicDeck.map((c, n) => (
+                            <article data-card data-link={c.data.url} hidden={n > 0}>
+                                <h2><a href={c.data.url} target="_blank" rel="noopener noreferrer" data-read>{c.data.title}</a></h2>
+                                <p class="home-src">{c.data.author} · Classic · {c.data.minutes} min</p>
+                                <p class="home-why">{c.data.why}</p>
+                            </article>
+                        ))}
+                        <p class="home-next"><button type="button" data-next>Another classic</button></p>
+                    </div>
+                </div>
+                {/* Today's bug first; "Another bug" walks through the rest, unsolved ones first. */}
+                <div class="home-bug" data-deck="bug">
+                    {bugDeck.map((p, n) => <div data-card hidden={n > 0}><PuzzleCard p={p} /></div>)}
+                    <p class="home-next"><span data-deck-note></span><button type="button" data-next>Another bug</button></p>
                 </div>
             </div>
             <div class="home-time tb">
-                <div class="tb-bar" role="group" aria-label="How long do you have?">
-                    <span class="home-time-k">How long do you have?</span>
+                <div class="tb-bar" role="group" aria-label="Reading that fits the time you have">
+                    <span class="home-time-k">Fit to</span>
                     {[15, 30, 60].map(m => <button type="button" class="tb-chip" data-budget={m} aria-pressed="false">{m === 60 ? '1 hour' : `${m} min`}</button>)}
                     <a class="home-plan" href={u('/digest/')}>Today's reading plan{plan.length > 1 ? `: ${plan.length} pieces, ${planMinutes} min` : ''} →</a>
                 </div>
@@ -175,11 +158,11 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
         <!-- ===== The local AI's picks: closest to what Sunny keeps, each with why ===== -->
         {bestReads.length > 0 && (
             <section class="home-best" aria-labelledby="best-h">
-                <h2 id="best-h">Best reads, picked by the local AI</h2>
-                <p>It compares every new article with ones Sunny kept or skipped.{leftOut > 0 && <> <a href={u('/filtered/')}>See the {leftOut} it left out this week</a></>}</p>
+                <h2 id="best-h">Best reads</h2>
+                <p>The local model compares every new article with ones Sunny kept or skipped.{leftOut > 0 && <> <a href={u('/filtered/')}>See the {leftOut} it left out this week</a></>}</p>
                 <ol class="home-items" role="list">
                     {bestReads.map(i => (
-                        <li><a href={i.link} target="_blank" rel="noopener noreferrer" data-read>{i.title}</a><span>{read(i).meta}</span>{(i.learn ?? i.meta?.description) && <p>{i.learn ?? i.meta?.description}</p>}{i.taste && <span>Close to one Sunny kept: “{i.taste.like.title}”</span>}</li>
+                        <li><a href={i.link} target="_blank" rel="noopener noreferrer" data-read>{i.title}</a><span>{read(i).meta}</span>{whyRead(i) && <p>{whyRead(i)}</p>}{i.taste && <span>Close to one Sunny kept: “{i.taste.like.title}”</span>}</li>
                     ))}
                 </ol>
             </section>
@@ -187,16 +170,16 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
 
         <!-- ===== For someone who knows what they want to get good at ===== -->
         <section class="home-goals" aria-labelledby="goals-h">
-            <h2 id="goals-h">What do you want to get good at?</h2>
-            <p>Each path is eight steps in order, one good read per step, then a puzzle and something to build. Your progress stays in this browser.</p>
-            <ul role="list">{goals.map(g => <li><a href={u(`/paths/${g.id}/`)} data-goal={g.id}>{g.title}<small>{duration(g.minutes)} of reading</small></a></li>)}</ul>
+            <h2 id="goals-h">Paths</h2>
+            <p>Eight reads in order, then a puzzle and something to build.</p>
+            <ul role="list">{goals.map(g => <li><a href={u(`/paths/${g.id}/`)} data-goal={g.id}>{g.title}<small>{duration(g.minutes)}</small></a></li>)}</ul>
         </section>
 
         <!-- ===== The parts: headlines with their source; the first says why to open it ===== -->
         <div class="home-parts">
             {full.map(p => (
                 <section class="home-part" data-part={p.slug} aria-labelledby={`part-${p.slug}`}>
-                    <h2 id={`part-${p.slug}`}><a href={u(p.href)}><i><Icon name={p.slug} /></i>{p.title}<span aria-hidden="true"> →</span></a></h2>
+                    <h2 id={`part-${p.slug}`}><a href={u(p.href)}>{p.title}</a></h2>
                     <ul class="home-items" role="list">
                         {p.items.map((x, n) => (
                             <li><a href={x.href} target={x.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" data-read>{x.title}</a><span>{x.meta}</span>{n === 0 && x.note && <p>{x.note}</p>}</li>
@@ -205,6 +188,8 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
                 </section>
             ))}
         </div>
+        <Shelf stack={[{ href: '/puzzles/', title: 'Puzzles', note: `${pz.puzzles.length}` }, { href: '/roadmap/', title: 'Roadmap', note: `${areas} areas` }, { href: '/canon/', title: 'The Canon', note: `${canon.length}` }]} />
+
         <!-- ===== Live, between editions (the reader's browser asks; hidden if nothing answers) ===== -->
         <Live />
 

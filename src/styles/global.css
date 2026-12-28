@@ -2316,3 +2316,43 @@ a.rm-topic-name:hover, .rm-open a:hover, .area-goal a:hover { text-decoration: u
 .broke-list span { font-size: 13px; color: var(--faint); }
 .retry-box { margin-bottom: 34px; }
 .num-knew[hidden] { display: none; }
+
+/* Home for people who read for a living (2026-12-28): no pitch, no cover art, no coloured tiles. Titles carry it. */
+.home-top { padding-top: 30px; }
+.home-top .home-bar { padding-bottom: 14px; border-bottom: 1px solid var(--border-2); }
+.home-top h1 { margin: 0; font: 650 17px/1.4 var(--sans); letter-spacing: -.01em !important; color: var(--fg); }
+.home-first { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 48px; align-items: start; padding: 26px 0 30px; }
+.home-reads { display: flex; flex-direction: column; }
+.home-reads.classic-first .home-classic { order: -1; }
+.home-reads .home-pick { padding: 0; border-radius: 0; background: none; overflow: visible; }
+.home-reads .home-pick:nth-child(n+2) { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--border); }
+.home-reads.classic-first .home-classic { margin-top: 0; padding-top: 0; border-top: 0; }
+.home-reads.classic-first .home-pick:not(.home-classic) { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--border); }
+.home-pick h2 { margin: 0; font: 700 23px/1.2 var(--sans); text-wrap: balance; overflow-wrap: anywhere; }
+.home-reads:not(.classic-first) > :first-child h2, .home-reads.classic-first .home-classic h2 { font-size: clamp(27px, 3vw, 36px); line-height: 1.12; }
+.home-pick h2 a { color: var(--fg); text-decoration: none; }
+.home-pick h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.home-pick.is-read h2 a, .home-classic article.is-read h2 a { color: var(--muted); }
+.home-reads .home-src { margin-top: 8px; font-size: 13px; }
+.home-reads .home-why { font-size: 16px; }
+.home-bug { padding: 20px 22px; border: 1px solid var(--border-2); border-radius: 10px; background: var(--tile); box-shadow: none; }
+.home-bug .pz .pz-title { font-size: 20px; }
+.home-time { padding: 14px 0; border: solid var(--border); border-width: 1px 0; }
+.home-best h2, .home-goals h2, .home .live-bar h2 { font-size: 22px; }
+.home-best .home-items { padding: 0; border-radius: 0; background: none; }
+.home-goals ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+.home-goals a { flex-direction: row; justify-content: space-between; align-items: center; text-align: left; min-height: 46px; padding: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; color: var(--fg); font-size: 16px; transition: none; }
+.home-goals a small { font: 500 13px var(--sans); color: var(--faint); }
+.home-goals a:hover { transform: none; text-decoration: underline; }
+.home-parts { gap: 34px 48px; padding-top: 10px; }
+.home-part, .home-part:last-child { padding: 16px 0 0; border-top: 1px solid var(--border-2); border-radius: 0; background: none; }
+.home-part h2 { font-size: 19px; }
+.home-part h2 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.home .shelf { margin: 44px 0; }
+.home .live { padding: 20px 0 0; border-top: 1px solid var(--border-2); border-radius: 0; background: none; }
+@media (max-width: 860px) {
+    .home-top { padding-top: 18px; }
+    .home-first { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 20px; }
+    .home-parts { gap: 26px; }
+}
+@media (max-width: 600px) { .home-goals ul { grid-template-columns: minmax(0, 1fr); } .home-goals a { min-height: 46px; padding: 0; } .home-bug { padding: 16px 14px; } }
