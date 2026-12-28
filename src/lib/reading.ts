@@ -153,7 +153,7 @@ async function buildReading() {
     const topStories = byRank.filter(i => isDeep(i) && frontable(i) && bandOf(i) === 'learn' && !shownElsewhere.has(i.link) && !deepCands.some(d => d.link === i.link) && i.category !== 'postmortems').slice(0, 6);
     // The other bands, each the best of its kind in the edition.
     const notLead = (i: FeedItem) => !deepCands.some(d => d.link === i.link) && !topStories.includes(i);
-    const experimental = byRank.filter(i => bandOf(i) === 'experimental' && !i.hype && notLead(i) && (i.brief?.worth ?? 0) >= 2.5).slice(0, 6);
+    const experimental = byRank.filter(i => bandOf(i) === 'experimental' && frontable(i) && notLead(i) && (i.brief?.worth ?? 0) >= 2.5).slice(0, 6);
     // Artificial intelligence: both AI desks, easiest first (Intro, Intermediate, then Advanced), best of each level first.
     const LEVELS = ['Intro', 'Intermediate', 'Advanced'];
     const level = (i: FeedItem) => LEVELS.indexOf(i.brief?.level ?? 'Intermediate');

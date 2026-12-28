@@ -5,6 +5,7 @@ import { getFeeds, type FeedItem } from './feeds';
 import { embed } from './embed';
 import { groupSame } from './bigstory';
 import { EDITION_WINDOW } from './edition';
+import { isPersonalAdvice } from './advice';
 
 export interface BizStory { lead: FeedItem; also: FeedItem[]; outlets: number }
 
@@ -22,7 +23,7 @@ async function build() {
     const now = +fetchedAt;
     const seen = new Set<string>();
     const pool = items
-        .filter(i => i.category === 'business' && +i.date <= now && now - +i.date < EDITION_WINDOW)
+        .filter(i => i.category === 'business' && +i.date <= now && now - +i.date < EDITION_WINDOW && !isPersonalAdvice(i.title))
         .sort((a, b) => +b.date - +a.date)
         .filter(i => { const k = i.link.replace(/[?#].*$/, ''); return !seen.has(k) && !!seen.add(k); }); // one article in two feeds
     const vecs = pool.length ? await embed(pool.map(i => i.title)) : null;

@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { ANNOUNCE, OPINION, ROUNDUP, readKind, signs, type ReadKind } from './kind';
 
 export interface Brief {
     concepts: string[];   // technical concepts the piece covers
@@ -21,7 +22,7 @@ export interface Brief {
 export type Level = 'Intro' | 'Intermediate' | 'Advanced';
 
 /** What kind of read a piece is, and what that means for your time. Rule-based from the title, the text and the source. */
-export type ReadKind = 'howto' | 'deep' | 'case' | 'postmortem' | 'paper' | 'benchmark' | 'analysis' | 'opinion' | 'news' | 'roundup' | 'long' | 'article' | 'short';
+export type { ReadKind };
 export const KIND: Record<ReadKind, { label: string; intent: string }> = {
     howto: { label: 'How-to', intent: 'Hands-on: you can follow along and apply it.' },
     deep: { label: 'Deep dive', intent: 'How it works inside, step by step.' },
@@ -173,14 +174,11 @@ function concepts(text: string, title: string, max = 5): string[] {
     return counts.sort((a, b) => b[1] - a[1]).slice(0, max).map(([l]) => l);
 }
 
-const ANNOUNCE = /\b(announc\w*|launch(es|ed|ing)?|introduc(ing|es)|now available|generally available|release notes|what'?s new|we'?re hiring|webinar|event|conference|meetup|join us|recap|roundup|weekly|newsletter|funding|raises|acquires?|pricing|partner(s|ship)|award|podcast|episode|livestream|keynote)\b/i;
 
 // Roundups and newsletters: long, but a list of links rather than an explanation.
 // The reader wants informative, practical pieces over opinion: titles that signal a take lose worth,
 // titles that signal how-it-works or how-to gain a little.
-const OPINION = /\b(why (i|we|you)\b|my (take|thoughts|view)|thoughts on|in defen[cs]e of|the case (for|against)|unpopular opinion|hot take|rant\b|i think|i believe|reflections on|is (dead|overrated|over|broken)\b|stop (using|doing)|conversation with|in conversation|ask me anything|\bama\b|interview with|op-?ed|opinion|manifesto)\b/i;
 const PRACTICAL = /\b(how (to|we|it works|does)|guide|tutorial|walkthrough|deep dive|explained|internals|under the hood|benchmark(s|ing)?|case study|lessons (from|learned)|post-?mortem|step[- ]by[- ]step|implement(ing|ation)|from scratch|primer|introduction to|measur(ing|ed|ement)|nowcast|data on|what the data)\b/i;
-const ROUNDUP = /^\[ainews\]|^ep\d+[:\s]|\bthis week in\b|\bweekly\b|\broundup\b|\bdigest\b|\blinks? (for|of the)\b|\bissue #?\d+|\bnewsletter\b|\bthe pulse\b|\b(day \d+|days? \d+ and \d+)\)?$|\s#\d+\s*$/i;
 export const isRoundup = (title: string) => ROUNDUP.test(title);
 
 // ---------------------------------------------------------------- public API
@@ -219,7 +217,7 @@ export async function makeBrief(i: { title: string; link: string; summary: strin
     worth = Math.max(1, Math.min(5, Math.round(worth * 2) / 2));
 
     const firstPersonHeavy = fetched && words > 300 && (text.match(/\b(I|I'm|I've|I'd|my)\b/g) ?? []).length / words * 1000 > 14;
-    const kind = readKind(i, { depth, code: fetched ? ex!.code : 0, firstPersonHeavy, minutes: fetched ? minutes : 0 });
+    const kind = readKind(i, { depth, firstPersonHeavy, minutes: fetched ? minutes : 0, ...signs(fetched ? text : '', fetched ? ex!.code : 0) });
     const level = readLevel(kind, { text, words, code: fetched ? ex!.code : 0, concepts: found.length, depth });
     return { concepts: found, minutes: fetched ? minutes : 0, depth, worth, fetched, text: text.slice(0, 1200), outline: fetched && !/arxiv\.org\//.test(i.link) ? cleanOutline(ex!.outline) : undefined, kind, level };
 }
@@ -241,21 +239,6 @@ function readLevel(kind: ReadKind, f: { text: string; words: number; code: numbe
     if (f.words > 200 && math / f.words * 1000 > 6) p += 1;
     if (/\b(introduction to|beginner|for beginners|basics|101|getting started|what is)\b/i.test(f.text.slice(0, 300))) p -= 2;
     return p >= 4 ? 'Advanced' : p >= 2 ? 'Intermediate' : 'Intro';
-}
-
-function readKind(i: { title: string; link: string; category: string }, f: { depth: Brief['depth']; code: number; firstPersonHeavy: boolean; minutes: number }): ReadKind {
-    const t = i.title;
-    if (ROUNDUP.test(t)) return 'roundup';
-    if (/arxiv\.org\/(abs|pdf)\//.test(i.link) || /\[pdf\]/i.test(t)) return 'paper';
-    if (i.category === 'postmortems' || /\b(post-?mortem|incident (report|review)|outage|root cause)\b/i.test(t)) return 'postmortem';
-    if (ANNOUNCE.test(t)) return 'news';
-    if (OPINION.test(t) || f.firstPersonHeavy) return 'opinion';
-    if (/\b(benchmark\w*|measur(ing|ed|ement)s?|faster than|\bvs\.?\b|versus|latency of|throughput of)\b/i.test(t)) return 'benchmark';
-    if (/\b(how to|guide|tutorial|walkthrough|step[- ]by[- ]step|from scratch|build(ing)? (a|an|your)|implement(ing)?|cookbook|recipe)\b/i.test(t)) return 'howto';
-    if (/\b(case study|lessons|how we|why we|migrat\w+|at scale|in production|our journey)\b/i.test(t)) return 'case';
-    if (/\b(deep dive|internals|under the hood|how .{1,40} works|explained|anatomy of|inside)\b/i.test(t) || (f.depth === 'deep' && f.code >= 3)) return 'deep';
-    if (/\b(trends?|report|analysis|state of|survey|tactics|findings|what the data|data (on|shows?))\b/i.test(t)) return 'analysis';
-    return f.minutes >= 12 ? 'long' : f.minutes && f.minutes <= 4 ? 'short' : 'article';
 }
 
 /** Run an async mapper with limited concurrency. */

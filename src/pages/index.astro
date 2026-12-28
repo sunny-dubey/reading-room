@@ -1,6 +1,7 @@
 ---
 // The front page: what the site is for beside a bug to find, today's pick beside a classic, what fits the time
 // you have, goals that open the Roadmap, the six parts as short lists (what teaches first), then the live panel; parts with nothing new share one line at the end. The full bands live in src/components/Edition.astro.
+import { GOALS } from '../components/goals';
 import { u } from '../lib/url';
 import { jsonScript } from '../lib/json-script';
 import Base from '../layouts/Base.astro';
@@ -48,12 +49,6 @@ const canon = await getCollection('canon');
 const byTrack = ['systems', 'postmortems', 'backend', 'ai-eng', 'security', 'swe', 'hft', 'ml'].map(t => canon.filter(c => c.data.track === t && c.data.kind === 'article' && c.data.minutes <= 45));
 const classics = Array.from({ length: 12 }, (_, n) => byTrack.map(l => l[n]).filter(Boolean)).flat();
 const classicDeck = classics.map((_, n) => classics[(day + n) % classics.length]);
-const GOALS = [
-    ['Design systems that scale', 'system-design-fundamentals'], ['Understand distributed systems', 'distributed-systems-fundamentals'],
-    ['Build with AI agents', 'ai-agents-and-agentic-systems'], ['Know how LLMs work', 'large-language-models-llms'],
-    ['Go deep on databases', 'database-fundamentals'], ['Keep production up', 'reliability-and-fault-tolerance'],
-    ['Move into security', 'cybersecurity-engineering'], ['Write microsecond code', 'hft-low-latency'],
-];
 const areas = (await getCollection('roadmap')).length;
 // Time budget: the edition's worthwhile pieces with a known reading time, best first (picked in the browser).
 const budgetPool = learning.filter(i => +i.date <= now && now - +i.date < EDITION_WINDOW && (i.brief?.worth ?? 0) >= 3 && (i.brief?.minutes ?? 0) > 0 && !i.hype)
@@ -170,7 +165,7 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
         <section class="home-goals" aria-labelledby="goals-h">
             <h2 id="goals-h">What do you want to get good at?</h2>
             <p>Each path lists the skills in order, with the best reading for each. Your progress stays in this browser.</p>
-            <ul role="list">{GOALS.map(([name, id]) => <li><a href={u(`/roadmap/#${id}`)}>{name}<span aria-hidden="true"> →</span></a></li>)}</ul>
+            <ul role="list">{GOALS.filter(g => g.home).map(g => <li><a href={u(`/roadmap/#${g.id}`)}>{g.name}<span aria-hidden="true"> →</span></a></li>)}</ul>
         </section>
 
         <!-- ===== The parts: headlines with their source; the first says why to open it ===== -->
