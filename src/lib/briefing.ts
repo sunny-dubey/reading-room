@@ -77,68 +77,6 @@ async function cves(now: number) {
     return { list, total: d.vulnerabilities?.length ?? 0 };
 }
 
-// ---------- Paper drop ----------
-export interface Paper { id: string; title: string; url: string; authors: string; cat: string; abstract: string; date: number; topic?: Topic; sim: number; code?: { repo: string; stars: number }; paper?: import('./skills').PaperGist }
-const CATS: Record<string, { label: string; tracks: string[] }> = {
-    'cs.DC': { label: 'Distributed computing', tracks: ['systems', 'backend'] },
-    'cs.DB': { label: 'Databases', tracks: ['systems', 'backend'] },
-    'cs.OS': { label: 'Operating systems', tracks: ['systems', 'backend'] },
-    'cs.NI': { label: 'Networking', tracks: ['backend', 'systems'] },
-    'cs.SE': { label: 'Software engineering', tracks: ['backend', 'systems'] },
-    'cs.CR': { label: 'Security', tracks: ['security', 'backend'] },
-    'cs.LG': { label: 'Machine learning', tracks: ['ml', 'ai-eng'] },
-    'cs.CL': { label: 'Language models', tracks: ['ml', 'ai-eng'] },
-};
-async function papers(now: number) {
-    const xml = new XMLParser({ ignoreAttributes: false, textNodeName: '#text' });
-    const file = '.cache/arxiv.json';
-    let kept: Omit<Paper, 'topic' | 'sim'>[] = [];
-    try { kept = JSON.parse(await readFile(file, 'utf8')); } catch {}
-    // arXiv announces Monday–Friday; keep the last week so weekends aren't empty.
-    await Promise.all(Object.keys(CATS).map(async cat => {
-        try {
-            const x = xml.parse(await (await get(`https://rss.arxiv.org/rss/${cat}`)).text());
-            const items = [x.rss?.channel?.item ?? []].flat();
-            const day = +new Date(x.rss?.channel?.pubDate ?? now);
-            for (const it of items.slice(0, 160)) {
-                const desc = String(it.description ?? '');
-                if (!/Announce Type:\s*new\b/i.test(desc)) continue; // skip cross-lists and replacements
-                const id = String(it.link).split('/').pop()!;
-                if (kept.some(k => k.id === id)) continue;
-                kept.push({ id, title: strip(String(it.title)), url: String(it.link), authors: strip(String(it['dc:creator'] ?? '')).replace(/\\[`'^"~=.]\{?([A-Za-z])\}?/g, '$1'), cat, abstract: strip(desc.replace(/^[\s\S]*?Abstract:\s*/i, '')).slice(0, 1200), date: day });
-            }
-        } catch {}
-    }));
-    const unTeX = (a: string) => a.replace(/\\[`'^"~=.]\{?([A-Za-z])\}?/g, '$1').replace(/&#39;/g, "'");
-    kept = kept.filter(k => now - k.date < EDITION_WINDOW).map(k => ({ ...k, authors: unTeX(k.authors) }));
-    try { await mkdir('.cache', { recursive: true }); await writeFile(file, JSON.stringify(kept)); } catch {}
-
-    // Match each paper to the Roadmap topic it's closest to, within the tracks its category covers.
-    const { roadmap } = await getReading();
-    const topics = [...roadmap.topics.values()];
-    const vecs = await embed(kept.map(p => `${p.title}. ${p.abstract.slice(0, 600)}`));
-    const scored: Paper[] = kept.map((p, i) => {
-        let best: Topic | undefined, sim = 0;
-        const v = vecs?.[i];
-        if (v) for (const t of topics) {
-            if (!CATS[p.cat].tracks.includes(t.track)) continue;
-            const tv = roadmap.topicVec.get(t.id);
-            if (!tv) continue;
-            const s = cosine(v, tv);
-            if (s > sim) { sim = s; best = t; }
-        }
-        return { ...p, topic: sim >= 0.4 ? best : undefined, sim };
-    });
-    // Best matches first, at most 3 per category so one busy field doesn't take over.
-    const per = new Map<string, number>();
-    const picks = scored.filter(p => p.topic).sort((a, b) => b.sim - a.sim).filter(p => {
-        const n = per.get(p.cat) ?? 0;
-        if (n >= 3) return false;
-        per.set(p.cat, n + 1); return true;
-    });
-    return { picks: picks.slice(0, 12), seen: kept.length, cats: CATS };
-}
-
 // ---------------------------------------------------------------- standards radar
 // What changed in the systems underneath your code, last 24 hours: new RFCs (RFC Editor), Linux kernel
 // releases (kernel.org), and release announcements from PostgreSQL, Python, Rust, Node.js and Kubernetes.
@@ -191,45 +129,16 @@ async function talks(now: number): Promise<Talk[]> {
     return out.sort((a, b) => b.date - a.date);
 }
 
-// ---------------------------------------------------------------- paper → code
-// For each paper in the drop, its implementation on GitHub if one exists: repos whose README or description
-// mention the arXiv id (GitHub search API). Lists and digests that mention hundreds of papers are skipped.
-// Cached per paper; a paper with no code is checked again after 2 days.
-async function paperCode(picks: Paper[], now: number) {
-    const file = '.cache/paper-code.json';
-    let cache: Record<string, { at: number; repo?: string; stars?: number }> = {};
-    try { cache = JSON.parse(await readFile(file, 'utf8')); } catch {}
-    const headers: Record<string, string> = { Accept: 'application/vnd.github+json', 'User-Agent': 'reading-room-build', ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}) };
-    for (const p of picks) {
-        const id = p.id.replace(/v\d+$/, '');
-        const c = cache[id];
-        if (!c || (!c.repo && now - c.at > 2 * DAY)) {
-            try {
-                const r = await fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(`"${id}" in:readme,description`)}&sort=stars&per_page=10`, { headers, signal: AbortSignal.timeout(15_000) });
-                if (!r.ok) throw new Error(`HTTP ${r.status}`);
-                const d: any = await r.json();
-                const repo = (d.items ?? []).find((x: any) => !/awesome|papers?[-_ ]?(list|reading|daily|digest)|reading[-_]list|arxiv[-_]?(daily|digest|sanity)|daily[-_]?papers/i.test(`${x.full_name} ${x.description ?? ''}`));
-                cache[id] = { at: now, repo: repo?.full_name, stars: repo?.stargazers_count };
-            } catch (e) { console.warn(`[briefing] paper code ${id}:`, (e as Error).message); break; } // rate limited: try again next build
-        }
-        if (cache[id]?.repo) (p as Paper & { code?: { repo: string; stars: number } }).code = { repo: cache[id].repo!, stars: cache[id].stars ?? 0 };
-    }
-    try { await mkdir('.cache', { recursive: true }); await writeFile(file, JSON.stringify(cache)); } catch {}
-}
-
 let cache: ReturnType<typeof build> | undefined;
 export const getBriefing = () => (cache ??= build());
 async function build() {
     const now = Date.now();
     const safe = async <T>(f: () => Promise<T>, fallback: T): Promise<T> => { try { return await f(); } catch (e) { console.warn('[briefing]', (e as Error).message); return fallback; } };
-    const [life, cve, paper, std, talk] = await Promise.all([
+    const [life, cve, std, talk] = await Promise.all([
         safe(() => lifecycles(now), { releases: [], eols: [], failed: 0, watched: 0 }),
         safe(() => cves(now), { list: [] as Cve[], total: 0 }),
-        safe(() => papers(now), { picks: [] as Paper[], seen: 0, cats: CATS }),
         safe(() => standards(now), [] as Standard[]),
         safe(() => talks(now), [] as Talk[]),
     ]);
-    await safe(() => paperCode(paper.picks, now), undefined);
-    await safe(() => import('./skills').then(async s => { await s.paperGist(paper.picks); await s.saveSkills(); }), undefined);
-    return { now, ...life, cves: cve.list, kevTotal: cve.total, papers: paper.picks, papersSeen: paper.seen, cats: CATS, standards: std, talks: talk };
+    return { now, ...life, cves: cve.list, kevTotal: cve.total, standards: std, talks: talk };
 }

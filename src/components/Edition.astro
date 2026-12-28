@@ -1,6 +1,6 @@
 ---
-// One part of the edition (discover, learn, news, try, research, thoughts): the full bands for that part.
-// The front page shows a short summary of each part; /discover/, /learn/, /news/, /try/, /papers/ and /thoughts/ render this.
+// One part of the edition (discover, learn, news, ai, try, thoughts): the full bands for that part.
+// The front page shows a short summary of each part; /discover/, /learn/, /news/, /ai/, /try/ and /thoughts/ render this.
 import { u } from '../lib/url';
 import Story from './Story.astro';
 import Cover from './Cover.astro';
@@ -28,11 +28,13 @@ import { getCommunities, communityName } from '../lib/communities';
 import { getStartups } from '../lib/startups';
 import { roleLine } from '../lib/hiring';
 
-interface Props { part: 'discover' | 'learn' | 'news' | 'try' | 'research' | 'thoughts' }
+interface Props { part: 'discover' | 'learn' | 'news' | 'try' | 'ai' | 'thoughts' }
 const { part } = Astro.props;
-const { big, learning, fetchedAt, now, deepRead, deepCands, fresh, picks, desks, wire, topStories, postmortem, tracks, pulse, startups, roadmap, bigtech, experimental, research, thoughts } = await getReading();
+const { big, learning, fetchedAt, now, deepRead, deepCands, fresh, picks, desks, wire, topStories, postmortem, tracks, pulse, startups, roadmap, bigtech, experimental, ai, thoughts } = await getReading();
 const su = await getStartups();
 const canon = await getCanon();
+// AI part: readable classics (no papers) under each half, so the page is useful on a quiet day.
+const startFrom = (track: string) => (canon.find(t => t.id === track)?.items ?? []).filter(c => c.data.kind === 'article' && c.data.minutes <= 60).slice(0, 3);
 const { question, explainer } = await getToday();
 const pz = await getPuzzles();
 const bf = await getBriefing();
@@ -323,11 +325,6 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
                     <ul role="list">{bf.cves.slice(0, 5).map(c => <li class:list={{ mine: c.mine }}><b>{c.vendor} {c.product}</b>{c.ransomware && <span class="bf-tag ransom">ransomware</span>}<span class="bf-date">{bfDay(c.added)}</span></li>)}</ul>
                 </div>
                 <div class="bf-box">
-                    <h3 class="fp-box-h"><a href={u('/briefing/#papers')}>Paper drop</a></h3>
-                    {bf.papers.length === 0 && <p class="fp-empty">No new arXiv papers in the last 24 hours (arXiv doesn’t post at weekends).</p>}
-                    <ul role="list">{bf.papers.slice(0, 4).map(p => <li><a href={p.url} target="_blank" rel="noopener noreferrer">{p.title}</a><span class="bf-date">{p.code ? <a href={`https://github.com/${p.code.repo}`} target="_blank" rel="noopener noreferrer">code ★{p.code.stars}</a> : p.topic?.name}</span></li>)}</ul>
-                </div>
-                <div class="bf-box">
                     <h3 class="fp-box-h"><a href={u('/briefing/#standards')}>Standards radar</a></h3>
                     {bf.standards.length === 0 && <p class="fp-empty">No new RFCs, kernels or runtime releases in the last 24 hours.</p>}
                     <ul role="list">{bf.standards.slice(0, 5).map(x => <li><a href={x.url} target="_blank" rel="noopener noreferrer">{x.title}</a><span class="bf-date">{x.kind === 'Release' ? x.who : x.kind}</span></li>)}</ul>
@@ -402,22 +399,38 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
         )}
 
 
-        <!-- ===== Research ===== -->
+        <!-- ===== Artificial intelligence: the two AI desks, easiest first ===== -->
 </>)}
-{part === 'research' && (<>
-        <section class="fp-band reveal res-band" aria-label="Papers, explained">
-            <h2 class="fp-band-h"><span>Papers, explained</span></h2>
-            {research.length === 0 && <p class="fp-empty">No new papers in the last 24 hours.</p>}
-            <ol class="band-list" role="list">
-                {research.map(i => (
-                    <li data-link={i.link} data-ts={+i.date} data-cat={i.category}>
-                        <p class="band-meta"><span class="cat-dot" data-cat={i.category}></span>{categoryShort(i.category)} · {i.feedTitle} · <time data-rel datetime={i.date.toISOString()}></time></p>
-                        <a class="band-h" href={i.link} target="_blank" rel="noopener noreferrer" data-read>{i.title}</a>
-                        <Gets i={i} />
-                    </li>
-                ))}
-            </ol>
-        </section>
+{part === 'ai' && (<>
+        {[{ id: 'ai-eng', name: 'Building with AI' }, { id: 'ml', name: 'How the models work' }].map(g => {
+            const list = ai.filter(i => i.category === g.id).slice(0, 7), start = startFrom(g.id), desk = CATEGORIES.find(c => c.id === g.id)!;
+            return (
+                <section class="fp-band reveal" aria-label={g.name}>
+                    <h2 class="fp-band-h"><span>{g.name}</span></h2>
+                    {list.length === 0 && <p class="fp-empty">Nothing new here in the last 24 hours.</p>}
+                    <ol class="band-list" role="list">
+                        {list.map(i => (
+                            <li data-link={i.link} data-ts={+i.date} data-cat={i.category}>
+                                <p class="band-meta">{i.feedTitle} · <time data-rel datetime={i.date.toISOString()}></time></p>
+                                <a class="band-h" href={i.link} target="_blank" rel="noopener noreferrer" data-read>{i.title}</a>
+                                <Gets i={i} />
+                            </li>
+                        ))}
+                    </ol>
+                    <h3 class="ai-start">New to this? Start with these</h3>
+                    <ol class="band-list" role="list">
+                        {start.map(c => (
+                            <li data-link={c.data.url}>
+                                <a class="band-h" href={c.data.url} target="_blank" rel="noopener noreferrer" data-read>{c.data.title}</a>
+                                <p class="band-meta">{c.data.author} · {c.data.minutes} min</p>
+                                <p class="ai-why">{c.data.why}</p>
+                            </li>
+                        ))}
+                    </ol>
+                    <a class="fp-more" href={u(`/${desk.slug}/`)}>Everything on the {desk.short} desk →</a>
+                </section>
+            );
+        })}
 
 
         <!-- ===== Thoughts ===== -->

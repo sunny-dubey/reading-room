@@ -1,0 +1,16 @@
+---
+// The "AI" part of the edition: the full bands for this part (src/components/Edition.astro).
+import Base from '../layouts/Base.astro';
+import ReadingMast from '../components/ReadingMast.astro';
+import ReadingClient from '../components/ReadingClient.astro';
+import Edition from '../components/Edition.astro';
+import { getReading } from '../lib/reading';
+const { fetchedAt } = await getReading();
+---
+<Base title="Artificial intelligence" description="Using AI and understanding how it works, easiest pieces first. No research papers." accent="reading">
+    <div class="rd calm">
+        <ReadingMast compact title="Artificial intelligence" sub="Using AI and understanding how it works, easiest pieces first. No research papers." updated={fetchedAt} />
+        <Edition part="ai" />
+    </div>
+    <ReadingClient />
+</Base>

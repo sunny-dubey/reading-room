@@ -9,11 +9,11 @@ const b = await getBriefing();
 const day = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const when = (d: number) => d === 0 ? 'today' : d > 0 ? `in ${d} ${d === 1 ? 'day' : 'days'}` : `${-d} ${d === -1 ? 'day' : 'days'} ago`;
 ---
-<Base title="The briefing" description="What changed for engineers: releases, end-of-life dates, exploited vulnerabilities, and new papers." accent="reading">
+<Base title="The briefing" description="What changed for engineers: releases, end-of-life dates, exploited vulnerabilities, standards and talks." accent="reading">
     <div class="rd fp briefing">
-        <ReadingMast compact title="The briefing" sub="What changed in the world your code runs in: releases, obituaries, exploited vulnerabilities and new papers. Facts, from public sources, refreshed with every edition." updated={new Date(b.now)} />
+        <ReadingMast compact title="The briefing" sub="What changed in the world your code runs in: releases, obituaries, exploited vulnerabilities, standards and talks. Facts, from public sources, refreshed with every edition." updated={new Date(b.now)} />
         <nav class="bf-index" aria-label="Sections">
-            <a href="#releases">Release radar</a><a href="#eol">Obituaries</a><a href="#cves">CVE watch</a><a href="#papers">Paper drop</a><a href={u('/startups/')}>Startups →</a><a href={u('/pulse/')}>Pulse: the week's headlines →</a>
+            <a href="#releases">Release radar</a><a href="#eol">Obituaries</a><a href="#cves">CVE watch</a><a href={u('/startups/')}>Startups →</a><a href={u('/pulse/')}>Pulse: the week's headlines →</a>
         </nav>
 
         <div class="bf-two">
@@ -65,24 +65,6 @@ const when = (d: number) => d === 0 ? 'today' : d > 0 ? `in ${d} ${d === 1 ? 'da
                     </details>
                 ))}
             </div>
-        </section>
-
-        <section class="fp-band" id="papers">
-            <h2 class="fp-band-h"><span>Paper drop · new on arXiv in the last 24 hours</span></h2>
-            <p class="bf-lede">{b.papers.length === 0 ? 'No new papers in the last 24 hours (arXiv doesn’t post at weekends).' : `The papers closest to your Roadmap out of ${b.papersSeen} new ones in ${Object.keys(b.cats).length} categories. Read the abstract; open the paper only if it earns it.`}</p>
-            <div class="bf-papers">
-                {b.papers.map(p => (
-                    <article class="bf-paper">
-                        <p class="fp-kicker">{b.cats[p.cat].label} · <a href={u(`/roadmap/#${p.topic!.id}`)}>{p.topic!.name}</a></p>
-                        <h3><a href={p.url} target="_blank" rel="noopener noreferrer">{p.title}</a></h3>
-                        <p class="bf-by">{p.authors.split(',').slice(0, 3).join(',')}{p.authors.split(',').length > 3 ? ' et al.' : ''}</p>
-                        {p.paper && <p class="gets gets-paper"><span class="gets-lead"><b>In plain words:</b> {p.paper.gist}</span><span class="gets-impact"> <b>Why it matters:</b> {p.paper.impact}</span></p>}
-                        {p.code && <p class="bf-code">Code: <a href={`https://github.com/${p.code.repo}`} target="_blank" rel="noopener noreferrer">{p.code.repo}</a> ★{p.code.stars.toLocaleString('en-US')}</p>}
-                        <details><summary>Abstract</summary><p>{p.abstract}</p></details>
-                    </article>
-                ))}
-            </div>
-            <p class="side-note">"Code" links a GitHub repository whose README or description names the paper's arXiv id (GitHub search); paper lists and digests are skipped.</p>
         </section>
 
         <section class="fp-band" id="standards">

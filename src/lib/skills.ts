@@ -6,8 +6,7 @@
 //   2. approach    Startups worth approaching: why it fits an engineering career, and what to mention.
 //   3. learn       "You'll learn …": what a reader will understand after an article.
 //   4. check       "Check yourself": one question that tests what you took from a deep read.
-//   5. paperGist   Research papers: "In plain words, this paper …" and "Why it matters: …".
-//   6. digest      The edition in one page (/digest/): 2–3 sentences per part, grounded in its listed items.
+//   5. digest      The edition in one page (/digest/): 2–3 sentences per part, grounded in its listed items.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import type { FeedItem } from './feeds';
@@ -16,7 +15,7 @@ import { complete, firstSentence, MODEL_KEY, timeLeft, type Msg } from './llm';
 // ---------------------------------------------------------------- cache per skill and model
 const caches = new Map<string, Record<string, any>>();
 // Sentences written before the skills existed (Qwen2.5-1.5B on CI) live in the old files: carry them over.
-const LEGACY: Record<string, string> = { learn: '.cache/learn.json', paper: '.cache/paper-gist.json' };
+const LEGACY: Record<string, string> = { learn: '.cache/learn.json' };
 async function cache(skill: string) {
     if (caches.has(skill)) return caches.get(skill)!;
     const file = `.cache/skills/${skill}.${MODEL_KEY}.json`;
@@ -99,26 +98,7 @@ export async function check(items: FeedItem[]) {
     for (const i of items) if (c[i.link]) i.check = c[i.link];
 }
 
-// ---------------------------------------------------------------- 5. research papers in plain words
-export interface PaperGist { gist: string; impact: string }
-const paperMsgs = (title: string, abstract: string, ask: string): Msg[] => [
-    { role: 'system', content: 'You explain research papers to a smart engineer who is not a specialist in the field. Plain words, no jargon, no hype; never invent results that the abstract does not state.' },
-    { role: 'user', content: `Paper: ${title}\nAbstract: ${abstract.slice(0, 1500)}\n\n${ask}` },
-];
-export async function paperGist<T extends { link?: string; url?: string; title: string; abstract?: string; summary?: string; embedText?: string; paper?: PaperGist }>(papers: T[]) {
-    const id = (p: T) => (p.link ?? p.url ?? '').replace(/v\d+$/, '').replace(/^http:/, 'https:');
-    const c = await run<PaperGist>('paper', papers.map(id), async key => {
-        const p = papers.find(x => id(x) === key)!;
-        const abstract = (p.abstract ?? p.embedText ?? p.summary ?? '').replace(/^.*?Abstract:\s*/i, '');
-        if (abstract.length < 200) return null;
-        const gist = firstSentence(await complete(paperMsgs(p.title, abstract, 'In one plain sentence of at most 30 words: what does this paper do or find?'), 'In plain words, this paper'));
-        const impact = gist && firstSentence(await complete(paperMsgs(p.title, abstract, 'In one plain sentence of at most 30 words: why does it matter, and who would use it?'), 'Why it matters:'));
-        return gist && impact ? { gist: gist.replace(/^In plain words, this paper/, 'This paper'), impact: impact.replace(/^Why it matters:\s*/, '').replace(/^./, s => s.toUpperCase()) } : null;
-    });
-    for (const p of papers) if (c[id(p)]) p.paper = c[id(p)];
-}
-
-// ---------------------------------------------------------------- 6. edition digest
+// ---------------------------------------------------------------- 5. edition digest
 // The whole edition on one page (/digest/): for each part, 2–3 sentences on what's happening, written from that
 // part's own items (titles plus their "You'll learn" / plain-words lines). A paragraph must name at least one of
 // the items, or it's replaced with a plain list; the items are always listed under it, so every claim is checkable.

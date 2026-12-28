@@ -25,18 +25,21 @@ export const rank = (i: FeedItem, now: number) => {
 export const isDeep = (i: FeedItem) => (i.brief?.worth ?? 0) >= 3.5;
 
 /** The front page's bands, in Sunny's priority order (2026-11-25): discover, readable, learn, informative,
- *  experimental, research, thoughts. Each article goes to one band by its kind of read. */
-export type Band = 'learn' | 'informative' | 'experimental' | 'research' | 'thoughts';
+ *  experimental, thoughts. Each article goes to one band by its kind of read. */
+export type Band = 'learn' | 'informative' | 'experimental' | 'thoughts';
 const BAND: Record<ReadKind, Band> = {
-    howto: 'experimental', benchmark: 'experimental', paper: 'research', opinion: 'thoughts',
+    howto: 'experimental', benchmark: 'experimental', paper: 'learn', opinion: 'thoughts',
     news: 'informative', analysis: 'informative', roundup: 'informative',
     deep: 'learn', case: 'learn', postmortem: 'learn', long: 'learn', article: 'learn', short: 'learn',
 };
 export const bandOf = (i: FeedItem): Band => {
-    const band: Band = i.brief?.kind ? BAND[i.brief.kind] : /arxiv\.org\//.test(i.link) ? 'research' : 'learn';
+    const band: Band = i.brief?.kind ? BAND[i.brief.kind] : 'learn';
     // Essayists (feeds.yaml `essays: true`) go to Thoughts, unless the piece is plainly a how-to, paper or postmortem.
     return i.essay && !['howto', 'paper', 'postmortem', 'benchmark'].includes(i.brief?.kind ?? '') ? 'thoughts' : band;
 };
+
+/** The two AI desks, which make up the AI part. */
+export const isAI = (i: FeedItem) => i.category === 'ai-eng' || i.category === 'ml';
 
 export async function getCanon() {
     const all = await getCollection('canon');
@@ -62,10 +65,10 @@ async function buildReading() {
     if (process.env.BIG_DEBUG) for (const b of big) console.log('[big]', b.sources, b.items.map(i => `${i.feedTitle}: ${i.title}`).join(' | '));
 
     // Substance check (local model): front-page candidates that are hype stay off the front page (desk pages keep them).
-    // Papers and essays aren't judged: they're research and opinion by design, and have their own parts.
-    const hype = await skills.substance(byRank.filter(i => !['research', 'thoughts'].includes(bandOf(i))).slice(0, 40));
+    // Essays aren't judged: they're opinion by design, and have their own part.
+    const hype = await skills.substance(byRank.filter(i => bandOf(i) !== 'thoughts').slice(0, 40));
     for (const i of edition) if (hype.has(i.link)) i.hype = true;
-    // What may lead or headline the front: not a paper, not an opinion, not news, not hype.
+    // What may lead or headline the front: not an opinion, not news, not hype.
     // Nor a guide to selling a service ("build a migration practice", "a guide for partners"), however long and detailed.
     const frontable = (i: FeedItem) => !i.hype && !SELLING.test((i.embedText ?? i.title).slice(0, 500)) && ['learn', 'experimental'].includes(bandOf(i));
 
@@ -132,40 +135,37 @@ async function buildReading() {
         if (list.length < 2) list = [...list, ...mine.filter(i => !list.includes(i) && (i.brief?.worth ?? 0) >= 2.5).sort(newest)];
         // Different sources first, so one prolific feed doesn't fill a desk.
         const seen = new Set<string>(), varied = list.filter(i => !seen.has(i.feedTitle) && seen.add(i.feedTitle));
-        // Outside the Research desk, a paper listing shouldn't lead: practitioners first, arXiv after.
-        const paper = (i: FeedItem) => Number(c.id !== 'research' && i.feedId.startsWith('arxiv'));
-        varied.sort((a, b) => paper(a) - paper(b));
-        const rest = list.filter(i => !varied.includes(i) && !paper(i)); // and at most one paper per desk
+        const rest = list.filter(i => !varied.includes(i));
         return { ...c, items: [...varied, ...rest].slice(0, 3) };
     }).filter(d => d.items.length);
     // The wire: the newest headlines from every desk, for scanning.
-    // At most two per source, so a batch publisher (arXiv posts its whole day at once) can't flood it.
+    // At most two per source, so a batch publisher can't flood it.
     const perFeed = new Map<string, number>();
-    const wire = edition.filter(i => (i.brief?.worth ?? 0) >= 2.5 && i.link !== deepRead?.link && bandOf(i) !== 'research' && !i.hype).sort(newest)
-        // All arXiv listings count as one source here, so new-submission batches can't fill the wire.
-        .filter(i => { const k = i.feedId.startsWith('arxiv') ? 'arxiv' : i.feedId; const n = perFeed.get(k) ?? 0; perFeed.set(k, n + 1); return n < 2; }).slice(0, 11);
+    const wire = edition.filter(i => (i.brief?.worth ?? 0) >= 2.5 && i.link !== deepRead?.link && !i.hype).sort(newest)
+        .filter(i => { const n = perFeed.get(i.feedId) ?? 0; perFeed.set(i.feedId, n + 1); return n < 2; }).slice(0, 11);
     // Top stories under the lead: the best recent pieces not already in the wire or the desks.
     const shownElsewhere = new Set([...wire, ...desks.flatMap(d => d.items)].map(i => i.link));
     const topStories = byRank.filter(i => isDeep(i) && frontable(i) && bandOf(i) === 'learn' && !shownElsewhere.has(i.link) && !deepCands.some(d => d.link === i.link) && i.category !== 'postmortems').slice(0, 6);
     // The other bands, each the best of its kind in the edition.
     const notLead = (i: FeedItem) => !deepCands.some(d => d.link === i.link) && !topStories.includes(i);
     const experimental = byRank.filter(i => bandOf(i) === 'experimental' && !i.hype && notLead(i) && (i.brief?.worth ?? 0) >= 2.5).slice(0, 6);
-    const research = byRank.filter(i => bandOf(i) === 'research').slice(0, 6);
+    // Artificial intelligence: both AI desks, easiest first (Intro, Intermediate, then Advanced), best of each level first.
+    const LEVELS = ['Intro', 'Intermediate', 'Advanced'];
+    const level = (i: FeedItem) => LEVELS.indexOf(i.brief?.level ?? 'Intermediate');
+    const ai = byRank.filter(i => isAI(i) && bandOf(i) !== 'thoughts' && !i.hype && (i.brief?.worth ?? 0) >= 2.5).sort((a, b) => level(a) - level(b)).slice(0, 14);
     const thoughts = byRank.filter(i => bandOf(i) === 'thoughts' && !i.hype && (i.brief?.worth ?? 0) >= 2).slice(0, 4);
     // The reading plan (/digest/) picks from the whole edition: topStories leaves out whatever the desks and the wire
     // already show, which on most days is nearly everything.
     const planPool = byRank.filter(i => frontable(i) && (i.brief?.worth ?? 0) >= 3);
     const learnPool = planPool.filter(i => bandOf(i) === 'learn');
     const plan = buildPlan({
-        lead: deepCands, learn: learnPool, research,
-        bigtech: edition.filter(i => i.bigtech && bandOf(i) !== 'research').sort((a, b) => +b.date - +a.date),
+        lead: deepCands, learn: learnPool, ai,
+        bigtech: edition.filter(i => i.bigtech).sort((a, b) => +b.date - +a.date),
         experimental: [...planPool.filter(i => bandOf(i) === 'experimental'), ...experimental],
     });
     // The article's own description and preview image for everything shown with a picture or a dek.
-    const showcase = [...new Set([...deepCands, ...topStories, ...experimental, ...thoughts, ...research, ...desks.flatMap(d => d.items), ...wire])];
+    const showcase = [...new Set([...deepCands, ...topStories, ...experimental, ...thoughts, ...ai, ...desks.flatMap(d => d.items), ...wire])];
     await mapLimit(showcase, 8, async i => {
-        // arXiv's og:image is always its logo and its description is the abstract: show neither.
-        if (i.feedId.startsWith('arxiv')) { i.meta = {}; return; }
         const m = await getMeta(i.link);
         i.meta = { description: cleanDescription(m.description, i.title), image: m.image };
     });
@@ -181,9 +181,8 @@ async function buildReading() {
     const deskTop = CATEGORIES.flatMap(c => edition.filter(i => i.category === c.id).sort((a, b) => rank(b, now) - rank(a, now)).slice(0, 12));
     const { getStartups } = await import('./startups');
     await getStartups(now, roadmap); // the approach skill, for the Discover band
-    await skills.learn([...plan, ...deepCands, ...topStories, ...bigtechDay, ...experimental, ...thoughts, ...showcase, ...deskTop].filter(i => bandOf(i) !== 'research'));
-    await skills.check([...plan.filter(i => bandOf(i) !== 'research'), ...deepCands.slice(0, 3), ...topStories]);
-    await skills.paperGist([...research, ...showcase, ...deskTop].filter(i => bandOf(i) === 'research'));
+    await skills.learn([...plan, ...deepCands, ...topStories, ...bigtechDay, ...experimental, ...thoughts, ...showcase, ...deskTop]);
+    await skills.check([...plan, ...deepCands.slice(0, 3), ...topStories]);
     await skills.saveSkills();
     const thumbFor = async (i: FeedItem, w: number) => { if (i.meta?.image) i.meta.thumb = await makeThumb(i.meta.image, w); };
     await mapLimit(deepCands, 4, i => thumbFor(i, 760));
@@ -198,7 +197,7 @@ async function buildReading() {
         return { ...c, total: mine.length, items: [...varied, ...list.filter(i => !varied.includes(i))].slice(0, 5) };
     }).filter(d => d.items.length);
 
-    return { edition, plan, learnPool, big, experimental, research, thoughts, bigtech: { day: bigtechDay, week: bigtechWeek }, week: { big: weekBig, desks: weekDesks }, items, learning, status, fetchedAt, now, deepRead, deepCands, fresh, picks, desks, wire, topStories, postmortem, tracks, pulse, startups, roadmap };
+    return { edition, plan, learnPool, big, experimental, ai, thoughts, bigtech: { day: bigtechDay, week: bigtechWeek }, week: { big: weekBig, desks: weekDesks }, items, learning, status, fetchedAt, now, deepRead, deepCands, fresh, picks, desks, wire, topStories, postmortem, tracks, pulse, startups, roadmap };
 }
 
 /** "Launch HN: Acme (YC W26) – Agents that file your taxes" → name, batch, tagline. */

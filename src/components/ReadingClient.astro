@@ -47,9 +47,9 @@ const parts = Object.fromEntries((await getCollection('canon')).filter(c => c.da
     const total = document.querySelectorAll('[data-ts]').length;
     if (total && fresh.size / total > 1 / 3) document.querySelectorAll<HTMLElement>('[data-new]').forEach(b => { b.hidden = true; });
     const sinceEl = document.querySelector<HTMLElement>('[data-since]');
-    if (sinceEl && since) {
+    if (sinceEl && since && fresh.size) {
         const ago = rtf.format(-Math.max(1, Math.round((Date.now() - since) / 3600e3)), 'hour').replace('in ', '');
-        sinceEl.textContent = fresh.size ? `${fresh.size} new on this page since your last visit (${ago})` : `Nothing new since your last visit (${ago})`;
+        sinceEl.textContent = `${fresh.size} new since your last visit (${ago})`;
         sinceEl.hidden = false;
     }
     // ---------- editions: show build time in the reader's timezone ----------

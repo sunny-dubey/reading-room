@@ -38,7 +38,7 @@ const BAR_HN = 0.3, BAR = 0.45, STRONG = 0.4;
 export const LABEL = 0.5;
 const SKIP = /\b(games?|gaming|gta|zelda|nintendo|switch ?2|xbox|playstation|ps[2-5]|psp|emulat\w*|recomp\w*|roms?|cheats?|crack\w*|piracy|torrent\w*|download manager|media player|music player|waifu|anime|wallpapers?|awesome|curated list|list of|cheat ?sheet|interview|roadmap|course|tutorials?|prompts?|jailbreak|unlock|free (vpn|proxy)|ngrok alternative|telegram bot|discord bot|crypto ?wallet|airdrop|trading bot)\b/i;
 // Tracks a repo's topic may belong to: engineering and research, not markets.
-const TRACKS = new Set(['research', 'systems', 'backend', 'swe', 'ai-eng', 'ml', 'security', 'hft', 'math', 'postmortems']);
+const TRACKS = new Set(['systems', 'backend', 'swe', 'ai-eng', 'ml', 'security', 'hft', 'math', 'postmortems']);
 // Soft topics that would let app wrappers in: design-interview prep, case studies, tools lists, career, craft/judgment,
 // and the "use AI tools / build AI products" end of AI engineering.
 const SOFT_AREAS = new Set([2, 3, 20, 21, 22, 23, 24, 25, 31]);

@@ -11,19 +11,18 @@
 #   hft          HFT & low-latency engineering: CPU/memory performance, kernel bypass, exchanges, microstructure
 #   quant        Quantitative finance: pricing, risk, microstructure, trading systems
 #   macro        Macro & markets: central banks, inflation, growth (informative, data-led sources only)
-#   research     CS research: algorithms, theory, performance
 #   math         Mathematics
 #   postmortems  Postmortems: learning from failure
 #   pulse        Pulse: a small page of the week's headlines (not on the front page)
 # limit: max items kept from this feed · maxAgeDays: ignore older items
 # weight: ranking nudge, -2..2 (default 0). Raise authors known for depth, lower newsletters and roundups.
 
-# ---------- CS research ----------
+# ---------- readable computer science (the CS Research desk and all arXiv feeds were removed 2026-12-28) ----------
 - id: lemire
   title: "Daniel Lemire"
   url: 'https://lemire.me/blog/feed/'
   site: https://lemire.me/blog/
-  category: research
+  category: swe
   limit: 5
   maxAgeDays: 60
   weight: 0.8
@@ -31,73 +30,26 @@
   title: "Quanta Magazine (Computer Science)"
   url: 'https://www.quantamagazine.org/computer-science/feed/'
   site: https://www.quantamagazine.org/computer-science/
-  category: research
+  category: math
   limit: 4
   maxAgeDays: 90
   weight: 0             # science journalism about research, not the research itself
-- id: windows-on-theory
-  title: "Windows on Theory (Boaz Barak)"
-  url: 'https://www.windowsontheory.org/feed/'
-  site: https://windowsontheory.org/
-  category: research
-  limit: 3
-  maxAgeDays: 120
-  weight: 0.3
 - id: argmin
   title: "arg min (Ben Recht)"
   url: 'https://www.argmin.net/feed'
   site: https://www.argmin.net/
-  category: research
+  category: ml
   limit: 3
   maxAgeDays: 60
-  weight: -0.8          # often essays and opinion; keep, but below the papers
+  weight: -0.8          # often essays and opinion
   essays: true
-- id: complexity-blog
-  title: "Computational Complexity (Fortnow & Gasarch)"
-  url: 'https://blog.computationalcomplexity.org/feeds/posts/default'
-  site: https://blog.computationalcomplexity.org/
-  category: research
-  limit: 3
-  maxAgeDays: 45
-  weight: -0.3
-  essays: true
-- id: arxiv-cs-ds
-  title: "arXiv: Data Structures and Algorithms"
-  url: 'https://rss.arxiv.org/rss/cs.DS'
-  site: https://arxiv.org/list/cs.DS/new
-  category: research
-  limit: 5
-  maxAgeDays: 10
 
-# Systems and database research, straight from the source (arXiv new submissions, capped so they can't flood).
-- id: arxiv-cs-dc
-  title: "arXiv: Distributed Computing"
-  url: 'https://rss.arxiv.org/rss/cs.DC'
-  site: https://arxiv.org/list/cs.DC/new
-  category: research
-  limit: 3
-  maxAgeDays: 7
-- id: arxiv-cs-db
-  title: "arXiv: Databases"
-  url: 'https://rss.arxiv.org/rss/cs.DB'
-  site: https://arxiv.org/list/cs.DB/new
-  category: research
-  limit: 3
-  maxAgeDays: 7
-- id: sigops
-  title: "ACM SIGOPS blog"
-  url: 'https://www.sigops.org/feed/'
-  site: https://www.sigops.org/blog/
-  category: research
-  limit: 3
-  maxAgeDays: 180
-  weight: 0.8
 
 - id: scott-aaronson
   title: "Shtetl-Optimized (Scott Aaronson)"
   url: 'https://scottaaronson.blog/?feed=rss2'
   site: https://scottaaronson.blog/
-  category: research
+  category: math
   limit: 3
   maxAgeDays: 60
   weight: -0.3
@@ -107,14 +59,14 @@
   title: "Max Bernstein (compilers & runtimes)"
   url: 'https://bernsteinbear.com/feed.xml'
   site: https://bernsteinbear.com/
-  category: research
+  category: swe
   limit: 3
 
 - id: laurence-tratt
   title: "Laurence Tratt"
   url: 'https://tratt.net/laurie/blog/blog.rss'
   site: https://tratt.net/laurie/blog/
-  category: research
+  category: swe
   limit: 2
 
 
@@ -2047,14 +1999,6 @@
   limit: 3
   maxAgeDays: 60
   weight: 0.5
-- id: arxiv-qfin-tr
-  title: "arXiv: Trading and Market Microstructure"
-  url: 'https://rss.arxiv.org/rss/q-fin.TR'
-  site: https://arxiv.org/list/q-fin.TR/new
-  category: hft
-  limit: 2
-  maxAgeDays: 7
-  weight: -1.5          # papers are often trading-strategy theory, not engineering; practitioners lead the desk
 
 - id: travis-downs
   title: "Travis Downs (Performance Matters)"
@@ -2160,13 +2104,6 @@
   limit: 3
   maxAgeDays: 365
   weight: 0.5
-- id: arxiv-qfin
-  title: "arXiv: Quantitative Finance"
-  url: 'https://rss.arxiv.org/rss/q-fin'
-  site: https://arxiv.org/list/q-fin/new
-  category: quant
-  limit: 6
-  maxAgeDays: 14
 
 - id: robert-carver
   title: "Robert Carver (systematic trading)"

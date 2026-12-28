@@ -18,8 +18,6 @@ const head = kind ? `${kind.label}${b?.level ? ` · ${b.level}` : ''}${b?.minute
 const lead = i.learn ?? (!compact ? kind?.intent : '') ?? '';
 const coversText = !(compact && i.learn) ? (covers.length ? `Covers: ${covers.join(' · ')}.` : touches.length ? `Touches ${touches.join(', ')}.` : '') : '';
 ---
-{kind && i.paper ? (
-    <p class:list={['gets', 'gets-paper', { compact }]}><b class="gets-k">{head}</b><span class="gets-lead"> <b>In plain words:</b> {i.paper.gist}</span><span class="gets-impact"> <b>Why it matters:</b> {i.paper.impact}</span></p>
-) : kind && (
+{kind && (
     <p class:list={['gets', { compact, 'has-learn': !!i.learn }]}><b class="gets-k">{head}</b>{lead && <span class="gets-lead">{` ${lead}`}</span>}{coversText && <span class="gets-covers">{` ${coversText}`}</span>}{!compact && i.skill && <span class="gets-skill"> You'll get better at <a href={u(`/roadmap/#${i.skill.topic.id}`)}>{i.skill.topic.name}</a>{i.skill.topic.level ? ` (${i.skill.topic.level.toLowerCase()} topic)` : ''}.</span>}</p>
 )}

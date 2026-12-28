@@ -79,5 +79,7 @@ export function cleanDescription(d: string | undefined, title: string) {
     const t = d.replace(/\s*(Read more|Continue reading|\[…\]|\.\.\.)\s*$/i, '').trim();
     if (t.length < 40 || t.toLowerCase().startsWith(title.toLowerCase().slice(0, 40))) return undefined;
     if (/cookies|subscribe|sign up|newsletter|javascript/i.test(t.slice(0, 80))) return undefined;
+    // Some blogs cut their own description at about 160 characters, mid-word: end it at a whole word.
+    if (t.length >= 150 && t.length <= 190 && !/[.!?…:;)"'”’]$/.test(t)) return t.replace(/[\s,]+\S*$/, '') + '…';
     return t.length > 190 ? t.slice(0, 187).replace(/\s+\S*$/, '') + '…' : t;
 }

@@ -20,7 +20,6 @@ export interface FeedItem {
     classic?: { id: string; title: string; url: string; author: string; sim: number }; // closest Canon read (Old meets new)
     brief?: Brief;       // build-time summary (learning tracks only)
     learn?: string;      // "You'll learn …": one sentence from the local model (learn.ts)
-    paper?: import('./skills').PaperGist; // research papers: plain-words gist and why it matters (skills.ts)
     check?: string;      // "Check yourself": one question about a deep read (skills.ts)
     hype?: boolean;      // judged hype by the substance skill: kept off the front page
     content?: string;    // full feed HTML, used for summarising then dropped
@@ -29,7 +28,6 @@ export interface FeedItem {
 }
 
 export const CATEGORIES = [
-    { id: 'research', slug: 'research', label: 'CS Research', short: 'Research', blurb: 'Algorithms, theory, performance and the papers behind tomorrow\'s systems' },
     { id: 'systems', slug: 'systems', label: 'Distributed Systems & Databases', short: 'Systems & DBs', blurb: 'Consensus, replication, consistency, storage engines, Postgres internals' },
     { id: 'backend', slug: 'architecture', label: 'System Design & Architecture', short: 'System Design', blurb: 'Designing systems at scale: architecture, trade-offs, reliability patterns, APIs' },
     { id: 'swe', slug: 'software-engineering', label: 'Software Engineering', short: 'Software Eng', blurb: 'The craft of building software: design, testing, debugging, performance, compilers, languages and tools' },
@@ -210,7 +208,8 @@ async function load(): Promise<{ items: FeedItem[]; status: FeedStatus[]; fetche
     console.log(`[brief] summarised ${learning.length} articles in ${((Date.now() - started) / 1000).toFixed(1)}s`);
 
     return {
-        items: all.sort((a, b) => +b.date - +a.date),
+        // No research papers anywhere (Sunny, 2026-12-28), including ones a blog feed links to directly.
+        items: all.filter(i => i.brief?.kind !== 'paper').sort((a, b) => +b.date - +a.date),
         status: results.map(r => r.status),
         fetchedAt: new Date(),
     };

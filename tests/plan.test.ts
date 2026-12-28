@@ -4,7 +4,7 @@ import { buildPlan, type PlanItem } from '../src/lib/plan.ts';
 import { jsonScript } from '../src/lib/json-script.ts';
 
 const p = (link: string, level = 'Intermediate', minutes = 10, hype = false): PlanItem => ({ link, hype, brief: { level, minutes } });
-const none = { lead: [], learn: [], bigtech: [], experimental: [], research: [] };
+const none = { lead: [], learn: [], bigtech: [], experimental: [], ai: [] };
 const links = (x: PlanItem[]) => x.map(i => i.link);
 
 test('an unpicked lead candidate stays available for the next steps', () => {
@@ -15,7 +15,7 @@ test('readable before advanced', () =>
     assert.deepEqual(links(buildPlan({ ...none, lead: [p('a')], learn: [p('hard', 'Advanced'), p('easy', 'Intro')] })), ['a', 'easy', 'hard']));
 test('one of each part, at most six, no repeats', () => {
     const all = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map(x => p(x));
-    const plan = links(buildPlan({ lead: all, learn: all, bigtech: all, experimental: all, research: all }));
+    const plan = links(buildPlan({ lead: all, learn: all, bigtech: all, experimental: all, ai: all }));
     assert.equal(plan.length, 6);
     assert.equal(new Set(plan).size, 6);
 });

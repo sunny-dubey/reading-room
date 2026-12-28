@@ -5,13 +5,14 @@ import { CATEGORIES } from '../lib/feeds';
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 // One navigation: the six parts of the edition, in Sunny's priority order (2026-11-25). Every other page belongs
 // to a part (so its part is highlighted there); desks and study pages are reached from Learn, the rest from the footer.
+const AI = ['ai-eng', 'ml'] as string[];
 const PARTS = [
     { href: '/digest/', label: 'Summary', also: [] },
     { href: '/discover/', label: 'Discover', also: ['/startups/', '/big-tech/', '/communities/'] },
-    { href: '/learn/', label: 'Learn', also: [...CATEGORIES.map(c => `/${c.slug}/`), '/roadmap/', '/canon/', '/week/', '/sources/', '/notebook/'] },
+    { href: '/learn/', label: 'Learn', also: [...CATEGORIES.filter(c => !AI.includes(c.id)).map(c => `/${c.slug}/`), '/roadmap/', '/canon/', '/week/', '/sources/', '/notebook/'] },
+    { href: '/ai/', label: 'AI', also: CATEGORIES.filter(c => AI.includes(c.id)).map(c => `/${c.slug}/`) },
     { href: '/news/', label: 'News', also: ['/business/', '/briefing/', '/markets/', '/outages/', '/pulse/'] },
     { href: '/try/', label: 'Try it', also: ['/puzzles/'] },
-    { href: '/papers/', label: 'Research', also: [] },
     { href: '/thoughts/', label: 'Thoughts', also: [] },
 ].map(p => ({ ...p, active: [p.href, ...p.also].some(h => path.startsWith(u(h))) }));
 ---

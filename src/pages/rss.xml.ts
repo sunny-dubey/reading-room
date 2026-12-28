@@ -23,7 +23,7 @@ export const GET: APIRoute = async ({ site }) => {
 <title>The Reading Room</title>
 <link>${esc(base)}</link>
 <atom:link href="${esc(new URL('rss.xml', base).href)}" rel="self" type="application/rss+xml"/>
-<description>A daily paper for engineers who read like researchers: the last 24 hours from the best experts, four editions a day.</description>
+<description>A daily paper for curious engineers: the last 24 hours from the best experts, four editions a day.</description>
 <lastBuildDate>${new Date(fetchedAt).toUTCString()}</lastBuildDate>
 ${items.map(i => `<item>
 <title>${esc(i.title)}</title>

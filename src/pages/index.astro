@@ -1,13 +1,16 @@
 ---
-// The front page: the date, the lead with the time budget beside it, and the six parts as short lists
-// that open the part pages; parts with nothing new share one line at the end. The full bands live in src/components/Edition.astro.
+// The front page: what the site is for beside a bug to find, today's pick beside a classic, what fits the time
+// you have, the six parts as short lists that open the part pages, and goals that open the Roadmap; parts with nothing new share one line at the end. The full bands live in src/components/Edition.astro.
 import { u } from '../lib/url';
 import { jsonScript } from '../lib/json-script';
 import Base from '../layouts/Base.astro';
 import ReadingClient from '../components/ReadingClient.astro';
 import { categoryShort, type FeedItem } from '../lib/feeds';
 import { editionName, istTime, istDate, EDITION_WINDOW } from '../lib/edition';
-import { getReading, rank, bandOf } from '../lib/reading';
+import PuzzleCard from '../components/PuzzleCard.astro';
+import PuzzleClient from '../components/PuzzleClient.astro';
+import { getCollection } from 'astro:content';
+import { getReading, rank, bandOf, isAI } from '../lib/reading';
 import { getOutages } from '../lib/outages';
 import { getBriefing } from '../lib/briefing';
 import { getPuzzles } from '../lib/puzzles';
@@ -18,7 +21,7 @@ import { getCommunities } from '../lib/communities';
 import { getStartups } from '../lib/startups';
 import { roleLine } from '../lib/hiring';
 
-const { learning, plan, learnPool, status, fetchedAt, now, deepCands, wire, topStories, desks, roadmap, bigtech, experimental, research, thoughts } = await getReading();
+const { learning, plan, learnPool, status, fetchedAt, now, deepCands, wire, topStories, desks, roadmap, bigtech, experimental, ai, thoughts } = await getReading();
 const su = await getStartups();
 const pz = await getPuzzles();
 const bf = await getBriefing();
@@ -30,20 +33,42 @@ const recentLessons = outages.incidents.filter(i => now - lastUpdate(i) < EDITIO
 const gh = await getGitHub(now, roadmap);
 const biz = await getBusiness();
 const cm = await getCommunities(now, roadmap);
+// The first screen's hook: a short bug anyone can try, new every day. Only code that fits beside the text on a laptop.
+const DAY = 864e5, day = Math.floor((now + 5.5 * 3600e3) / DAY);
+const bugs = pz.puzzles.filter(p => p.type === 'bug' && p.code && !Array.isArray((p.answer as unknown[])[0]) && p.code.trimEnd().split('\n').length <= 9 && p.code.split('\n').every(l => l.length <= 66));
+const bug = bugs[day % bugs.length];
+// A classic from the Canon beside today's pick, so the page has something excellent on a quiet day too. Readable
+// pieces of 45 minutes or less, a different subject each day; not news, so the 24-hour rule doesn't apply.
+const canon = await getCollection('canon');
+const byTrack = ['systems', 'postmortems', 'backend', 'ai-eng', 'security', 'swe', 'hft', 'ml'].map(t => canon.filter(c => c.data.track === t && c.data.kind === 'article' && c.data.minutes <= 45));
+const classics = Array.from({ length: 12 }, (_, n) => byTrack.map(l => l[n]).filter(Boolean)).flat();
+const classic = classics[day % classics.length];
+const GOALS = [
+    ['Design systems that scale', 'system-design-fundamentals'], ['Understand distributed systems', 'distributed-systems-fundamentals'],
+    ['Build with AI agents', 'ai-agents-and-agentic-systems'], ['Know how LLMs work', 'large-language-models-llms'],
+    ['Go deep on databases', 'database-fundamentals'], ['Keep production up', 'reliability-and-fault-tolerance'],
+    ['Move into security', 'cybersecurity-engineering'], ['Write microsecond code', 'hft-low-latency'],
+];
+const areas = (await getCollection('roadmap')).length;
 // Time budget: the edition's worthwhile pieces with a known reading time, best first (picked in the browser).
 const budgetPool = learning.filter(i => +i.date <= now && now - +i.date < EDITION_WINDOW && (i.brief?.worth ?? 0) >= 3 && (i.brief?.minutes ?? 0) > 0 && !i.hype)
     .sort((a, b) => rank(b, now) - rank(a, now)).slice(0, 60)
-    .map(i => ({ u: i.link, t: i.title, m: i.brief!.minutes, k: i.brief?.kind ? KIND[i.brief.kind].label : '', d: categoryShort(i.category) }));
-const issue = Math.floor((+fetchedAt - Date.UTC(2026, 10, 17)) / 864e5) + 1; // No. 1 = the site's first day
+    .map(i => ({ u: i.link, t: i.title, m: i.brief!.minutes, k: i.brief?.kind ? KIND[i.brief.kind].label : '', d: categoryShort(i.category) }))
+    // Classics come after today's pieces, so a short slot always has something good in it.
+    .concat(classics.map(c => ({ u: c.data.url, t: c.data.title, m: c.data.minutes, k: 'Classic', d: c.data.author })));
 const lead = deepCands[0];
 const notLead = (i: { link: string }) => i.link !== lead?.link;
+// A specialist's piece shouldn't be the first thing a newcomer meets: on such a day the classic goes first.
+const classicFirst = lead?.brief?.level === 'Advanced';
 const planMinutes = plan.reduce((n, i) => n + (i.brief?.minutes ?? 0), 0);
 // Engineers pick by who wrote it, so every line names its source; the first item of a part also says why to open it.
 type Item = { href: string; title: string; meta: string; note?: string };
-const read = (i: FeedItem): Item => ({ href: i.link, title: i.title, meta: `${i.feedTitle}${i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}`, note: i.paper?.gist ?? i.learn ?? i.meta?.description });
+const read = (i: FeedItem): Item => ({ href: i.link, title: i.title, meta: `${i.feedTitle}${i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}`, note: i.meta?.description ?? i.learn });
 // The front takes one business story, and one an engineer has a reason to care about; the rest are on News.
 const TECH = /\b(ai|chips?|semiconductors?|software|cloud|data ?cent(er|re)s?|tech|startups?|openai|anthropic|nvidia|google|microsoft|apple|amazon|meta|tesla|tsmc|intel|amd|infosys|tcs|wipro|cyber\w*|robots?|satellites?|ipo|layoffs?|hiring|jobs|rates?|inflation|fed|rbi)\b/i;
-const business = [...biz.top, ...biz.river].find(b => TECH.test(b.lead.title));
+// Share tips and stock-market roundups aren't news an engineer can use.
+const TIPS = /\bstocks?\b|\bshares (of|rise|fall|jump|slump|surge|drop)|\b(premarket|price target|buy rating|undervalued)\b/i;
+const business = [...biz.top, ...biz.river].find(b => TECH.test(b.lead.title) && !TIPS.test(b.lead.title));
 const parts: { slug: string; title: string; href: string; items: Item[] }[] = [
     { slug: 'discover', title: 'Discover', href: '/discover/', items: [
         ...bigtech.day.filter(notLead).slice(0, 2).map(read),
@@ -51,9 +76,10 @@ const parts: { slug: string; title: string; href: string; items: Item[] }[] = [
         ...su.targets.slice(0, 1).map(t => ({ href: t.url, title: t.name, meta: t.signal, note: t.kind === 'hiring' ? roleLine(t.headline) : t.headline })),
     ] },
     // Top stories first; on a quiet day, the best piece from each desk fills the part.
-    { slug: 'learn', title: 'Learn', href: '/learn/', items: [...topStories, ...learnPool, ...desks.flatMap(d => d.items).filter(i => ['learn', 'experimental'].includes(bandOf(i)))].filter(notLead).map(read) },
+    { slug: 'learn', title: 'Learn', href: '/learn/', items: [...topStories, ...learnPool, ...desks.flatMap(d => d.items).filter(i => ['learn', 'experimental'].includes(bandOf(i)))].filter(i => notLead(i) && !isAI(i)).map(read) },
+    { slug: 'ai', title: 'Artificial intelligence', href: '/ai/', items: ai.filter(notLead).map(read) },
     { slug: 'news', title: 'News', href: '/news/', items: [
-        ...recentLessons.slice(0, 1).map(i => ({ href: i.url, title: i.title, meta: `Incident · ${i.provider}` })),
+        ...recentLessons.filter(i => i.cause || i.rca).slice(0, 1).map(i => ({ href: i.url, title: i.title, meta: `Incident · ${i.provider}` })),
         ...bf.standards.slice(0, 1).map(x => ({ href: x.url, title: x.title, meta: x.kind === 'Release' ? x.who : x.kind })),
         ...wire.filter(i => !i.hype && notLead(i) && bandOf(i) === 'informative').slice(0, 1).map(read),
         ...(business ? [{ href: business.lead.link, title: business.lead.title, meta: `Business · ${outlet(business.lead)}` }] : []),
@@ -62,7 +88,6 @@ const parts: { slug: string; title: string; href: string; items: Item[] }[] = [
         ...experimental.filter(notLead).slice(0, 2).map(read),
         ...(pz.today ? [{ href: u('/try/'), title: pz.today.title, meta: "Today's puzzle" }] : []),
     ] },
-    { slug: 'research', title: 'Research', href: '/papers/', items: research.map(read) },
     { slug: 'thoughts', title: 'Thoughts', href: '/thoughts/', items: thoughts.map(read) },
 ];
 // Each headline appears once on the home page: an earlier part keeps it (parts are in priority order).
@@ -70,41 +95,57 @@ const parts: { slug: string; title: string; href: string; items: Item[] }[] = [
     const seen = new Set<string>(lead ? [lead.link] : []);
     for (const p of parts) p.items = p.items.filter(x => !seen.has(x.href) && !!seen.add(x.href)).slice(0, p.slug === 'learn' ? 4 : 3);
 }
-const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.items.length);
+const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.items.length && !(p.slug === 'ai' && ai.length)); // today's pick may be the only AI piece
 ---
 <Base description="Learn something real every day: distributed systems, architecture, AI engineering, ML, security and maths." accent="reading">
     <div class="home">
-        <!-- ===== The date is the headline (the site's name is in the bar above) ===== -->
-        <header class="home-mast">
-            <h1 class="home-date" data-edition-date={fetchedAt.toISOString()}>{istDate(fetchedAt)}</h1>
-            <p class="home-meta">{editionName(fetchedAt)} edition · <time data-edition-time datetime={fetchedAt.toISOString()}>{istTime(fetchedAt)}</time> · No. {issue}<span class="fp-since" data-since hidden></span></p>
-            <p class="home-tag">The day's best engineering reading, picked from {status.length} sources by a local AI.</p>
-            <p class="fp-stale" data-stale={fetchedAt.toISOString()} hidden></p>
-        </header>
+        <!-- ===== What this is, and something to do about it straight away ===== -->
+        <section class="home-hero" aria-labelledby="home-h">
+            <div class="home-pitch">
+                <h1 id="home-h">Learn how real systems are built, and how they break.</h1>
+                <p class="home-tag">The best new writing from {status.length} sources, sorted four times a day by what it teaches. No ads, no sign-up, no feed to scroll.</p>
+                <div class="home-actions">
+                    <a class="home-btn primary" href="#today">Read today's pick</a>
+                    <a class="home-btn" href={u('/roadmap/')}>See the Roadmap</a>
+                </div>
+                <p class="home-proof"><a href={u('/canon/')}><b>{canon.length}</b> classics</a><a href={u('/roadmap/')}><b>{areas}</b> skill areas</a><a href={u('/puzzles/')}><b>{pz.puzzles.length}</b> checked puzzles</a></p>
+            </div>
+            {bug && <div class="home-bug"><PuzzleCard p={bug} /></div>}
+        </section>
 
-        <!-- ===== Start here: the day's best piece; beside it, what fits the time you have ===== -->
-        <div class:list={['home-top', { solo: !lead }]}>
-            {lead && (
-                <section class="home-hero" data-link={lead.link} aria-label="Start here">
-                    <p class="home-k"><b>Start here</b>{lead.brief?.kind ? ` · ${KIND[lead.brief.kind].label}` : ''}{lead.brief?.level ? ` · ${lead.brief.level}` : ''}{lead.brief?.minutes ? ` · ${lead.brief.minutes} min` : ''}</p>
-                    <h2 class="home-hero-t"><a href={lead.link} target="_blank" rel="noopener noreferrer" data-read>{lead.title}</a></h2>
-                    {(lead.learn || (lead.brief?.kind && KIND[lead.brief.kind].intent)) && <p class="home-hero-learn">{lead.learn ?? KIND[lead.brief!.kind].intent}</p>}
-                    <p class="home-hero-src">{lead.feedTitle} · {categoryShort(lead.category)}</p>
-                </section>
-            )}
-            <aside class="home-time tb" aria-label="Time budget">
-                {budgetPool.length > 0 && (<>
-                    <h2 class="home-time-h" id="time-h">How long do you have?</h2>
-                    <div class="tb-bar" role="group" aria-labelledby="time-h">
-                        {[15, 30, 60].map(m => <button type="button" class="tb-chip" data-budget={m} aria-pressed="false">{m === 60 ? '1 hour' : `${m} min`}</button>)}
-                    </div>
-                    <p class="home-time-note" data-budget-note>Pick a time and get the best unread pieces that fit it.</p>
-                    <ol class="tb-list" data-budget-list aria-live="polite" hidden></ol>
-                    <script type="application/json" id="budget-pool" set:html={jsonScript(budgetPool)} />
-                </>)}
-                <a class="home-plan" href={u('/digest/')}>Today's reading plan{plan.length > 1 ? `: ${plan.length} pieces, ${planMinutes} min` : ''} →</a>
-            </aside>
-        </div>
+        <!-- ===== Today: the best new piece, and a classic ===== -->
+        <section class="home-today" id="today" aria-labelledby="today-h">
+            <header class="home-bar">
+                <h2 id="today-h">Today</h2>
+                <p class="home-meta"><span data-edition-date={fetchedAt.toISOString()}>{istDate(fetchedAt)}</span> · {editionName(fetchedAt)} edition, <time data-edition-time datetime={fetchedAt.toISOString()}>{istTime(fetchedAt)}</time><span class="fp-since" data-since hidden></span></p>
+            </header>
+            <p class="fp-stale" data-stale={fetchedAt.toISOString()} hidden></p>
+            <div class:list={['home-two', { solo: !lead, 'classic-first': classicFirst }]}>
+                {lead && (
+                    <article class="home-pick" data-link={lead.link}>
+                        <p class="home-k"><b>New today</b>{lead.brief?.kind ? ` · ${KIND[lead.brief.kind].label}` : ''}{lead.brief?.level ? ` · ${lead.brief.level}` : ''}{lead.brief?.minutes ? ` · ${lead.brief.minutes} min` : ''}</p>
+                        <h3><a href={lead.link} target="_blank" rel="noopener noreferrer" data-read>{lead.title}</a></h3>
+                        <p class="home-why">{lead.meta?.description ?? lead.learn ?? (lead.brief?.kind && KIND[lead.brief.kind].intent)}</p>
+                        <p class="home-src">{lead.feedTitle}</p>
+                    </article>
+                )}
+                <article class="home-pick home-classic" data-link={classic.data.url}>
+                    <p class="home-k"><b>{classicFirst ? 'Start here: a classic' : 'A classic'}</b> · {categoryShort(classic.data.track)} · {classic.data.minutes} min</p>
+                    <h3><a href={classic.data.url} target="_blank" rel="noopener noreferrer" data-read>{classic.data.title}</a></h3>
+                    <p class="home-why">{classic.data.why}</p>
+                    <p class="home-src">{classic.data.author}</p>
+                </article>
+            </div>
+            <div class="home-time tb">
+                <div class="tb-bar" role="group" aria-label="How long do you have?">
+                    <span class="home-time-k">How long do you have?</span>
+                    {[15, 30, 60].map(m => <button type="button" class="tb-chip" data-budget={m} aria-pressed="false">{m === 60 ? '1 hour' : `${m} min`}</button>)}
+                    <a class="home-plan" href={u('/digest/')}>Today's reading plan{plan.length > 1 ? `: ${plan.length} pieces, ${planMinutes} min` : ''} →</a>
+                </div>
+                <ol class="tb-list" data-budget-list aria-live="polite" hidden></ol>
+                <script type="application/json" id="budget-pool" set:html={jsonScript(budgetPool)} />
+            </div>
+        </section>
 
         <!-- ===== The parts: headlines with their source; the first says why to open it ===== -->
         <div class="home-parts">
@@ -119,9 +160,16 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
                 </section>
             ))}
         </div>
+        <!-- ===== For someone who knows what they want to get good at ===== -->
+        <section class="home-goals" aria-labelledby="goals-h">
+            <h2 id="goals-h">What do you want to get good at?</h2>
+            <p>Each path lists the skills in order, with the best reading for each. Your progress stays in this browser.</p>
+            <ul role="list">{GOALS.map(([name, id]) => <li><a href={u(`/roadmap/#${id}`)}>{name}<span aria-hidden="true"> →</span></a></li>)}</ul>
+        </section>
         {quiet.length > 0 && <p class="home-quiet">Nothing new in the last 24 hours: {quiet.map((p, n) => <>{n > 0 && ', '}<a href={u(p.href)}>{p.title}</a></>)}.</p>}
     </div>
     <ReadingClient />
+    <PuzzleClient />
 </Base>
 
 
@@ -147,8 +195,6 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
         const show = (mins: number | null) => {
             document.querySelectorAll<HTMLButtonElement>('[data-budget]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.budget) === mins)));
             try { localStorage.setItem('budget:day', JSON.stringify(mins ? { day: today, mins } : {})); } catch {}
-            const note = document.querySelector<HTMLElement>('[data-budget-note]');
-            if (note) note.hidden = !!mins;
             if (!list) return;
             if (!mins) { list.hidden = true; list.innerHTML = ''; return; }
             const { out, used } = pick(mins);

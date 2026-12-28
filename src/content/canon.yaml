@@ -1,6 +1,6 @@
 # The Canon: foundational reads per track, in suggested order.
 # Progress is tracked in your browser. Edit freely: add, remove, reorder.
-# track: research | systems | backend | swe | ai-eng | ml | security | hft | quant | macro | math | postmortems
+# track: systems | backend | swe | ai-eng | ml | security | hft | quant | macro | math | postmortems
 # kind: paper | article | book | video | course | docs
 # minutes: rough reading/watching time
 # parts: chapters (or sittings) of a long work, in reading order. Today's plan and the Canon
@@ -1069,9 +1069,9 @@
   minutes: 60
   why: "How a top trading firm builds its systems: low latency, correctness, OCaml, FPGAs. Pick one talk per sitting."
 
-# ---------- CS Research ----------
+# ---------- Classics ----------
 - id: keshav-read-paper
-  track: research
+  track: swe
   title: "How to Read a Paper"
   author: "S. Keshav"
   url: http://ccr.sigcomm.org/online/files/p83-keshavA.pdf
@@ -1079,7 +1079,7 @@
   minutes: 15
   why: "The three-pass method for reading research papers quickly and well. Read this before any other paper."
 - id: hamming-research
-  track: research
+  track: swe
   title: "You and Your Research"
   author: "Richard Hamming"
   url: https://www.cs.virginia.edu/~robins/YouAndYourResearch.html
@@ -1087,7 +1087,7 @@
   minutes: 45
   why: "Hamming on why some researchers do important work and most don't. The best talk on doing work that matters."
 - id: turing-1950
-  track: research
+  track: ml
   title: "Computing Machinery and Intelligence"
   author: "Alan Turing (1950)"
   url: https://redirect.cs.umbc.edu/courses/471/papers/turing.pdf
@@ -1095,7 +1095,7 @@
   minutes: 60
   why: "The paper that asked whether machines can think, and answered the objections people still raise today."
 - id: dijkstra-goto
-  track: research
+  track: swe
   title: "Go To Statement Considered Harmful"
   author: "Edsger W. Dijkstra (1968)"
   url: https://www.cs.utexas.edu/~EWD/transcriptions/EWD02xx/EWD215.html
@@ -1103,7 +1103,7 @@
   minutes: 10
   why: "A two-page letter about structure and reasoning about programs that changed how all code is written."
 - id: aaronson-philosophers
-  track: research
+  track: math
   title: "Why Philosophers Should Care About Computational Complexity"
   author: "Scott Aaronson"
   url: https://arxiv.org/abs/1108.1791

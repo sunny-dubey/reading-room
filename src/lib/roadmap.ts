@@ -48,7 +48,6 @@ const ALLOWED: Record<string, string[]> = {
     quant: ['quant', 'math', 'ml', 'backend', 'hft'],
     hft: ['hft', 'quant', 'systems', 'backend', 'swe'],
     macro: ['macro', 'quant', 'math'],
-    research: ['math', 'systems', 'ml', 'backend', 'security', 'swe'],
     ml: ['ml', 'ai-eng', 'math'],
     math: ['math', 'ml'],
 };
@@ -131,14 +130,8 @@ async function build(articles: FeedItem[]) {
             ? [{ t: topics.get(pinned)!, sim: 1 }]
             : best(av[idx], 1, ALLOWED[i.category]);
         // Maths and security posts use different vocabulary from topic names, so they get a slightly lower bar.
-        const bar = ['math', 'security', 'hft', 'quant', 'macro', 'research'].includes(i.category) ? MATCH - 0.03 : MATCH;
+        const bar = ['math', 'security', 'hft', 'quant', 'macro'].includes(i.category) ? MATCH - 0.03 : MATCH;
         if (!top || top.sim < bar) return;
-        // General research blogs post off-topic now and then (a security bug on an algorithms blog):
-        // move a research-desk post to the desk its topic belongs to when the match is clear.
-        if (i.category === 'research' && !pinned && !i.feedId.startsWith('arxiv') && ['security', 'ml', 'ai-eng'].includes(top.t.track) && top.sim >= bar + 0.07) {
-            i.movedFrom = i.category;
-            i.category = top.t.track;
-        }
         const strength = Math.min(1, (top.sim - bar) / 0.2 + 0.3);
         i.skill = { topic: top.t, sim: top.sim, boost: Math.round(1.5 * strength * 100) / 100 };
         if (!itemsByTopic.has(top.t.id)) itemsByTopic.set(top.t.id, []);

@@ -216,8 +216,6 @@ export async function makeBrief(i: { title: string; link: string; summary: strin
         if (firstPerson > 14) worth -= 0.5;
     }
     if (!fetched) worth -= 0.5;
-    // A new research paper is informative by nature even though only its abstract is visible here.
-    if (/arxiv\.org\/abs\//.test(i.link)) worth = Math.max(worth, 3.5);
     worth = Math.max(1, Math.min(5, Math.round(worth * 2) / 2));
 
     const firstPersonHeavy = fetched && words > 300 && (text.match(/\b(I|I'm|I've|I'd|my)\b/g) ?? []).length / words * 1000 > 14;
