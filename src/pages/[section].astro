@@ -21,13 +21,15 @@ const [lead, ...restDeep] = t.deep;
 const seconds = restDeep.slice(0, 2);
 const columns = restDeep.slice(2);
 const SHOW = 9;
+// The way back: the part this desk belongs to.
+const parent = ['ai-eng', 'ml'].includes(t.id) ? { href: '/ai/', label: 'All of AI' } : { href: '/learn/', label: 'All desks' };
 const mins = (m?: number) => (m ? `${m} min` : '');
 import Gets from '../components/Gets.astro';
 ---
 <Base title={t.label} description={t.blurb} accent="reading">
     <div class="rd fp" data-cat={t.id}>
         <header class="fp-mast sec-mast">
-            <p class="sec-kicker"><a href={u('/')}>The Reading Room</a> · Section</p>
+            <p class="sec-kicker"><a href={u(parent.href)}><span aria-hidden="true">← </span>{parent.label}</a></p>
             <h1 class="sec-title"><span class="cat-dot big" data-cat={t.id}></span>{t.label}</h1>
             <p class="sec-blurb">{t.blurb}</p>
             <div class="fp-dateline">
@@ -64,14 +66,14 @@ import Gets from '../components/Gets.astro';
                 )}
                 {t.light.length > 0 && (
                     <section class="fp-band reveal">
-                        <details class="light-reads">
+                        <details class="light-reads" open={columns.length === 0}>
                             <summary class="fp-band-h"><span>Lighter reads and updates · {t.light.length}</span></summary>
                             <div class="fp-briefs-grid sec-briefs">{t.light.map(i => <Story i={i} size="brief" deck={false} />)}</div>
                         </details>
                     </section>
                 )}
             </div>
-            <aside class="sec-side" id="canon">
+            <div class="sec-more" id="canon">
                 {canon.items.length > 0 && <CanonList items={canon.items} track={t.id} />}
                 <div class="fp-box sec-sources">
                     <h3 class="fp-box-h">Where this section comes from</h3>
@@ -80,7 +82,7 @@ import Gets from '../components/Gets.astro';
                     </ul>
                     <a class="fp-more" href={u('/sources/')}>All sources →</a>
                 </div>
-            </aside>
+            </div>
         </div>
     </div>
     <ReadingClient />

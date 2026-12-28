@@ -1,6 +1,6 @@
 ---
 // The front page: what the site is for beside a bug to find, today's pick beside a classic, what fits the time
-// you have, the six parts as short lists that open the part pages, and goals that open the Roadmap; parts with nothing new share one line at the end. The full bands live in src/components/Edition.astro.
+// you have, goals that open the Roadmap, the six parts as short lists (what teaches first), then the live panel; parts with nothing new share one line at the end. The full bands live in src/components/Edition.astro.
 import { u } from '../lib/url';
 import { jsonScript } from '../lib/json-script';
 import Base from '../layouts/Base.astro';
@@ -95,7 +95,10 @@ const parts: { slug: string; title: string; href: string; items: Item[] }[] = [
     ] },
     { slug: 'thoughts', title: 'Thoughts', href: '/thoughts/', items: thoughts.map(read) },
 ];
-// Each headline appears once on the home page: an earlier part keeps it (parts are in priority order).
+// The order on the home page, open to experiment (Sunny, 2026-12-28): what teaches first, then finds, news and opinion.
+const ORDER = ['learn', 'ai', 'discover', 'try', 'news', 'thoughts'];
+parts.sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug));
+// Each headline appears once on the home page: an earlier part keeps it.
 {
     const seen = new Set<string>(lead ? [lead.link] : []);
     for (const p of parts) p.items = p.items.filter(x => !seen.has(x.href) && !!seen.add(x.href)).slice(0, p.slug === 'learn' ? 4 : 3);
@@ -163,8 +166,12 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
             </div>
         </section>
 
-        <!-- ===== Live, between editions (the reader's browser asks; hidden if nothing answers) ===== -->
-        <Live />
+        <!-- ===== For someone who knows what they want to get good at ===== -->
+        <section class="home-goals" aria-labelledby="goals-h">
+            <h2 id="goals-h">What do you want to get good at?</h2>
+            <p>Each path lists the skills in order, with the best reading for each. Your progress stays in this browser.</p>
+            <ul role="list">{GOALS.map(([name, id]) => <li><a href={u(`/roadmap/#${id}`)}>{name}<span aria-hidden="true"> →</span></a></li>)}</ul>
+        </section>
 
         <!-- ===== The parts: headlines with their source; the first says why to open it ===== -->
         <div class="home-parts">
@@ -179,12 +186,9 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
                 </section>
             ))}
         </div>
-        <!-- ===== For someone who knows what they want to get good at ===== -->
-        <section class="home-goals" aria-labelledby="goals-h">
-            <h2 id="goals-h">What do you want to get good at?</h2>
-            <p>Each path lists the skills in order, with the best reading for each. Your progress stays in this browser.</p>
-            <ul role="list">{GOALS.map(([name, id]) => <li><a href={u(`/roadmap/#${id}`)}>{name}<span aria-hidden="true"> →</span></a></li>)}</ul>
-        </section>
+        <!-- ===== Live, between editions (the reader's browser asks; hidden if nothing answers) ===== -->
+        <Live />
+
         {quiet.length > 0 && <p class="home-quiet">Nothing new in the last 24 hours: {quiet.map((p, n) => <>{n > 0 && ', '}<a href={u(p.href)}>{p.title}</a></>)}.</p>}
     </div>
     <ReadingClient />

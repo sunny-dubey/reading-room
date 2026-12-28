@@ -43,8 +43,9 @@ const fullTitle = title ? `${title} · The Reading Room` : 'The Reading Room';
     </script>
 </head>
 <body class={`k-${accent}`}>
+    <a class="skip" href="#main">Skip to content</a>
     <Header />
-    <main class="shell"><slot /></main>
+    <main class="shell" id="main" tabindex="-1"><slot /></main>
     <Footer />
     <script>
         document.querySelectorAll('.theme-toggle').forEach(btn => btn.addEventListener('click', () => {

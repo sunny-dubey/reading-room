@@ -51,4 +51,9 @@ const inStudy = STUDY.some(([href]) => path.startsWith(u(href)));
     // Phones: bring the current part into view in the scrollable row (the last parts start off-screen).
     const bar = document.querySelector<HTMLElement>('.parts-bar'), now = bar?.querySelector<HTMLElement>('[aria-current="page"]');
     if (bar && now) bar.scrollLeft = now.offsetLeft - bar.offsetLeft - (bar.clientWidth - now.offsetWidth) / 2;
+    // Fade the edge that has more parts behind it, so the row reads as scrollable.
+    const edges = () => { if (!bar) return; bar.classList.toggle('more-l', bar.scrollLeft > 4); bar.classList.toggle('more-r', bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4); };
+    bar?.addEventListener('scroll', edges, { passive: true });
+    addEventListener('resize', edges);
+    edges();
 </script>

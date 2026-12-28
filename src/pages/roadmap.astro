@@ -21,7 +21,9 @@ const areaLabels = areas.map(a => {
     if (ds.length < 5) return null;
     const cx = ds.reduce((s, d) => s + d.cx, 0) / ds.length, cy = ds.reduce((s, d) => s + d.cy, 0) / ds.length;
     const spread = ds.reduce((s, d) => s + Math.hypot(d.cx - cx, d.cy - cy), 0) / ds.length;
-    return spread < 80 ? { title: a.data.title, cx, cy: Math.min(...ds.map(d => d.cy)) - 12, track: a.data.track, n: ds.length } : null;
+    // Keep the whole label inside the map (names at the edges were cut off).
+    const half = a.data.title.length * 3.7 + 4;
+    return spread < 80 ? { title: a.data.title, cx: Math.min(W - half, Math.max(half, cx)), cy: Math.min(...ds.map(d => d.cy)) - 12, track: a.data.track, n: ds.length } : null;
 }).filter(Boolean) as { title: string; cx: number; cy: number; track: string; n: number }[];
 // Drop labels that would overlap one already placed (bigger areas win).
 const placed: { x0: number; x1: number; y0: number; y1: number }[] = [];
@@ -69,15 +71,16 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
                     </div>
                 </header>
                 <div class="tmap-frame">
+                    {/* A picture for the mouse: every topic is also in the list, so 1,000 dots don't sit in the keyboard's way. */}
                     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Map of ${dots.length} topics`}>
-                        <g class="tmap-labels" aria-hidden="true">
-                            {areaLabelsFit.map(l => <text x={l.cx} y={l.cy} data-cat={l.track}>{l.title}</text>)}
-                        </g>
                         <g class="tmap-dots">
                             {dots.map(d => (
                                 <circle data-map-dot={d.id} data-cat={d.t.track} data-track={d.t.track} cx={d.cx.toFixed(1)} cy={d.cy.toFixed(1)} r={(3 + Math.min(6, Math.sqrt(d.n) * 1.8)).toFixed(1)}
-                                    data-name={d.t.name} data-area={d.t.areaTitle} data-n={d.n} tabindex="0" role="link" aria-label={d.t.name} />
+                                    data-name={d.t.name} data-area={d.t.areaTitle} data-n={d.n} />
                             ))}
+                        </g>
+                        <g class="tmap-labels" aria-hidden="true">
+                            {areaLabelsFit.map(l => <text x={l.cx} y={l.cy} data-cat={l.track}>{l.title}</text>)}
                         </g>
                     </svg>
                     <div class="tmap-tip" data-tmap-tip hidden></div>
@@ -105,7 +108,7 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
                             <span class="rm-area-why">{a.data.why}</span>
                         </span>
                         <span class="rm-area-meta">
-                            <span data-rm-area-count>0 / {new Set(a.data.topics.map(t => t.id)).size}</span>
+                            <span data-rm-area-count>{new Set(a.data.topics.map(t => t.id)).size} topics</span>
                             {freshCount(a) > 0 && <span class="rm-fresh">{freshCount(a)} fresh {freshCount(a) === 1 ? 'read' : 'reads'}</span>}
                         </span>
                     </summary>
@@ -127,8 +130,8 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
                                                     <span class="rm-topic-name">{t.name}</span>{topics.get(t.id)?.level && <span class:list={['lvl', `lvl-${topics.get(t.id)!.level.toLowerCase()}`]} title="How hard this is to understand">{topics.get(t.id)!.level}</span>}
                                                     {(r.length > 0 || c.length > 0) && (
                                                         <div class="rm-links">
-                                                            {c.map(x => <a class="rm-canon" href={x.data.url} target="_blank" rel="noopener noreferrer" title={x.data.why}>Canon: {x.data.title}</a>)}
-                                                            {r.map(i => <a class="rm-read" href={i.link} target="_blank" rel="noopener noreferrer" title={`${i.feedTitle}${i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}`}>{i.title}</a>)}
+                                                            {c.map(x => <a class="rm-canon" href={x.data.url} target="_blank" rel="noopener noreferrer" title={x.data.why}><b>Canon</b>{x.data.title}</a>)}
+                                                            {r.map(i => <a class="rm-read" href={i.link} target="_blank" rel="noopener noreferrer" >{i.title}<span>{i.feedTitle}{i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}</span></a>)}
                                                         </div>
                                                     )}
                                                 </div>
@@ -167,7 +170,7 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
         document.querySelectorAll<HTMLElement>('[data-rm-area]').forEach(area => {
             const ids = [...new Set([...area.querySelectorAll<HTMLElement>('[data-topic]')].map(x => x.dataset.topic!))];
             const n = ids.filter(id => learned.has(id)).length;
-            area.querySelector('[data-rm-area-count]')!.textContent = `${n} / ${ids.length}`;
+            area.querySelector('[data-rm-area-count]')!.textContent = n ? `${n} of ${ids.length} learned` : `${ids.length} topics`;
             const mini = document.querySelector<HTMLElement>(`[data-rm-mini="${area.dataset.rmArea}"]`);
             if (mini) mini.style.width = `${ids.length ? (n / ids.length) * 100 : 0}%`;
             ids.forEach(id => { if (!seen.has(id)) { seen.add(id); total++; if (learned.has(id)) done++; } });
@@ -201,7 +204,8 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
             el.classList.add('is-target');
             setTimeout(() => el.classList.remove('is-target'), 2500);
         }
-        el.scrollIntoView({ block: 'center' });
+        // An open area is taller than the screen: start at its heading, not its middle.
+        el.scrollIntoView({ block: el === area ? 'start' : 'center' });
     }
     // ---------- Topic map: tooltip, click to open, highlight a track ----------
     const tip = document.querySelector<HTMLElement>('[data-tmap-tip]');
@@ -221,12 +225,8 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
     };
     document.querySelectorAll<SVGCircleElement>('[data-map-dot]').forEach(c => {
         c.addEventListener('mouseenter', () => showTip(c));
-        c.addEventListener('focus', () => showTip(c));
         c.addEventListener('mouseleave', () => { if (tip) tip.hidden = true; });
-        c.addEventListener('blur', () => { if (tip) tip.hidden = true; });
-        const go = () => { location.hash = c.dataset.mapDot!; };
-        c.addEventListener('click', go);
-        c.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+        c.addEventListener('click', () => { location.hash = c.dataset.mapDot!; });
     });
     document.querySelectorAll<HTMLButtonElement>('[data-tmap-track]').forEach(b => b.addEventListener('click', () => {
         const on = b.getAttribute('aria-pressed') !== 'true';
