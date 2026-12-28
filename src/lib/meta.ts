@@ -20,7 +20,7 @@ function metaTag(html: string, names: string[]) {
     for (const n of names) {
         const re = new RegExp(`<meta[^>]+(?:property|name)=["']${n}["'][^>]*>`, 'i');
         const tag = html.match(re)?.[0];
-        const content = tag?.match(/content=["']([^"']*)["']/i)?.[1];
+        const content = tag?.match(/content=(["'])([\s\S]*?)\1/i)?.[2];
         if (content) return decode(content);
     }
 }

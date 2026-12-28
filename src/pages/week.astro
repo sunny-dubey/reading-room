@@ -2,6 +2,7 @@
 // The week: for days you didn't read. The stories several sources covered, then each desk's
 // best five of the last seven days by worth (not freshness), then the week's incident lessons.
 import Base from '../layouts/Base.astro';
+import { codeText } from '../lib/code-text';
 import ReadingMast from '../components/ReadingMast.astro';
 import ReadingClient from '../components/ReadingClient.astro';
 import { getReading } from '../lib/reading';
@@ -45,9 +46,8 @@ import Gets from '../components/Gets.astro';
                         <ol role="list">
                             {d.items.map(i => (
                                 <li data-link={i.link} data-story>
-                                    <a class="desk-title" href={i.link} target="_blank" rel="noopener noreferrer" data-read>{i.title}</a>
+                                    <a class="desk-title" href={i.link} target="_blank" rel="noopener noreferrer" data-read set:html={codeText(i.title)} />
                                     <Gets i={i} compact />
-                                    <span class="desk-src">{i.feedTitle} · {day(i.date)}{i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}{i.brief?.depth === 'deep' ? ' · deep dive' : ''}</span>
                                 </li>
                             ))}
                         </ol>

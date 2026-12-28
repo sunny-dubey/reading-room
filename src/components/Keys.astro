@@ -1,0 +1,19 @@
+---
+// The list of keyboard shortcuts (press ?, or "Keyboard shortcuts" in the footer). Wired up in src/lib/keys-client.ts.
+import { u } from '../lib/url';
+---
+<dialog class="keys" data-keys data-search={u('/search/')} aria-labelledby="keys-h">
+    <h2 id="keys-h">Keyboard shortcuts</h2>
+    <dl>
+        <div><dt><kbd>j</kbd> <kbd>k</kbd></dt><dd>Next and previous article</dd></div>
+        <div><dt><kbd>Enter</kbd></dt><dd>Open it</dd></div>
+        <div><dt><kbd>/</kbd></dt><dd>Search</dd></div>
+        <div><dt><kbd>?</kbd></dt><dd>This list</dd></div>
+    </dl>
+    <p data-keys-state role="status"></p>
+    <form method="dialog"><button type="button" data-keys-toggle>Turn shortcuts off</button><button autofocus>Close</button></form>
+</dialog>
+<script>
+    import { mountKeys } from '../lib/keys-client';
+    mountKeys();
+</script>

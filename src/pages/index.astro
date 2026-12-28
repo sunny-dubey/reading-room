@@ -21,6 +21,8 @@ import type { PathInfo } from '../lib/resume';
 import { getGitHub } from '../lib/github';
 import { KIND } from '../lib/summarize';
 import { learnLine } from '../lib/learn-line';
+import { codeText } from '../lib/code-text';
+import { gist } from '../lib/gist';
 import { getBusiness, outlet } from '../lib/business';
 import { getCommunities } from '../lib/communities';
 import { getStartups } from '../lib/startups';
@@ -59,14 +61,14 @@ const budgetPool = learning.filter(i => +i.date <= now && now - +i.date < EDITIO
     // Classics come after today's pieces, so a short slot always has something good in it.
     .concat(classics.map(c => ({ u: c.data.url, t: c.data.title, m: c.data.minutes, k: 'Classic', d: c.data.author })));
 const lead = deepCands[0];
-const whyRead = (i: FeedItem) => learnLine(i.learn ?? i.meta?.description);
+const whyRead = (i: FeedItem) => gist(i.meta?.description, learnLine(i.learn));
 const notLead = (i: { link: string }) => i.link !== lead?.link;
 // A specialist's piece shouldn't be the first thing a newcomer meets: on such a day the classic goes first.
 const classicFirst = lead?.brief?.level === 'Advanced';
 const planMinutes = plan.reduce((n, i) => n + (i.brief?.minutes ?? 0), 0);
 // Engineers pick by who wrote it, so every line names its source; the first item of a part also says why to open it.
 type Item = { href: string; title: string; meta: string; note?: string };
-const read = (i: FeedItem): Item => ({ href: i.link, title: i.title, meta: `${i.feedTitle}${i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}${i.skill && !i.skill.denied ? ` · Roadmap: ${i.skill.topic.name}` : ''}`, note: i.meta?.description ?? i.learn });
+const read = (i: FeedItem): Item => ({ href: i.link, title: i.title, meta: `${i.feedTitle}${i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}${i.skill && !i.skill.denied ? ` · Roadmap: ${i.skill.topic.name}` : ''}`, note: whyRead(i) });
 // The front takes one business story, and one an engineer has a reason to care about; the rest are on News.
 const TECH = /\b(ai|chips?|semiconductors?|software|cloud|data ?cent(er|re)s?|tech|startups?|openai|anthropic|nvidia|google|microsoft|apple|amazon|meta|tesla|tsmc|intel|amd|infosys|tcs|wipro|cyber\w*|robots?|satellites?|ipo|layoffs?|hiring|jobs|rates?|inflation|fed|rbi)\b/i;
 // Share tips and stock-market roundups aren't news an engineer can use.
@@ -122,9 +124,9 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
                 <div class:list={['home-reads', { 'classic-first': classicFirst }]}>
                     {lead && (
                         <article class="home-pick" data-link={lead.link}>
-                            <h2><a href={lead.link} target="_blank" rel="noopener noreferrer" data-read>{lead.title}</a></h2>
+                            <h2><a href={lead.link} target="_blank" rel="noopener noreferrer" data-read set:html={codeText(lead.title)} /></h2>
                             <p class="home-src">{[lead.feedTitle, lead.brief?.kind && KIND[lead.brief.kind].label, lead.brief?.level, lead.brief?.minutes && `${lead.brief.minutes} min`].filter(Boolean).join(' · ')}</p>
-                            <p class="home-why">{lead.meta?.description ?? lead.learn ?? (lead.brief?.kind && KIND[lead.brief.kind].intent)}</p>
+                            <p class="home-why" set:html={codeText(whyRead(lead) || (lead.brief?.kind && KIND[lead.brief.kind].intent) || '')} />
                         </article>
                     )}
                     <div class="home-pick home-classic" data-deck="classic">
@@ -162,7 +164,15 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
                 <p>The local model compares every new article with ones Sunny kept or skipped.{leftOut > 0 && <> <a href={u('/filtered/')}>See the {leftOut} it left out this week</a></>}</p>
                 <ol class="home-items" role="list">
                     {bestReads.map(i => (
-                        <li><a href={i.link} target="_blank" rel="noopener noreferrer" data-read>{i.title}</a><span>{read(i).meta}</span>{whyRead(i) && <p>{whyRead(i)}</p>}{i.taste && <span>Close to one Sunny kept: “{i.taste.like.title}”</span>}</li>
+                        <li>
+                            <div><a href={i.link} target="_blank" rel="noopener noreferrer" data-read set:html={codeText(i.title)} />{whyRead(i) && <p set:html={codeText(whyRead(i))} />}</div>
+                            <dl class="best-facts">
+                                <div><dt>Source</dt><dd>{i.feedTitle}</dd></div>
+                                {i.brief?.kind && <div><dt>Kind</dt><dd>{[KIND[i.brief.kind].label, i.brief.level, i.brief.minutes && `${i.brief.minutes} min`].filter(Boolean).join(' · ')}</dd></div>}
+                                {i.skill && !i.skill.denied && <div><dt>Roadmap</dt><dd>{i.skill.topic.name}</dd></div>}
+                                {i.taste && <div class="best-like"><dt>Similar</dt><dd>{i.taste.like.title}</dd></div>}
+                            </dl>
+                        </li>
                     ))}
                 </ol>
             </section>
@@ -182,7 +192,7 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
                     <h2 id={`part-${p.slug}`}><a href={u(p.href)}>{p.title}</a></h2>
                     <ul class="home-items" role="list">
                         {p.items.map((x, n) => (
-                            <li><a href={x.href} target={x.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" data-read>{x.title}</a><span>{x.meta}</span>{n === 0 && x.note && <p>{x.note}</p>}</li>
+                            <li><a href={x.href} target={x.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" data-read set:html={codeText(x.title)} /><span>{x.meta}</span>{n === 0 && x.note && <p set:html={codeText(x.note)} />}</li>
                         ))}
                     </ul>
                 </section>

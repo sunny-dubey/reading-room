@@ -2332,3 +2332,100 @@ a.rm-topic-name:hover, .rm-open a:hover, .area-goal a:hover { text-decoration: u
 /* The shelf sits on the page now, not on the teal field: its focus ring needs the page's text colour. */
 .home .shelf a:focus-visible { --focus: var(--fg); }
 @media (max-width: 600px) { .rm-goals { grid-template-columns: minmax(0, 1fr); } .rm-goals a, .rm-goals a:last-child { grid-column: auto; min-height: 46px; padding: 0; } }
+
+/* =====================================================================================================
+   For technical readers (2026-12-28): identifiers set as code, syntax colours, one line of facts per piece,
+   dense rows where you scan, keyboard reading.
+   ===================================================================================================== */
+/* Identifiers in headlines and sentences: the code face on a faint ground, never a pill. */
+:is(h1, h2, h3, a, p, li, dd) > code { padding: .06em .26em; border-radius: 4px; background: var(--tile-2); font: 500 .9em/1 var(--mono); letter-spacing: -.02em; overflow-wrap: anywhere; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* Syntax colours come from the build as variables (src/lib/highlight.ts). */
+:is(.pz-code, .pz-fix) code span { color: var(--k-light); }
+[data-theme="dark"] :is(.pz-code, .pz-fix) code span { color: var(--k-dark); }
+.pz-code { --code-bg: var(--bg); font-variant-ligatures: none; }
+.pz-fix pre { padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--bg); }
+.pz-code button, .pz-fix code { font-size: 13.5px; }
+.pz-code button { border-left: 0; padding-left: 3px; }
+.pz-code button:hover { box-shadow: inset 3px 0 0 var(--ed-accent); }
+.pz-code button.is-right { box-shadow: inset 3px 0 0 var(--c-library); }
+.pz-code button.is-wrong { box-shadow: inset 3px 0 0 var(--s-outage); }
+@media (hover: hover) and (min-width: 601px) { .pz-code button, .home-bug .pz-code button { min-height: 26px; align-items: center; } }
+
+/* The facts: always the same order, on one line where it fits. */
+.facts, .calm .facts { display: flex; flex-wrap: wrap; align-items: baseline; margin: 5px 0 0; font: 500 13px/1.5 var(--sans); color: var(--faint); font-variant-numeric: tabular-nums; }
+.facts > :not(:last-child, .new-badge)::after { content: '·'; margin: 0 .38em; color: var(--faint); font-weight: 400; }
+.facts .new-badge { margin-right: 8px; }
+.facts-src { color: var(--fg); }
+.facts a { color: var(--muted); text-decoration: underline; text-decoration-color: var(--border-2); text-underline-offset: 3px; }
+.facts a:hover { color: var(--fg); text-decoration-color: currentColor; }
+.gets, .calm .gets { margin: 6px 0 0; font: 16px/1.55 var(--sans); color: var(--muted); max-width: 68ch; }
+.fp-lead .facts { margin-top: 10px; }
+.fp-lead .gets { margin-top: 10px; font-size: 17px; }
+.fp-check, .calm .fp-check { margin: 16px 0 0; padding: 12px 16px; border: 0; border-radius: var(--r-md); }
+
+/* A list of articles: text first; the article's own picture small beside it, never cropped to a banner. */
+.story, .top-grid > .story, .calm .top-grid > .story { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 18px 0; border: 0; border-top: 1px solid var(--border); }
+.story.has-thumb, .calm .top-grid > .story.has-thumb { grid-template-columns: minmax(0, 1fr) 176px; }
+.story-h, .story-h a, .calm .story-h a { font: 650 18px/1.32 var(--sans); letter-spacing: -.014em; text-wrap: pretty; }
+.story-pic .thumb, .top-grid .story-pic .thumb { width: 176px; height: 88px; max-height: none; border-radius: var(--r-sm); border: 1px solid var(--border); }
+.top-stories, .calm .top-stories { margin-top: 34px; padding-top: 0; border: 0; }
+.top-stories .fp-box-h, .calm .top-stories .fp-box-h { margin: 0 0 12px; padding: 0; border: 0; font-size: 23px; }
+
+/* Desk pages: one column of articles under the header, like the rest of the site. */
+.sec-page { max-width: 860px; margin-inline: auto; }
+.sec-lead { padding: 4px 0 30px; }
+.sec-lead .fp-lead-h { margin: 0; font-size: clamp(27px, 3.4vw, 38px); line-height: 1.12; text-wrap: balance; }
+.sec-page .light-reads .story { padding: 12px 0; }
+.sec-page .light-reads .story-h a { font-size: 16px; }
+
+/* The wire: age, headline, source; one row each, so a day of headlines fits on a screen. */
+.wire-list > li, .calm .wire .wire-list > li { grid-template-columns: 34px minmax(0, 1fr) minmax(0, 192px); align-items: baseline; gap: 2px 14px; padding: 9px 0; }
+.wire-list > li:not([hidden]) { display: grid; }
+.wire-list > li.desk-off { display: none; }
+.wire-list time { font: 500 13px var(--sans); color: var(--faint); font-variant-numeric: tabular-nums; }
+.wire-list a, .calm .wire-list a { font: 600 16px/1.4 var(--sans); letter-spacing: -.01em; }
+.wire-list .wire-src, .calm .wire-src { text-align: right; }
+.wire-src .new-badge { margin-right: 6px; }
+
+/* Best reads: the sentence on the left, the facts in a fixed place on the right. */
+.home-best .home-items li { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 8px 48px; padding: 16px 0; }
+.home-best .home-items li:first-child { border-top: 1px solid var(--border); }
+.home-items a.is-read:not(:has(+ span))::after { content: ' ✓'; color: var(--c-library); font-size: .8em; }
+.best-facts { display: grid; align-content: start; gap: 3px; margin: 2px 0 0; font: 13px/1.45 var(--sans); }
+.best-facts div { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; }
+.best-facts dt { color: var(--faint); }
+.best-facts dd { margin: 0; color: var(--muted); font-weight: 500; overflow-wrap: anywhere; }
+
+/* Leftovers in colours from older looks. */
+.pz.featured { background: var(--tile); border-color: transparent; padding: 20px 24px; }
+.qotd-hint summary { color: var(--ed-accent); }
+.calm .fp-side .qotd { margin-top: 26px; padding-top: 24px; }
+.calm .wire { border-top: 0; }
+
+/* Keyboard */
+main a[data-read]:focus-visible { outline-offset: 4px; }
+.keys { width: min(420px, calc(100vw - 32px)); margin: auto; padding: 24px; border: 1px solid var(--border-2); border-radius: var(--r-lg); background: var(--bg); color: var(--fg); box-shadow: var(--shadow-lg); }
+.keys::backdrop { background: rgba(6, 32, 35, .55); }
+.keys h2 { margin: 0 0 12px; font-size: 20px; line-height: 1.3; }
+.keys dl { margin: 0; }
+.keys dl div { display: grid; grid-template-columns: 96px 1fr; align-items: center; padding: 9px 0; border-top: 1px solid var(--border); }
+.keys dd { margin: 0; color: var(--muted); }
+.keys kbd { display: inline-block; min-width: 26px; padding: 3px 7px; border: 1px solid var(--border-2); border-radius: 6px; background: var(--tile); font: 500 13px/1.3 var(--mono); text-align: center; }
+.keys p { min-height: 20px; margin: 8px 0; font-size: 14px; color: var(--muted); }
+.keys form { display: flex; justify-content: space-between; gap: 12px; }
+.keys button { min-height: 40px; padding: 0 16px; border: 1px solid var(--border-2); border-radius: 999px; background: none; font: 600 14px var(--sans); color: var(--fg); cursor: pointer; }
+.keys button:hover { background: var(--tile-2); }
+.foot-keys { display: none; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.foot-keys:hover { text-decoration: underline; }
+@media (hover: hover) { .js .foot-keys { display: block; } }
+
+@media (max-width: 860px) { .home-best .home-items li { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+    .story.has-thumb, .calm .top-grid > .story.has-thumb { grid-template-columns: minmax(0, 1fr); }
+    .best-like { display: none !important; }
+    .story-pic { display: none; }
+    .wire-list > li, .calm .wire .wire-list > li { grid-template-columns: 30px minmax(0, 1fr); gap: 0 10px; }
+    .wire-list .wire-src, .calm .wire-src { grid-column: 2; text-align: left; }
+    .facts a { padding: 3px 0; }
+}

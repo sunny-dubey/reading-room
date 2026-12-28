@@ -2,10 +2,9 @@
 // One part of the edition (discover, learn, news, ai, try, thoughts): the full bands for that part.
 // The front page shows a short summary of each part; /discover/, /learn/, /news/, /ai/, /try/ and /thoughts/ render this.
 import { u } from '../lib/url';
+import { codeText } from '../lib/code-text';
 import { topicPath } from '../lib/topic-links';
 import Story from './Story.astro';
-import Cover from './Cover.astro';
-import Thumb from './Thumb.astro';
 import Gets from './Gets.astro';
 import { categoryShort, CATEGORIES } from '../lib/feeds';
 import { EDITION_WINDOW } from '../lib/edition';
@@ -54,7 +53,6 @@ const cm = await getCommunities(now, roadmap);
 const bizFront = [...biz.top, ...biz.river].slice(0, 6);
 const ghStars = (n: number) => n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n);
 const outAnchor = (id: string) => `inc-${id.replace(/[^a-z0-9]+/gi, '-')}`;
-const mins = (m?: number) => (m ? `${m} min` : '');
 const today = fetchedAt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 const hours = (m: number) => m >= 90 ? `${Math.round(m / 60)} h` : `${m} min`;
 
@@ -108,8 +106,8 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
                 {bigtech.day.slice(0, 6).map(i => (
                     <li data-link={i.link} data-ts={+i.date} data-cat={i.category}>
                         <p class="bt-co">{i.feedTitle.replace(/\s*(Engineering|Tech Blog|Tech|Technology|Global Tech|Code as Craft|Blog)$/i, '')}</p>
-                        <a class="bt-h" href={i.link} target="_blank" rel="noopener noreferrer" data-read>{i.title}</a>
-                        <Gets i={i} compact />
+                        <a class="bt-h" href={i.link} target="_blank" rel="noopener noreferrer" data-read set:html={codeText(i.title)} />
+                        <Gets i={i} source={false} />
                     </li>
                 ))}
             </ol>
@@ -182,20 +180,16 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
                 <div class="fp-lead-wrap">
                     {deepCands.map((d, n) => (
                         <article class="fp-lead" data-deep-lead={d.link} data-link={d.link} data-cat={d.category} hidden={n > 0}>
-                            <p class="fp-kicker">{categoryShort(d.category)}{!d.brief?.kind && ` · ${mins(d.brief?.minutes)}`}</p>
-                            <h2 class:list={["fp-lead-h", { long: d.title.length > 60 }]}><a href={d.link} target="_blank" rel="noopener noreferrer" data-read>{d.title}</a></h2>
-                            {d.meta?.description && <p class="fp-dek" title="The author's own description">{d.meta.description}</p>}
-                            <Gets i={d} outline />
+                            <h2 class:list={["fp-lead-h", { long: d.title.length > 60 }]}><a href={d.link} target="_blank" rel="noopener noreferrer" data-read set:html={codeText(d.title)} /></h2>
+                            <Gets i={d} outline desk />
                             {d.check && <p class="fp-check"><b>Check yourself:</b> {d.check}</p>}
-                            <p class="fp-byline">By {d.feedTitle}</p>
-                            <a href={d.link} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><Thumb i={d} w={760} h={280} class="fp-lead-art" eager={n === 0} /></a>
                             {d.classic && <p class="fp-footnote"><span>Builds on a classic</span><a href={d.classic.url} target="_blank" rel="noopener noreferrer">{d.classic.title}</a>, {d.classic.author}</p>}
                         </article>
                     ))}
                     {topStories.length > 0 && (
                         <div class="top-stories">
                             <h3 class="fp-box-h">Top stories</h3>
-                            <div class="top-grid">{topStories.map((i, n) => <Story i={i} cover={n === 0 || !!i.meta?.thumb} deck={false} />)}</div>
+                            <div class="top-grid">{topStories.map(i => <Story i={i} desk />)}</div>
                         </div>
                     )}
                 </div>
@@ -241,12 +235,8 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
                         <h3 class="desk-h"><a href={u(`/${d.slug}/`)}><span class="cat-dot" data-cat={d.id}></span>{d.short}</a></h3>
                         {d.items.map((i, n) => (
                             <article class:list={['desk-item', { first: n === 0 }]} data-link={i.link} data-ts={+i.date} data-story>
-                                {n === 0 && <a href={i.link} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><Thumb i={i} w={360} h={110} /></a>}
-                                <p class="desk-meta"><span class="new-badge" data-new hidden>New</span><time data-rel datetime={i.date.toISOString()}></time></p>
-                                <a class="desk-title" href={i.link} target="_blank" rel="noopener noreferrer" data-read>{i.title}</a>
-                                {n === 0 && i.meta?.description && <p class="desk-dek">{i.meta.description}</p>}
-                                {n === 0 && <Gets i={i} compact />}
-                                <span class="desk-src">{i.feedTitle}</span>
+                                <a class="desk-title" href={i.link} target="_blank" rel="noopener noreferrer" data-read set:html={codeText(i.title)} />
+                                <Gets i={i} compact={n > 0} />
                             </article>
                         ))}
                     </section>
@@ -259,7 +249,6 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
             {postmortem && (
                 <div class="fp-cell" data-link={postmortem.link} data-cat="postmortems">
                     <h3 class="fp-box-h">Learn from failure</h3>
-                    <a href={postmortem.link} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><Cover seed={postmortem.title} track="postmortems" w={320} h={120} /></a>
                     <a class="fp-cell-h" href={postmortem.link} target="_blank" rel="noopener noreferrer" data-read>{postmortem.title}</a>
                     <p class="story-by">{postmortem.feedTitle}{postmortem.brief?.minutes ? ` · ${postmortem.brief.minutes} min` : ''}</p>
                     <a class="fp-more" href={u('/postmortems/')}>More postmortems →</a>
@@ -268,7 +257,6 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
             {explainer && (
                 <div class="fp-cell" data-cat={explainer.track} data-link={explainer.url}>
                     <h3 class="fp-box-h">See it, don't just read it</h3>
-                    <a href={explainer.url} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><Cover seed={explainer.title} track={explainer.track} w={320} h={120} /></a>
                     <a class="fp-cell-h" href={explainer.url} target="_blank" rel="noopener noreferrer" data-read>{explainer.title}</a>
                     <p class="fp-cell-p">{explainer.why}</p>
                     <p class="story-by">{explainer.author} · {explainer.minutes} min · interactive</p>
@@ -286,9 +274,9 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
                     <ol class="wire-list" role="list">
                         {wire.map(i => (
                             <li data-link={i.link} data-cat={i.category} data-ts={+i.date}>
-                                <span class="wire-meta"><span class="new-badge" data-new hidden>New</span><span class="cat-dot" data-cat={i.category} title={categoryShort(i.category)}></span><time data-rel datetime={i.date.toISOString()}></time></span>
-                                <a href={i.link} target="_blank" rel="noopener noreferrer" data-read>{i.title}</a>
-                                <span class="wire-src">{i.feedTitle}{i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}</span>
+                                <time data-rel="short" datetime={i.date.toISOString()}></time>
+                                <a href={i.link} target="_blank" rel="noopener noreferrer" data-read set:html={codeText(i.title)} />
+                                <span class="wire-src"><span class="new-badge" data-new hidden>New</span>{i.feedTitle}{i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}</span>
                             </li>
                         ))}
                     </ol>
@@ -368,9 +356,8 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
             <ol class="band-list" role="list">
                 {experimental.map(i => (
                     <li data-link={i.link} data-ts={+i.date} data-cat={i.category}>
-                        <p class="band-meta"><span class="cat-dot" data-cat={i.category}></span>{categoryShort(i.category)} · {i.feedTitle} · <time data-rel datetime={i.date.toISOString()}></time></p>
-                        <a class="band-h" href={i.link} target="_blank" rel="noopener noreferrer" data-read>{i.title}</a>
-                        <Gets i={i} />
+                        <a class="band-h" href={i.link} target="_blank" rel="noopener noreferrer" data-read set:html={codeText(i.title)} />
+                        <Gets i={i} desk />
                     </li>
                 ))}
             </ol>
@@ -413,8 +400,7 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
                     <ol class="band-list" role="list">
                         {list.map(i => (
                             <li data-link={i.link} data-ts={+i.date} data-cat={i.category}>
-                                <p class="band-meta">{i.feedTitle} · <time data-rel datetime={i.date.toISOString()}></time></p>
-                                <a class="band-h" href={i.link} target="_blank" rel="noopener noreferrer" data-read>{i.title}</a>
+                                <a class="band-h" href={i.link} target="_blank" rel="noopener noreferrer" data-read set:html={codeText(i.title)} />
                                 <Gets i={i} />
                             </li>
                         ))}
@@ -444,9 +430,8 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
             <ol class="band-list" role="list">
                 {thoughts.map(i => (
                     <li data-link={i.link} data-ts={+i.date} data-cat={i.category}>
-                        <p class="band-meta"><span class="cat-dot" data-cat={i.category}></span>{categoryShort(i.category)} · {i.feedTitle} · <time data-rel datetime={i.date.toISOString()}></time></p>
-                        <a class="band-h" href={i.link} target="_blank" rel="noopener noreferrer" data-read>{i.title}</a>
-                        <Gets i={i} />
+                        <a class="band-h" href={i.link} target="_blank" rel="noopener noreferrer" data-read set:html={codeText(i.title)} />
+                        <Gets i={i} desk />
                     </li>
                 ))}
             </ol>

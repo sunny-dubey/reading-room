@@ -3,9 +3,11 @@
 import { TYPE_LABEL, type Puzzle } from '../lib/puzzles';
 import { md } from '../lib/inline-md';
 import { u } from '../lib/url';
+import { highlightLines } from '../lib/highlight';
 interface Props { p: Puzzle; featured?: boolean }
 const { p, featured = false } = Astro.props;
-const lines = p.code ? p.code.replace(/\n$/, '').split('\n') : [];
+const lines = p.code ? await highlightLines(p.code, p.lang) : [];
+const fix = p.fix ? (await highlightLines(p.fix, p.lang)).join('\n') : '';
 // Several bugs to find: answer is a list of groups (one click per group).
 const groups: number[][] = p.type === 'bug' ? (Array.isArray((p.answer as any[])[0]) ? p.answer as number[][] : [p.answer as number[]]) : [];
 const answerText = p.type === 'bug' ? groups.map(g => `line ${g.join(' or ')}`).join('; ').replace(/^l/, 'L')
@@ -22,7 +24,7 @@ const answerText = p.type === 'bug' ? groups.map(g => `line ${g.join(' or ')}`).
     {p.type === 'bug' && (
         <ol class="pz-code" role="list" data-lang={p.lang}>
             {lines.map((l, n) => (
-                <li><button type="button" data-line={n + 1} aria-label={`Line ${n + 1}`}><span class="ln">{n + 1}</span><code>{l || ' '}</code></button></li>
+                <li><button type="button" data-line={n + 1} aria-label={`Line ${n + 1}`}><span class="ln">{n + 1}</span><code set:html={l || ' '} /></button></li>
             ))}
         </ol>
     )}
@@ -42,7 +44,7 @@ const answerText = p.type === 'bug' ? groups.map(g => `line ${g.join(' or ')}`).
         <p class="pz-answer"><span>Answer</span>{answerText}</p>
         {p.type === 'estimate' && <p class="num-knew" data-pz-knew hidden><button type="button" class="pz-reveal" data-knew="yes">I had it, roughly</button><button type="button" class="pz-reveal" data-knew="no">Ask me again</button></p>}
         <p class="pz-explain" set:html={md(p.explain)} />
-        {p.fix && <div class="pz-fix"><span>The fix</span><pre><code>{p.fix.replace(/\n$/, '')}</code></pre></div>}
+        {p.fix && <div class="pz-fix"><span>The fix</span><pre><code set:html={fix} /></pre></div>}
         {p.proof && <p class="pz-proof"><span>Checked</span>{p.proof}</p>}
         {p.readLink && <p class="pz-read"><span>Learn it properly</span><a href={p.readLink.external ? p.readLink.href : u(p.readLink.href)} target={p.readLink.external ? '_blank' : undefined} rel={p.readLink.external ? 'noopener noreferrer' : undefined}>{p.readLink.title}</a></p>}
     </div>

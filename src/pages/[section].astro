@@ -3,7 +3,7 @@ import { u } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import ReadingClient from '../components/ReadingClient.astro';
 import Story from '../components/Story.astro';
-import Cover from '../components/Cover.astro';
+import { codeText } from '../lib/code-text';
 import CanonList from '../components/CanonList.astro';
 import { CATEGORIES } from '../lib/feeds';
 import { getReading, getCanon } from '../lib/reading';
@@ -16,18 +16,14 @@ const { id } = Astro.props;
 const { tracks, fetchedAt } = await getReading();
 const t = tracks.find(x => x.id === id)!;
 const canon = (await getCanon()).find(c => c.id === id)!;
-// Front of the section: the best deep read as the lead, the next two beside it.
-const [lead, ...restDeep] = t.deep;
-const seconds = restDeep.slice(0, 2);
-const columns = restDeep.slice(2);
-const SHOW = 9;
+// The best deep read leads; the rest follow as one list.
+const [lead, ...rest] = t.deep;
 // The way back: the part this desk belongs to.
 const parent = ['ai-eng', 'ml'].includes(t.id) ? { href: '/ai/', label: 'All of AI' } : { href: '/learn/', label: 'All desks' };
-const mins = (m?: number) => (m ? `${m} min` : '');
 import Gets from '../components/Gets.astro';
 ---
 <Base title={t.label} description={t.blurb} accent="reading">
-    <div class="rd fp" data-cat={t.id}>
+    <div class="rd fp sec-page" data-cat={t.id}>
         <header class="fp-mast sec-mast">
             <p class="sec-kicker"><a href={u(parent.href)}><span aria-hidden="true">← </span>{parent.label}</a></p>
             <h1 class="sec-title"><span class="cat-dot big" data-cat={t.id}></span>{t.label}</h1>
@@ -39,36 +35,21 @@ import Gets from '../components/Gets.astro';
         </header>
 
         {lead ? (
-            <section class="fp-front sec-front">
-                <article class="fp-lead-wrap fp-lead" data-link={lead.link} data-ts={+lead.date} data-cat={lead.category} data-story>
-                    <p class="fp-kicker"><span class="new-badge" data-new hidden>New</span>The lead{!lead.brief?.kind && ` · ${mins(lead.brief?.minutes)}`}</p>
-                    <h2 class:list={["fp-lead-h", { long: lead.title.length > 60 }]}><a href={lead.link} target="_blank" rel="noopener noreferrer" data-read>{lead.title}</a></h2>
-                    <Gets i={lead} outline />
-                    <p class="fp-byline">By {lead.feedTitle} · <time data-rel datetime={lead.date.toISOString()}></time></p>
-                    <a href={lead.link} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><Cover seed={lead.title} track={lead.category} w={640} h={260} class="fp-lead-art" /></a>
-                    {lead.classic && <p class="fp-footnote"><span>Builds on a classic</span><a href={lead.classic.url} target="_blank" rel="noopener noreferrer">{lead.classic.title}</a>, {lead.classic.author}</p>}
-                </article>
-                <div class="sec-seconds">
-                    {seconds.map(i => <Story i={i} cover />)}
-                </div>
-            </section>
+            <article class="fp-lead sec-lead" data-link={lead.link} data-ts={+lead.date} data-cat={lead.category} data-story>
+                <h2 class="fp-lead-h"><a href={lead.link} target="_blank" rel="noopener noreferrer" data-read set:html={codeText(lead.title)} /></h2>
+                <Gets i={lead} outline />
+                {lead.classic && <p class="fp-footnote"><span>Builds on a classic</span><a href={lead.classic.url} target="_blank" rel="noopener noreferrer">{lead.classic.title}</a>, {lead.classic.author}</p>}
+            </article>
         ) : <p class="notice">No deep reads on this desk in the last 24 hours. The Canon below has plenty.</p>}
 
         <div class="sec-body">
             <div class="sec-main">
-                {columns.length > 0 && (
-                    <section class="fp-band reveal">
-                        <h2 class="fp-band-h"><span>More deep reads</span></h2>
-                        <div class="fp-cols sec-cols" id="deep-list">
-                            {columns.map((i, n) => <Story i={i} cover={n < SHOW} deck={n < SHOW} size={n < SHOW ? 'col' : 'brief'} />)}
-                        </div>
-                    </section>
-                )}
+                {rest.length > 0 && <section class="story-list" id="deep-list" aria-label="More deep reads">{rest.map(i => <Story i={i} />)}</section>}
                 {t.light.length > 0 && (
                     <section class="fp-band reveal">
-                        <details class="light-reads" open={columns.length === 0}>
+                        <details class="light-reads" open={rest.length === 0}>
                             <summary class="fp-band-h"><span>Lighter reads and updates · {t.light.length}</span></summary>
-                            <div class="fp-briefs-grid sec-briefs">{t.light.map(i => <Story i={i} size="brief" deck={false} />)}</div>
+                            <div class="story-list">{t.light.map(i => <Story i={i} compact />)}</div>
                         </details>
                     </section>
                 )}

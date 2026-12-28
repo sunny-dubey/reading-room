@@ -23,6 +23,8 @@ const parts = Object.fromEntries((await getCollection('canon')).filter(c => c.da
             : mins < 1440 ? rtf.format(-Math.round(mins / 60), 'hour')
             : days < 30 ? rtf.format(-days, 'day')
             : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: days > 300 ? 'numeric' : undefined });
+        // Dense lists (the wire): 40m, 3h, 2d.
+        if (t.dataset.rel === 'short') t.textContent = mins < 60 ? `${Math.max(1, mins)}m` : mins < 1440 ? `${Math.round(mins / 60)}h` : `${days}d`;
         t.title = d.toLocaleString();
     });
     // ---------- "New since your last visit" (kept in this browser) ----------

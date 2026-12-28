@@ -1,28 +1,40 @@
 ---
-import { topicPath } from '../lib/topic-links';
-// "What you'll get" from a piece, so you know why to spend the time: the kind of read and what that means,
-// what it covers (the author's own section headings, else the concepts it touches), the Roadmap skill it
-// builds and the reading time. All computed at build time from the article (summarize.ts); no AI, no summary.
+// What you need to decide on a piece, always in this order: one line of facts (source, kind, level, minutes, age, the
+// Roadmap topic it teaches), then one sentence on why to open it. All computed at build time (summarize.ts, skills.ts).
 import type { FeedItem } from '../lib/feeds';
+import { categoryShort } from '../lib/feeds';
 import { KIND } from '../lib/summarize';
-import { u } from '../lib/url';
+import { topicPath } from '../lib/topic-links';
 import { learnLine } from '../lib/learn-line';
-interface Props { i: FeedItem; compact?: boolean; outline?: boolean } // outline: the article's section headings as a list (lead stories)
-const { i, compact = false, outline = false } = Astro.props;
+import { codeText } from '../lib/code-text';
+import { gist } from '../lib/gist';
+import { u } from '../lib/url';
+interface Props {
+    i: FeedItem;
+    compact?: boolean;  // facts only, for long lists
+    outline?: boolean;  // the article's own section headings as a list (lead stories)
+    source?: boolean;   // false where the page already names the source beside the title
+    desk?: boolean;     // name the desk, on pages that mix them
+}
+const { i, compact = false, outline = false, source = true, desk = false } = Astro.props;
 const b = i.brief;
-const kind = b?.kind ? KIND[b.kind] : undefined;
-const short = (s: string) => (s.length > 48 ? s.slice(0, 46).replace(/\s+\S*$/, '') + '…' : s);
-const covers = b?.outline?.length ? b.outline.slice(0, compact ? 2 : 4).map(short) : [];
-const touches = !covers.length && b?.concepts?.length ? b.concepts.slice(0, 3) : [];
-const head = kind ? `${kind.label}${b?.level ? ` · ${b.level}` : ''}${b?.minutes ? ` · ${b.minutes} min` : ''}.` : '';
-// Built as one string so spacing never depends on how the template collapses whitespace.
-// An AI "You'll learn …" sentence (learn.ts), when there is one, says it better than the kind's generic intent.
-const lead = learnLine(i.learn) || (!compact && kind?.intent) || '';
 // Whole headings only, never cut off; stock ones (Summary, Takeaways) and the title repeated as a heading say nothing.
-const sections = outline ? (b?.outline ?? []).map(s => s.replace(/^[\s—–-]+/, '')).filter(s => s.length <= 80 && !/^(summary|(key )?takeaways?|introduction|overview|background|conclusions?|tl;?dr)\b/i.test(s) && !i.title.toLowerCase().includes(s.toLowerCase())).slice(0, 4) : [];
-const coversText = !outline && !i.learn ? (covers.length ? `Covers: ${covers.join(' · ')}.` : touches.length ? `Touches ${touches.join(', ')}.` : '') : '';
+const headings = (b?.outline ?? []).map(s => s.replace(/^[\s—–-]+/, '')).filter(s => s.length <= 80 && !/^(summary|(key )?takeaways?|introduction|overview|background|conclusions?|tl;?dr)\b/i.test(s) && !i.title.toLowerCase().includes(s.toLowerCase())).slice(0, 4);
+const why = compact ? '' : gist(i.meta?.description, learnLine(i.learn));
+// No sentence from the author or the model: what the article covers, in its own headings.
+const covers = !compact && !why && !outline && headings.length > 1 ? `Covers: ${headings.slice(0, 3).join(' · ')}` : '';
+const topic = i.skill && !i.skill.denied ? i.skill.topic : undefined;
 ---
-{kind && (
-    <p class:list={['gets', { compact, 'has-learn': !!i.learn }]}><b class="gets-k">{head}</b>{lead && <span class="gets-lead">{` ${lead}`}</span>}{coversText && <span class="gets-covers">{` ${coversText}`}</span>}{!compact && i.skill && !i.skill.denied && <span class="gets-skill"> You'll get better at <a href={u(topicPath(i.skill.topic.areaId, i.skill.topic.id))}>{i.skill.topic.name}</a>{i.skill.topic.level ? ` (${i.skill.topic.level.toLowerCase()} topic)` : ''}.</span>}</p>
-)}
-{sections.length > 1 && <ul class="gets-outline" aria-label="Sections in the article">{sections.map(s => <li>{s}</li>)}</ul>}
+<p class="facts">
+    <span class="new-badge" data-new hidden>New</span>
+    {desk && <span>{categoryShort(i.category)}</span>}
+    {source && <span class="facts-src">{i.feedTitle}</span>}
+    {b?.kind && <span>{KIND[b.kind].label}</span>}
+    {b?.level && <span>{b.level}</span>}
+    {!!b?.minutes && <span>{b.minutes} min</span>}
+    <time data-rel datetime={i.date.toISOString()}></time>
+    {topic && !compact && <a href={u(topicPath(topic.areaId, topic.id))} title="The Roadmap topic this teaches">Roadmap: {topic.name}</a>}
+</p>
+{why && <p class="gets" set:html={codeText(why)} />}
+{covers && <p class="gets" set:html={codeText(covers)} />}
+{outline && headings.length > 1 && <ul class="gets-outline" aria-label="Sections in the article">{headings.map(s => <li set:html={codeText(s)} />)}</ul>}
