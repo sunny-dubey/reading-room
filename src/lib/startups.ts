@@ -9,7 +9,7 @@ import { EDITION_WINDOW } from './edition';
 import { embed, cosine } from './embed';
 import { approach, type Approach } from './skills';
 import type { Topic } from './roadmap';
-import { whereFits, type Where } from './hiring';
+import { whereFits, companyName, isFiller, type Where } from './hiring';
 
 // A funding word is required (an amount alone isn't a round: "$215 million plan").
 const FUNDING = /\b(rais(es|ed|ing)|funding|fundraise|series [a-h]|seed (round|funding)|pre-seed|pre-series [a-h]|valuation|valued at|unicorn|(secures?|bags?|lands?|closes?|nabs?|gets?) \S*\s?(?:US)?[$€£₹])/i;
@@ -103,7 +103,12 @@ async function worthApproaching(items: FeedItem[], hiringAll: HiringPost[], now:
     const pick = (k: Target['kind'], n: number) => scored.filter(c => c.kind === k).sort((a, b) => b.sim - a.sim).slice(0, n);
     const chosen = [...pick('funding', 4), ...pick('hiring', 4), ...pick('launch', 3)];
     const notes = await approach(chosen.map(c => ({ key: c.key, name: c.name, signal: c.signal, text: c.text })));
-    return chosen.map(c => ({ key: c.key, name: c.name, kind: c.kind, signal: c.signal, headline: c.headline, url: c.url, topic: c.topic, sim: c.sim, approach: notes[c.key] ?? PLAYBOOK[c.kind], ai: !!notes[c.key] }));
+    // A note that says only "mention your interest in joining" helps nobody: the playbook's concrete step replaces it.
+    const note = (c: (typeof chosen)[number]) => {
+        const n = notes[c.key];
+        return n && !isFiller(n.mention) ? { approach: n, ai: true } : { approach: { why: n?.why ?? PLAYBOOK[c.kind].why, mention: PLAYBOOK[c.kind].mention }, ai: false };
+    };
+    return chosen.map(c => ({ key: c.key, name: c.name, kind: c.kind, signal: c.signal, headline: c.headline, url: c.url, topic: c.topic, sim: c.sim, ...note(c) }));
 }
 
 /** New top-level posts in the current "Ask HN: Who is hiring?" thread (posted by the whoishiring account). */
@@ -118,7 +123,7 @@ async function hiringPosts(now: number) {
     // The first line of a posting is the header by convention: "Company | Role | Location | Remote | …".
     const posts: HiringPost[] = all.map((c: any) => {
         const first = strip(c.text).split('\n')[0].trim();
-        return { company: first.split('|')[0].trim().slice(0, 60), line: first.slice(0, 160), url: `https://news.ycombinator.com/item?id=${c.id}`, at: Date.parse(c.created_at), remote: /\bremote\b/i.test(first), where: whereFits(first) };
+        return { company: companyName(first), line: first.slice(0, 160), url: `https://news.ycombinator.com/item?id=${c.id}`, at: Date.parse(c.created_at), remote: /\bremote\b/i.test(first), where: whereFits(first) };
     }).filter((p: HiringPost) => p.line.includes('|') && p.where); // India, or remote worldwide
     const fresh = posts.filter(p => now - p.at < EDITION_WINDOW).sort((a, b) => b.at - a.at);
     return { thread: { title: t.title, url: `https://news.ycombinator.com/item?id=${t.objectID}` }, posts: fresh, all: posts, total: posts.length };

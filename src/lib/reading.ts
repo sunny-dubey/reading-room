@@ -10,6 +10,7 @@ import { buildPlan } from './plan';
 import type { ReadKind } from './summarize';
 
 const DAY = 864e5;
+const SELLING = /\bbuild(ing)? (a|an|your) ([\w-]+ ){0,5}(business|practice|agency)\b|\bguide for ([\w-]+ )?(partners|resellers|agencies)\b/i;
 import { EDITION_WINDOW } from './edition';
 export { EDITION_WINDOW };
 
@@ -65,7 +66,8 @@ async function buildReading() {
     const hype = await skills.substance(byRank.filter(i => !['research', 'thoughts'].includes(bandOf(i))).slice(0, 40));
     for (const i of edition) if (hype.has(i.link)) i.hype = true;
     // What may lead or headline the front: not a paper, not an opinion, not news, not hype.
-    const frontable = (i: FeedItem) => !i.hype && ['learn', 'experimental'].includes(bandOf(i));
+    // Nor a guide to selling a service ("build a migration practice", "a guide for partners"), however long and detailed.
+    const frontable = (i: FeedItem) => !i.hype && !SELLING.test((i.embedText ?? i.title).slice(0, 500)) && ['learn', 'experimental'].includes(bandOf(i));
 
     const used = new Set<string>();
     const take = (pool: FeedItem[], n: number, distinctTrack = false) => {

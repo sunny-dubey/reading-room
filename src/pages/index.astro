@@ -1,12 +1,11 @@
 ---
-// The front page: masthead, the time budget, a link to Today's summary, and six short boxes (≤3 items each)
-// that open the part pages. The full bands live in src/components/Edition.astro.
+// The front page: the date, the lead with the time budget beside it, and the six parts as short lists
+// that open the part pages; parts with nothing new share one line at the end. The full bands live in src/components/Edition.astro.
 import { u } from '../lib/url';
 import { jsonScript } from '../lib/json-script';
 import Base from '../layouts/Base.astro';
-import Gets from '../components/Gets.astro';
 import ReadingClient from '../components/ReadingClient.astro';
-import { categoryShort } from '../lib/feeds';
+import { categoryShort, type FeedItem } from '../lib/feeds';
 import { editionName, istTime, istDate, EDITION_WINDOW } from '../lib/edition';
 import { getReading, rank, bandOf } from '../lib/reading';
 import { getOutages } from '../lib/outages';
@@ -17,8 +16,9 @@ import { KIND } from '../lib/summarize';
 import { getBusiness, outlet } from '../lib/business';
 import { getCommunities } from '../lib/communities';
 import { getStartups } from '../lib/startups';
+import { roleLine } from '../lib/hiring';
 
-const { learning, fetchedAt, now, deepCands, wire, topStories, desks, roadmap, bigtech, experimental, research, thoughts } = await getReading();
+const { learning, plan, learnPool, status, fetchedAt, now, deepCands, wire, topStories, desks, roadmap, bigtech, experimental, research, thoughts } = await getReading();
 const su = await getStartups();
 const pz = await getPuzzles();
 const bf = await getBriefing();
@@ -37,92 +37,89 @@ const budgetPool = learning.filter(i => +i.date <= now && now - +i.date < EDITIO
 const issue = Math.floor((+fetchedAt - Date.UTC(2026, 10, 17)) / 864e5) + 1; // No. 1 = the site's first day
 const lead = deepCands[0];
 const notLead = (i: { link: string }) => i.link !== lead?.link;
-type Item = { href: string; title: string; meta: string };
-const cards: { slug: string; title: string; href: string; sub: string; items: Item[]; empty: string }[] = [
-    { slug: 'discover', title: 'Discover', href: '/discover/', sub: 'Startups worth approaching, big tech engineering, GitHub and communities', empty: 'Nothing new to discover in the last 24 hours.', items: [
-        ...su.targets.slice(0, 1).map(t => ({ href: t.url, title: t.name, meta: t.kind === 'funding' ? t.signal : t.kind === 'hiring' ? `Hiring · ${t.signal.replace(/^Hiring on HN · /, '')}` : t.signal })),
-        ...bigtech.day.filter(notLead).slice(0, 1).map(i => ({ href: i.link, title: i.title, meta: i.feedTitle })),
-        ...(gh.featured ? [{ href: gh.featured.url, title: gh.featured.name, meta: `On GitHub${gh.featured.language ? ` · ${gh.featured.language}` : ''}` }] : []),
-    ].slice(0, 3) },
-    { slug: 'learn', title: 'Learn', href: '/learn/', sub: 'The clearest deep reads of the day, then every desk', empty: 'No deep reads in the last 24 hours.', items:
-        // Top stories first; on a quiet day, the best piece from each desk fills the card.
-        [...topStories, ...desks.flatMap(d => d.items).filter(i => ['learn', 'experimental'].includes(bandOf(i)))].filter(notLead).filter((i, k, a) => a.findIndex(x => x.link === i.link) === k).slice(0, 3).map(i => ({ href: i.link, title: i.title, meta: `${categoryShort(i.category)}${i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}` })) },
-    { slug: 'news', title: 'News', href: '/news/', sub: 'Markets, business, releases, vulnerabilities and incidents', empty: 'No news in the last 24 hours.', items: [
-        ...[...biz.top, ...biz.river].slice(0, 1).map(b => ({ href: b.lead.link, title: b.lead.title, meta: outlet(b.lead) })),
-        ...wire.filter(i => !i.hype && notLead(i)).slice(0, 1).map(i => ({ href: i.link, title: i.title, meta: categoryShort(i.category) })),
-        ...[...bf.standards.slice(0, 1).map(x => ({ href: x.url, title: x.title, meta: x.kind === 'Release' ? x.who : x.kind })), ...recentLessons.slice(0, 1).map(i => ({ href: i.url, title: i.title, meta: `Incident · ${i.provider}` }))].slice(0, 1),
+const planMinutes = plan.reduce((n, i) => n + (i.brief?.minutes ?? 0), 0);
+// Engineers pick by who wrote it, so every line names its source; the first item of a part also says why to open it.
+type Item = { href: string; title: string; meta: string; note?: string };
+const read = (i: FeedItem): Item => ({ href: i.link, title: i.title, meta: `${i.feedTitle}${i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}`, note: i.paper?.gist ?? i.learn ?? i.meta?.description });
+// The front takes one business story, and one an engineer has a reason to care about; the rest are on News.
+const TECH = /\b(ai|chips?|semiconductors?|software|cloud|data ?cent(er|re)s?|tech|startups?|openai|anthropic|nvidia|google|microsoft|apple|amazon|meta|tesla|tsmc|intel|amd|infosys|tcs|wipro|cyber\w*|robots?|satellites?|ipo|layoffs?|hiring|jobs|rates?|inflation|fed|rbi)\b/i;
+const business = [...biz.top, ...biz.river].find(b => TECH.test(b.lead.title));
+const parts: { slug: string; title: string; href: string; items: Item[] }[] = [
+    { slug: 'discover', title: 'Discover', href: '/discover/', items: [
+        ...bigtech.day.filter(notLead).slice(0, 2).map(read),
+        ...(gh.featured ? [{ href: gh.featured.url, title: gh.featured.name, meta: `On GitHub${gh.featured.language ? ` · ${gh.featured.language}` : ''}`, note: gh.featured.description }] : []),
+        ...su.targets.slice(0, 1).map(t => ({ href: t.url, title: t.name, meta: t.signal, note: t.kind === 'hiring' ? roleLine(t.headline) : t.headline })),
     ] },
-    { slug: 'try', title: 'Try it', href: '/try/', sub: 'Hands-on pieces to follow along with, and the daily puzzle', empty: 'Nothing hands-on in the last 24 hours.', items: [
-        ...experimental.filter(notLead).slice(0, 2).map(i => ({ href: i.link, title: i.title, meta: `${i.brief?.kind ? KIND[i.brief.kind].label : 'How-to'}${i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}` })),
+    // Top stories first; on a quiet day, the best piece from each desk fills the part.
+    { slug: 'learn', title: 'Learn', href: '/learn/', items: [...topStories, ...learnPool, ...desks.flatMap(d => d.items).filter(i => ['learn', 'experimental'].includes(bandOf(i)))].filter(notLead).map(read) },
+    { slug: 'news', title: 'News', href: '/news/', items: [
+        ...recentLessons.slice(0, 1).map(i => ({ href: i.url, title: i.title, meta: `Incident · ${i.provider}` })),
+        ...bf.standards.slice(0, 1).map(x => ({ href: x.url, title: x.title, meta: x.kind === 'Release' ? x.who : x.kind })),
+        ...wire.filter(i => !i.hype && notLead(i) && bandOf(i) === 'informative').slice(0, 1).map(read),
+        ...(business ? [{ href: business.lead.link, title: business.lead.title, meta: `Business · ${outlet(business.lead)}` }] : []),
+    ] },
+    { slug: 'try', title: 'Try it', href: '/try/', items: [
+        ...experimental.filter(notLead).slice(0, 2).map(read),
         ...(pz.today ? [{ href: u('/try/'), title: pz.today.title, meta: "Today's puzzle" }] : []),
     ] },
-    { slug: 'research', title: 'Research', href: '/papers/', sub: 'New papers, explained in plain words first', empty: 'No new papers in the last 24 hours.', items:
-        research.slice(0, 3).map(i => ({ href: i.link, title: i.title, meta: categoryShort(i.category) })) },
-    { slug: 'thoughts', title: 'Thoughts', href: '/thoughts/', sub: 'Essays and opinion, for perspective', empty: 'No essays in the last 24 hours.', items:
-        thoughts.slice(0, 4).map(i => ({ href: i.link, title: i.title, meta: i.feedTitle })) },
+    { slug: 'research', title: 'Research', href: '/papers/', items: research.map(read) },
+    { slug: 'thoughts', title: 'Thoughts', href: '/thoughts/', items: thoughts.map(read) },
 ];
-// Each headline appears once on the home page: an earlier card keeps it (cards are in priority order).
+// Each headline appears once on the home page: an earlier part keeps it (parts are in priority order).
 {
     const seen = new Set<string>(lead ? [lead.link] : []);
-    for (const c of cards) c.items = c.items.filter(x => !seen.has(x.href) && !!seen.add(x.href)).slice(0, 3);
+    for (const p of parts) p.items = p.items.filter(x => !seen.has(x.href) && !!seen.add(x.href)).slice(0, p.slug === 'learn' ? 4 : 3);
 }
+const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.items.length);
 ---
 <Base description="Learn something real every day: distributed systems, architecture, AI engineering, ML, security and maths." accent="reading">
     <div class="home">
-        <!-- ===== Header: title, one line, a quiet date line ===== -->
+        <!-- ===== The date is the headline (the site's name is in the bar above) ===== -->
         <header class="home-mast">
-            <h1 class="home-title">The Reading Room</h1>
-            <p class="home-tag">A reading and discovery room for careers in software and the industries around it, edited by a local AI.</p>
-            <p class="home-meta"><span data-edition-date={fetchedAt.toISOString()}>{istDate(fetchedAt)}</span> · {editionName(fetchedAt)} edition · <time data-edition-time datetime={fetchedAt.toISOString()}>{istTime(fetchedAt)}</time> · No. {issue}</p>
+            <h1 class="home-date" data-edition-date={fetchedAt.toISOString()}>{istDate(fetchedAt)}</h1>
+            <p class="home-meta">{editionName(fetchedAt)} edition · <time data-edition-time datetime={fetchedAt.toISOString()}>{istTime(fetchedAt)}</time> · No. {issue}<span class="fp-since" data-since hidden></span></p>
+            <p class="home-tag">The day's best engineering reading, picked from {status.length} sources by a local AI.</p>
             <p class="fp-stale" data-stale={fetchedAt.toISOString()} hidden></p>
-            <p class="fp-since" data-since hidden></p>
         </header>
 
-        <!-- ===== Start here: the day's best piece, then the reading plan ===== -->
-        {lead && (
-            <section class="home-hero" data-link={lead.link} aria-label="Start here">
-                <p class="home-k">Start here{lead.brief?.kind ? ` · ${KIND[lead.brief.kind].label}` : ''}{lead.brief?.level ? ` · ${lead.brief.level}` : ''}{lead.brief?.minutes ? ` · ${lead.brief.minutes} min` : ''}</p>
-                <h2 class="home-hero-t"><a href={lead.link} target="_blank" rel="noopener noreferrer" data-read>{lead.title}</a></h2>
-                {(lead.learn || (lead.brief?.kind && KIND[lead.brief.kind].intent)) && <p class="home-hero-learn">{lead.learn ?? KIND[lead.brief!.kind].intent}</p>}
-                <p class="home-hero-src">{lead.feedTitle} · {categoryShort(lead.category)}</p>
-                <div class="home-actions">
-                    <a class="home-btn primary" href={lead.link} target="_blank" rel="noopener noreferrer" data-read>Read it</a>
-                    <a class="home-btn" href={u('/digest/')}>Today's reading plan</a>
-                </div>
-            </section>
-        )}
+        <!-- ===== Start here: the day's best piece; beside it, what fits the time you have ===== -->
+        <div class:list={['home-top', { solo: !lead }]}>
+            {lead && (
+                <section class="home-hero" data-link={lead.link} aria-label="Start here">
+                    <p class="home-k"><b>Start here</b>{lead.brief?.kind ? ` · ${KIND[lead.brief.kind].label}` : ''}{lead.brief?.level ? ` · ${lead.brief.level}` : ''}{lead.brief?.minutes ? ` · ${lead.brief.minutes} min` : ''}</p>
+                    <h2 class="home-hero-t"><a href={lead.link} target="_blank" rel="noopener noreferrer" data-read>{lead.title}</a></h2>
+                    {(lead.learn || (lead.brief?.kind && KIND[lead.brief.kind].intent)) && <p class="home-hero-learn">{lead.learn ?? KIND[lead.brief!.kind].intent}</p>}
+                    <p class="home-hero-src">{lead.feedTitle} · {categoryShort(lead.category)}</p>
+                </section>
+            )}
+            <aside class="home-time tb" aria-label="Time budget">
+                {budgetPool.length > 0 && (<>
+                    <h2 class="home-time-h" id="time-h">How long do you have?</h2>
+                    <div class="tb-bar" role="group" aria-labelledby="time-h">
+                        {[15, 30, 60].map(m => <button type="button" class="tb-chip" data-budget={m} aria-pressed="false">{m === 60 ? '1 hour' : `${m} min`}</button>)}
+                    </div>
+                    <p class="home-time-note" data-budget-note>Pick a time and get the best unread pieces that fit it.</p>
+                    <ol class="tb-list" data-budget-list aria-live="polite" hidden></ol>
+                    <script type="application/json" id="budget-pool" set:html={jsonScript(budgetPool)} />
+                </>)}
+                <a class="home-plan" href={u('/digest/')}>Today's reading plan{plan.length > 1 ? `: ${plan.length} pieces, ${planMinutes} min` : ''} →</a>
+            </aside>
+        </div>
 
-        <!-- ===== Time budget ===== -->
-        {budgetPool.length > 0 && (
-            <section class="tb home-tb" aria-label="Time budget">
-                <div class="tb-bar" role="group" aria-label="How much time do you have?">
-                    <span class="home-tb-k">Less time? Pick what fits:</span>
-                    {[15, 30, 60].map(m => <button type="button" class="tb-chip" data-budget={m} aria-pressed="false">{m === 60 ? '1 hour' : `${m} min`}</button>)}
-                </div>
-                <ol class="tb-list" data-budget-list hidden></ol>
-                <script type="application/json" id="budget-pool" set:html={jsonScript(budgetPool)} />
-            </section>
-        )}
-
-        <!-- ===== The six parts as cards: a line on what's inside, 2–3 headlines, "Open" ===== -->
-        <div class="home-grid">
-            {cards.map(c => (
-                <section class="home-card" aria-labelledby={`card-${c.slug}`}>
-                    <header class="home-card-h">
-                        <h2 id={`card-${c.slug}`}><a href={u(c.href)}>{c.title}</a></h2>
-                        <p>{c.sub}</p>
-                    </header>
-                    {c.items.length === 0 ? <p class="home-empty">{c.empty}</p> : (
-                        <ul class="home-items" role="list">
-                            {c.items.map(x => (
-                                <li><a href={x.href} target={x.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" data-read>{x.title}</a><span>{x.meta}</span></li>
-                            ))}
-                        </ul>
-                    )}
-                    <a class="home-open" href={u(c.href)}>Open {c.title} →</a>
+        <!-- ===== The parts: headlines with their source; the first says why to open it ===== -->
+        <div class="home-parts">
+            {full.map(p => (
+                <section class="home-part" aria-labelledby={`part-${p.slug}`}>
+                    <h2 id={`part-${p.slug}`}><a href={u(p.href)}>{p.title}<span aria-hidden="true"> →</span></a></h2>
+                    <ul class="home-items" role="list">
+                        {p.items.map((x, n) => (
+                            <li><a href={x.href} target={x.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" data-read>{x.title}</a><span>{x.meta}</span>{n === 0 && x.note && <p>{x.note}</p>}</li>
+                        ))}
+                    </ul>
                 </section>
             ))}
         </div>
+        {quiet.length > 0 && <p class="home-quiet">Nothing new in the last 24 hours: {quiet.map((p, n) => <>{n > 0 && ', '}<a href={u(p.href)}>{p.title}</a></>)}.</p>}
     </div>
     <ReadingClient />
 </Base>
@@ -150,6 +147,8 @@ const cards: { slug: string; title: string; href: string; sub: string; items: It
         const show = (mins: number | null) => {
             document.querySelectorAll<HTMLButtonElement>('[data-budget]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.budget) === mins)));
             try { localStorage.setItem('budget:day', JSON.stringify(mins ? { day: today, mins } : {})); } catch {}
+            const note = document.querySelector<HTMLElement>('[data-budget-note]');
+            if (note) note.hidden = !!mins;
             if (!list) return;
             if (!mins) { list.hidden = true; list.innerHTML = ''; return; }
             const { out, used } = pick(mins);

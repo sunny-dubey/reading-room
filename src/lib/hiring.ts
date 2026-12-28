@@ -19,3 +19,16 @@ export function whereFits(line: string): Where | null {
     const wide = line.split('|').some(f => ONLY_WIDE.test(f) || (REMOTE.test(f) && WORLDWIDE.test(f) && !NARROWED.test(f)));
     return wide ? 'Remote · worldwide' : null;
 }
+
+/** Company from a posting's header line: "Taskade (https://www.taskade.com) | …" → "Taskade". */
+export const companyName = (line: string) => {
+    const field = line.split('|')[0].trim();
+    return (field.replace(/\s*[([]?\s*https?:\/\/[^\s)\]]+\s*[)\]]?/gi, '').replace(/[\s\-–—:,]+$/, '').trim() || field.replace(/^https?:\/\/(www\.)?/i, '')).slice(0, 60);
+};
+
+/** What the role is, from the header line, without the company, links or bare "Full-time" fields. */
+export const roleLine = (line: string) => (line.length >= 160 ? line.replace(/\s+\S*$/, '…') : line).split('|').slice(1).map(f => f.replace(/\(?https?:\/\/\S+/gi, '').trim())
+    .filter(f => f && !/^(full[- ]?time|part[- ]?time|contract|visa.*)$/i.test(f)).join(' · ');
+
+/** Advice that would fit any company: "Mention your interest in joining their team and your enthusiasm…". */
+export const isFiller = (s: string) => /\b(your|express|share|showing?) (strong |genuine )?(interest|enthusiasm|passion|excitement)\b|\balign(s|ed)? with their (mission|vision|values|goals)\b/i.test(s);

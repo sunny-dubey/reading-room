@@ -178,7 +178,12 @@ async function load(): Promise<{ items: FeedItem[]; status: FeedStatus[]; fetche
                 .filter(i => !data.skipTitles || !new RegExp(data.skipTitles, 'i').test(i.title))
                 .sort((a, b) => +b.date - +a.date)
                 .slice(0, data.limit)
-                .map(({ tags, ...i }) => ({ ...i, feedId: id, feedTitle: data.title, category: data.category, weight: data.weight, bigtech: data.bigtech || undefined, essay: data.essays || undefined }));
+                .map(({ tags, ...i }) => {
+                    // Aggregators title posts "Author: Headline"; the author belongs in the source line.
+                    const by = id === 'planet-postgres' ? i.title.match(/^([\p{Lu}][^:]{2,40}): (.+)$/u) : null;
+                    return by ? { ...i, title: by[2], feedTitle: `${by[1]} (${data.title})` } : { ...i, feedTitle: data.title };
+                })
+                .map(i => ({ ...i, feedId: id, category: data.category, weight: data.weight, bigtech: data.bigtech || undefined, essay: data.essays || undefined }));
             return { status: { ...base, ok: true, count: items.length }, items };
         } catch (err) {
             const error = err instanceof Error ? err.message : String(err);

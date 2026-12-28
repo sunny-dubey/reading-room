@@ -865,6 +865,322 @@
   weight: -0.3
   skipTitles: 'newsletter|newscast|podcast|javaone|tutorial|sip of java|jep targeted|jep proposed|ea build'
 
+# ---------- coverage gaps (added 2026-12-28; picked from HN 2026 upvotes and engineers' blogrolls, each feed checked) ----------
+# Databases and storage engines
+- id: clickhouse
+  title: "ClickHouse"
+  url: 'https://clickhouse.com/rss.xml'
+  site: https://clickhouse.com/blog
+  category: systems
+  limit: 3
+  maxAgeDays: 45
+  weight: -0.2
+  skipTitles: 'webinar|newsletter|now available|customer|meetup|release call|recap|favou?rite|year in review'
+- id: cedardb
+  title: "CedarDB"
+  url: 'https://cedardb.com/blog/index.xml'
+  site: https://cedardb.com/blog/
+  category: systems
+  limit: 3
+  maxAgeDays: 120
+  weight: 0.4
+  skipTitles: 'rewind'
+- id: datafusion
+  title: "Apache DataFusion"
+  url: 'https://datafusion.apache.org/blog/feed.xml'
+  site: https://datafusion.apache.org/blog/
+  category: systems
+  limit: 3
+  maxAgeDays: 90
+  weight: 0.2
+  skipTitles: '\breleased?$'
+- id: pganalyze
+  title: "pganalyze"
+  url: 'https://pganalyze.com/feed.xml'
+  site: https://pganalyze.com/blog
+  category: systems
+  limit: 3
+  maxAgeDays: 90
+  weight: 0
+- id: antirez
+  title: "antirez (Salvatore Sanfilippo)"
+  url: 'https://antirez.com/rss'
+  site: https://antirez.com/
+  category: systems
+  limit: 2
+  maxAgeDays: 120
+  weight: 0.4
+
+# Linux, networking and running things in production
+- id: lwn
+  title: "LWN.net"
+  url: 'https://lwn.net/headlines/rss'
+  site: https://lwn.net/
+  category: systems
+  limit: 4
+  maxAgeDays: 14
+  weight: 0.2
+  skipTitles: 'security updates|weekly edition|\breleased$|stable kernel'
+- id: apnic
+  title: "APNIC Blog"
+  url: 'https://blog.apnic.net/feed/'
+  site: https://blog.apnic.net/
+  category: systems
+  limit: 3
+  maxAgeDays: 45
+  weight: 0.1   # networking: routing, DNS, TCP, measurement
+  skipTitles: 'three of the best|event|podcast|fellowship'
+- id: tailscale
+  title: "Tailscale"
+  url: 'https://tailscale.com/blog/index.xml'
+  site: https://tailscale.com/blog
+  category: backend
+  limit: 2
+  maxAgeDays: 90
+  weight: 0
+  skipTitles: 'now available|pricing|partner'
+- id: kubernetes-blog
+  title: "Kubernetes"
+  url: 'https://kubernetes.io/feed.xml'
+  site: https://kubernetes.io/blog/
+  category: backend
+  limit: 3
+  maxAgeDays: 60
+  weight: 0
+- id: learnk8s
+  title: "Learnk8s"
+  url: 'https://learnk8s.io/rss.xml'
+  site: https://learnk8s.io/blog
+  category: backend
+  limit: 2
+  maxAgeDays: 120
+  weight: 0.4
+- id: opentelemetry
+  title: "OpenTelemetry"
+  url: 'https://opentelemetry.io/blog/index.xml'
+  site: https://opentelemetry.io/blog/
+  category: backend
+  limit: 2
+  maxAgeDays: 60
+  weight: 0
+- id: honeycomb
+  title: "Honeycomb"
+  url: 'https://www.honeycomb.io/feed'
+  site: https://www.honeycomb.io/blog
+  category: backend
+  limit: 2
+  maxAgeDays: 60
+  weight: -0.3
+  skipTitles: 'webinar|now available|announc\w*|o11ycast|what is an?\b'
+- id: sre-weekly
+  title: "SRE Weekly"
+  url: 'https://sreweekly.com/feed/'
+  site: https://sreweekly.com/
+  category: postmortems
+  limit: 1
+  maxAgeDays: 14
+  weight: 0   # the week's incident write-ups and reliability reading
+
+# Languages, compilers and the web platform (the site had no front-end source before)
+- id: rust-blog
+  title: "Rust Blog"
+  url: 'https://blog.rust-lang.org/feed.xml'
+  site: https://blog.rust-lang.org/
+  category: swe
+  limit: 2
+  maxAgeDays: 60
+  weight: 0
+- id: zig-devlog
+  title: "Zig Devlog"
+  url: 'https://ziglang.org/devlog/index.xml'
+  site: https://ziglang.org/devlog/
+  category: swe
+  limit: 2
+  maxAgeDays: 60
+  weight: 0.2
+- id: maskray
+  title: "MaskRay (Fangrui Song)"
+  url: 'https://maskray.me/blog/atom.xml'
+  site: https://maskray.me/blog/
+  category: swe
+  limit: 2
+  maxAgeDays: 90
+  weight: 0.4   # linkers, LLVM, ELF
+- id: nolan-lawson
+  title: "Nolan Lawson"
+  url: 'https://nolanlawson.com/feed/'
+  site: https://nolanlawson.com/
+  category: swe
+  limit: 2
+  maxAgeDays: 90
+  weight: 0.3   # browser and front-end performance
+- id: josh-comeau
+  title: "Josh W. Comeau"
+  url: 'https://www.joshwcomeau.com/rss.xml'
+  site: https://www.joshwcomeau.com/
+  category: swe
+  limit: 2
+  maxAgeDays: 90
+  weight: 0.3
+  skipTitles: 'black friday|course'
+
+# Independent engineers Hacker News readers keep upvoting (2026)
+- id: fzakaria
+  title: "Farid Zakaria"
+  url: 'https://fzakaria.com/feed.xml'
+  site: https://fzakaria.com/
+  category: swe
+  limit: 2
+  maxAgeDays: 90
+  weight: 0.3
+- id: jmmv
+  title: "Julio Merino"
+  url: 'https://jmmv.dev/feed.xml'
+  site: https://jmmv.dev/
+  category: swe
+  limit: 2
+  maxAgeDays: 120
+  weight: 0.4
+- id: lalitm
+  title: "Lalit Maganti"
+  url: 'https://lalitm.com/index.xml'
+  site: https://lalitm.com/
+  category: swe
+  limit: 2
+  maxAgeDays: 120
+  weight: 0.3
+- id: coding-confessions
+  title: "Confessions of a Code Addict (Abhinav Upadhyay)"
+  url: 'https://blog.codingconfessions.com/feed'
+  site: https://blog.codingconfessions.com/
+  category: swe
+  limit: 2
+  maxAgeDays: 120
+  weight: 0.6
+- id: purplesyringa
+  title: "purplesyringa"
+  url: 'https://purplesyringa.moe/blog/feed.rss'
+  site: https://purplesyringa.moe/blog/
+  category: swe
+  limit: 2
+  maxAgeDays: 120
+  weight: 0.4
+- id: healeycodes
+  title: "Andrew Healey"
+  url: 'https://healeycodes.com/feed.xml'
+  site: https://healeycodes.com/
+  category: swe
+  limit: 2
+  maxAgeDays: 120
+  weight: 0.3
+- id: fabien-sanglard
+  title: "Fabien Sanglard"
+  url: 'https://fabiensanglard.net/rss.xml'
+  site: https://fabiensanglard.net/
+  category: swe
+  limit: 2
+  maxAgeDays: 180
+  weight: 0.4
+- id: nesbitt
+  title: "Andrew Nesbitt"
+  url: 'https://nesbitt.io/feed.xml'
+  site: https://nesbitt.io/
+  category: swe
+  limit: 2
+  maxAgeDays: 60
+  weight: 0.1   # package managers and supply chains
+  skipTitles: '^this week in'
+- id: seth-larson
+  title: "Seth Larson"
+  url: 'https://sethmlarson.dev/feed'
+  site: https://sethmlarson.dev/
+  category: security
+  limit: 2
+  maxAgeDays: 90
+  weight: 0.1   # Python supply-chain security
+- id: ken-shirriff
+  title: "Ken Shirriff"
+  url: 'https://www.righto.com/feeds/posts/default'
+  site: https://www.righto.com/
+  category: hft
+  limit: 2
+  maxAgeDays: 120
+  weight: 0.3   # CPU reverse engineering
+- id: martin-alderson
+  title: "Martin Alderson"
+  url: 'https://martinalderson.com/feed.xml'
+  site: https://martinalderson.com/
+  category: ai-eng
+  limit: 2
+  maxAgeDays: 60
+  weight: 0.1
+- id: normaltech
+  title: "AI as Normal Technology (Narayanan & Kapoor)"
+  url: 'https://www.normaltech.ai/feed'
+  site: https://www.normaltech.ai/
+  category: ai-eng
+  limit: 2
+  maxAgeDays: 120
+  weight: 0
+  essays: true
+- id: borretti
+  title: "Fernando Borretti"
+  url: 'https://borretti.me/feed.xml'
+  site: https://borretti.me/
+  category: swe
+  limit: 2
+  maxAgeDays: 90
+  weight: 0
+  essays: true
+
+# More big engineering teams, two of them Indian
+- id: microsoft-eng
+  title: "Engineering@Microsoft"
+  url: 'https://devblogs.microsoft.com/engineering-at-microsoft/feed/'
+  site: https://devblogs.microsoft.com/engineering-at-microsoft/
+  category: backend
+  limit: 3
+  maxAgeDays: 120
+  weight: 0.1
+  bigtech: true
+- id: discord-eng
+  title: "Discord Engineering"
+  url: 'https://discord.com/blog/rss.xml'
+  site: https://discord.com/category/engineering
+  category: backend
+  limit: 3
+  maxAgeDays: 60
+  weight: 0.1
+  bigtech: true
+  skipTitles: '^discord (update|patch notes)|nitro|quests?|community|how to\b|holiday'
+- id: mercari-eng
+  title: "Mercari Engineering"
+  url: 'https://engineering.mercari.com/en/blog/feed.xml'
+  site: https://engineering.mercari.com/en/blog/
+  category: backend
+  limit: 3
+  maxAgeDays: 120
+  weight: 0
+  bigtech: true
+- id: zerodha-tech
+  title: "Zerodha Tech"
+  url: 'https://zerodha.tech/index.xml'
+  site: https://zerodha.tech/
+  category: backend
+  limit: 2
+  maxAgeDays: 180
+  weight: 0.4
+  bigtech: true
+- id: cred-eng
+  title: "CRED Engineering"
+  url: 'https://engineering.cred.club/feed'
+  site: https://engineering.cred.club/
+  category: backend
+  limit: 2
+  maxAgeDays: 180
+  weight: 0
+  bigtech: true
+
 # ---------- ai-eng ----------
 - id: simon-willison
   title: Simon Willison

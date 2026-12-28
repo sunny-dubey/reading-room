@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { whereFits } from '../src/lib/hiring.ts';
+import { whereFits, companyName, roleLine, isFiller } from '../src/lib/hiring.ts';
 
 const cases: [string, ReturnType<typeof whereFits>][] = [
     ['Microcom | Generative AI Engineer | REMOTE (India) | Full-time', 'India'],
@@ -25,3 +25,18 @@ const cases: [string, ReturnType<typeof whereFits>][] = [
     ['Acme | Engineer | London | ONSITE', null],
 ];
 for (const [line, want] of cases) test(`${want ?? 'dropped'}: ${line}`, () => assert.equal(whereFits(line), want));
+
+test('company names lose their links', () => {
+    assert.equal(companyName('Taskade (https://www.taskade.com) | Engineer | Remote'), 'Taskade');
+    assert.equal(companyName('Acme https://acme.dev | Engineer'), 'Acme');
+    assert.equal(companyName('Oscilar.com | Staff Engineers'), 'Oscilar.com');
+    assert.equal(companyName('https://www.acme.dev | Engineer'), 'acme.dev');
+});
+test('the role line keeps role and place only', () =>
+    assert.equal(roleLine('Acme | Backend Engineer | Bengaluru | Full-time | https://acme.dev'), 'Backend Engineer · Bengaluru'));
+test('advice that fits any company is filler', () => {
+    assert.ok(isFiller("Mention your interest in joining Acme's growing team and how you align with their mission."));
+    assert.ok(!isFiller('Mention the queue you scaled to 2M jobs a day; they are rebuilding their scheduler.'));
+});
+test('a header cut at 160 characters ends on a whole word', () =>
+    assert.equal(roleLine(`Acme | ${'Engineer '.repeat(17)}Decisio`.padEnd(160, 'n').slice(0, 160)).endsWith('Engineer…'), true));

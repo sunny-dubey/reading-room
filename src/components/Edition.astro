@@ -26,6 +26,7 @@ import { KIND } from '../lib/summarize';
 import { getBusiness, outlet } from '../lib/business';
 import { getCommunities, communityName } from '../lib/communities';
 import { getStartups } from '../lib/startups';
+import { roleLine } from '../lib/hiring';
 
 interface Props { part: 'discover' | 'learn' | 'news' | 'try' | 'research' | 'thoughts' }
 const { part } = Astro.props;
@@ -87,9 +88,8 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
                         <li class={`su-t su-t-${t.kind}`}>
                             <p class="su-t-k">{t.kind === 'funding' ? 'Just raised' : t.kind === 'hiring' ? 'Hiring now' : 'YC launch'} · {t.signal}{t.topic ? ` · ${t.topic}` : ''}</p>
                             <a class="su-t-h" href={t.url} target="_blank" rel="noopener noreferrer" data-read>{t.name}</a>
-                            <p class="su-t-line">{t.headline}</p>
-                            <p class="su-t-how"><b>How to approach:</b> {t.approach.mention}</p>
-                            <details class="su-t-more"><summary>Why it fits</summary><p class="su-t-why">{t.approach.why}</p></details>
+                            <p class="su-t-line">{t.kind === 'hiring' ? roleLine(t.headline) : t.headline}</p>
+                            <details class="su-t-more"><summary>Why it fits, and how to approach</summary><p class="su-t-why">{t.approach.why}</p><p class="su-t-how"><b>How to approach:</b> {t.approach.mention}</p></details>
                         </li>
                     ))}
                 </ol>
@@ -170,7 +170,7 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
         <nav class="desk-index" aria-label="Desks">
             <span class="desk-index-k">Desks</span>
             {CATEGORIES.map(c => <a href={u(`/${c.slug}/`)}><span class="cat-dot" data-cat={c.id}></span>{c.short}</a>)}
-            <span class="desk-index-k">Study</span>
+            <span class="desk-index-br"></span><span class="desk-index-k">Study</span>
             <a href={u('/roadmap/')}>Roadmap</a><a href={u('/canon/')}>Canon</a><a href={u('/puzzles/')}>Puzzles</a><a href={u('/week/')}>The week</a>
         </nav>
         <!-- ===== Front: the lead story and the wire ===== -->

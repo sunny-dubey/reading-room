@@ -15,7 +15,7 @@
 
 ## Navigation and pages
 - **Top bar = the parts:** Summary `/digest/`, Discover `/discover/`, Learn `/learn/`, News `/news/`, Try it `/try/`, Research `/papers/` (`/research/` is the CS Research desk), Thoughts `/thoughts/`. Phones: the same as a scrollable row (`.parts-bar`). Each other page highlights its part (`PARTS` in Header.astro). Everything else is in the footer site map; desks and study pages are linked at the top of Learn.
-- **Front page** (`src/pages/index.astro`): masthead, time budget (15/30/60 min picks the best unread reads that fit, in the browser), a link to Today's summary, and six short boxes (≤3 items, "Open … →").
+- **Front page** (`src/pages/index.astro`): the date as the headline, the lead with the time budget beside it (15/30/60 min picks the best unread reads that fit, in the browser) and a link to the reading plan, then the six parts as short lists.
 - **Part pages** render `src/components/Edition.astro` with `part=`: Discover (big story, Startups worth approaching, Big tech engineering, On GitHub, Communities) · Learn (desk index, lead + top stories with "Check yourself", question of the day, every desk with "Choose desks", postmortem + explainer) · News (markets line, the wire, business box, briefing, incidents) · Try it (how-tos/benchmarks, the puzzle) · Research (papers with plain-words gists) · Thoughts (opinion).
 - **Today's summary** (`/digest/`): a reading plan (≤6 pieces, readable → deeper → try → paper, with kind, level, minutes, "You'll learn" and a check-yourself question; ticked when opened) and a 2–3 sentence summary per part from the `digest` skill, with the items listed under it.
 - Other pages: desks `[section].astro`, `/startups/`, `/big-tech/`, `/communities/`, `/business/`, `/briefing/`, `/markets/`, `/outages/`, `/puzzles/`, `/roadmap/`, `/canon/`, `/week/`, `/sources/`, `/pulse/`, `/search/`, `/rss.xml`. Add new top-level pages to `precache` in `src/pages/sw.js.ts`.
@@ -31,7 +31,7 @@
 
 ## Sections (where to look)
 - **Startups** (`src/lib/startups.ts`): Worth approaching, Funding (round/amount from the headline; a funding word is required), Deep tech, Impact, Hiring (HN "Who is hiring?"), Launches, News. Feeds `su-news-*`, `su-deep-*`, `su-impact-*`, plus Launch HN, Show HN, Product Hunt.
-- **Big tech engineering:** every feed with `bigtech: true` (29 company blogs).
+- **Big tech engineering:** every feed with `bigtech: true` (34 company blogs).
 - **Thoughts:** pieces whose kind is Opinion, plus every post from feeds with `essays: true` (19 essayists: Will Larson, Kent Beck, Thorsten Ball, Armin Ronacher, Tim Bray, Jacob Kaplan-Moss, Jessitron, Stay SaaSy, Dan Abramov, Bert Hubert, Commoncog, Ethan Mollick, Construction Physics, Charity Majors, Sean Goedecke, Scott Aaronson, Computational Complexity, Ben Recht, Interconnects) unless the post is a how-to, paper, benchmark or postmortem. Essays skip the substance check.
 - **On GitHub** (`src/lib/github.ts`): HN-linked repos (24h) + GitHub search (new, systems languages); active, young, English, no games/lists/courses, star-farm guard, Roadmap match; featured rotates every 3 days; needs `GITHUB_TOKEN` in CI.
 - **Communities** (`src/lib/communities.ts`): HN, Lobsters, Slashdot, programming.dev, DEV, Stack Exchange; subjects = Roadmap areas (bar 0.42), most debated, "in several communities".
@@ -54,4 +54,5 @@
 - Tests: `npm test` (hiring rule, reading plan, JSON-in-script escaping); also run before every deploy. Keep the tested modules import-free.
 - JSON inside a `<script>` goes through `jsonScript()`, never bare `JSON.stringify`.
 - Commands: `npm run dev` (http://localhost:4321/reading-room/; set `LLM_BUDGET_MIN=2` for quick reloads), `npm run build`, `npm run check:links`.
-- **Home page** (2026-11-27, "fix the first page"; `.home*` styles at the end of global.css): a clean header (title, tagline, quiet date line), a "Start here" hero (the lead with kind/level/minutes, You'll learn, Read it + Today's reading plan buttons), the time budget ("Less time?"), then the six parts as light cards (2 per row on desktop, 1 on phones; headlines only, ≤3 each, no headline repeated across cards, Learn falls back to desk picks on quiet days).
+- **Home page** (redesigned 2026-12-28; `.home*` styles at the end of global.css): no cards. The date header, "Start here" (the lead) beside "How long do you have?", then the parts in two columns (one on phones), ≤3 items each (Learn 4), no headline repeated. Every line names its source; the first item of each part also says why to open it. Parts with nothing new share one line at the end. News takes one business story, and only one about tech, jobs or rates (`TECH`).
+- **Lead rule:** guides to selling a service never lead (`SELLING` in reading.ts). Startup advice that would fit any company is replaced by the playbook (`isFiller` in hiring.ts).
