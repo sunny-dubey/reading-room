@@ -59,6 +59,11 @@ async function buildReading() {
     // The edition shows only what was published in the 24 hours before it was built (Sunny, 2026-11-21).
     // The week page, Pulse, Startups, search and the Roadmap's reading lists still use everything fetched.
     const edition = learning.filter(i => +i.date <= now && now - +i.date < EDITION_WINDOW);
+    // The Roadmap leads: the local model checks whether each matched piece really teaches its topic. Confirmed ones
+    // move up, the rest keep only a little of the boost (similar words, but not the lesson).
+    const matched = edition.filter(i => i.skill).sort((a, b) => rank(b, now) - rank(a, now)).slice(0, 60);
+    const taught = await skills.teaches(matched);
+    for (const i of matched) { const t = taught.get(i.link); if (t === 'yes') i.skill!.boost += 1.5; else if (t) { i.skill!.boost *= 0.3; i.skill!.denied = true; } }
     const byRank = [...edition].sort((a, b) => rank(b, now) - rank(a, now) || +b.date - +a.date);
     // The big story: the same thing covered by several independent sources (headline feeds count too).
     const big = await bigStories(items.filter(i => i.category !== 'business'), now, 1); // business news has its own page
@@ -181,7 +186,9 @@ async function buildReading() {
     const deskTop = CATEGORIES.flatMap(c => edition.filter(i => i.category === c.id).sort((a, b) => rank(b, now) - rank(a, now)).slice(0, 12));
     const { getStartups } = await import('./startups');
     await getStartups(now, roadmap); // the approach skill, for the Discover band
-    await skills.learn([...plan, ...deepCands, ...topStories, ...bigtechDay, ...experimental, ...thoughts, ...showcase, ...deskTop]);
+    // Within the time budget, pieces on the Roadmap are written up first.
+    const roadmapFirst = (l: FeedItem[]) => [...l].sort((a, b) => (b.skill?.boost ?? 0) - (a.skill?.boost ?? 0));
+    await skills.learn([...plan, ...deepCands, ...topStories, ...roadmapFirst([...ai, ...bigtechDay, ...experimental, ...thoughts, ...showcase, ...deskTop])]);
     await skills.check([...plan, ...deepCands.slice(0, 3), ...topStories]);
     await skills.saveSkills();
     const thumbFor = async (i: FeedItem, w: number) => { if (i.meta?.image) i.meta.thumb = await makeThumb(i.meta.image, w); };

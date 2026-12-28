@@ -1,0 +1,12 @@
+---
+// Line icons for the menu and the section cards (24px grid, drawn for this site).
+interface Props { name: string }
+const P: Record<string, string> = {
+    digest: 'M5 6h14M5 12h14M5 18h8', discover: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM15.500 8.500l-2 5-5 2 2-5z',
+    learn: 'M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500Zm0 0v13',
+    ai: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4', news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7.500 9h6M7.500 13h6',
+    try: 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3l-5-9V3M7.500 15h9', thoughts: 'M4 5h16v11H11l-5 4v-4H4z',
+    roadmap: 'M6 4v16M6 5h11l-2.500 3.500L17 12H6', canon: 'M5 4h4v16H5zM10 4h4v16h-4zM15.500 5l3.500-.8L22 19l-3.500.8z', puzzles: 'M9 9a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM9 11H4M15 11h5M9 15l-4 3M15 15l4 3M9.500 7 6 4M14.500 7 18 4', sources: 'M5 18a1 1 0 1 0 0 .01M5 11a7 7 0 0 1 7 7M5 5a13 13 0 0 1 13 13',
+};
+---
+<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={P[Astro.props.name] ?? ''} /></svg>

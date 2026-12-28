@@ -1,0 +1,20 @@
+---
+// The home page's picture: a shelf of the site's subjects. Every spine opens its desk; the study pages lie stacked at the end.
+import { CATEGORIES } from '../lib/feeds';
+import { u } from '../lib/url';
+interface Props { stack: { href: string; title: string; note: string }[] }
+// [cloth, lettering, height %, width px]
+const LOOK: Record<string, [string, string, number, number]> = {
+    systems: ['#ff7a5c', '#33100a', 92, 62], backend: ['#f4c44e', '#33260a', 100, 70], swe: ['#eef3ee', '#12363a', 84, 58], 'ai-eng': ['#b9a5f0', '#22143f', 96, 66], ml: ['#7cc7e8', '#08293a', 88, 58], security: ['#d8415a', '#fff', 100, 54],
+    hft: ['#f4a27c', '#3a1608', 80, 56], quant: ['#2f7fd1', '#fff', 94, 52], macro: ['#e7d9b8', '#33290f', 86, 60], math: ['#6fc6a4', '#07301f', 98, 64], postmortems: ['#23262e', '#fff', 90, 62],
+};
+const { stack } = Astro.props;
+---
+<nav class="shelf" aria-label="Subjects">
+    <div class="shelf-row">
+        {CATEGORIES.map(c => { const [bg, ink, h, w] = LOOK[c.id] ?? ['#eef3ee', '#12363a', 88, 58]; return (
+            <a class="spine" href={u(`/${c.slug}/`)} style={`--b:${bg};--i:${ink};--h:${h}%;--w:${w}px`}><span>{c.short}</span></a>
+        ); })}
+        <div class="stack">{stack.map(s => <a href={u(s.href)}><b>{s.title}</b><span>{s.note}</span></a>)}</div>
+    </div>
+</nav>

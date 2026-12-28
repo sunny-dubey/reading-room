@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import ReadingMast from '../components/ReadingMast.astro';
 import ReadingClient from '../components/ReadingClient.astro';
 import IncidentReport from '../components/IncidentReport.astro';
+import Live from '../components/Live.astro';
 import { getOutages, fmtDuration, KINDS } from '../lib/outages';
 import { u } from '../lib/url';
 
@@ -16,7 +17,8 @@ const day = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numer
 ---
 <Base title="Incident lessons" description="Real outages as case studies: what failed, the cause in the provider's words, and how long it took to fix." accent="reading">
     <div class="rd outages">
-        <ReadingMast compact title="Incident lessons" sub={`Real outages from ${status.length} public status pages, last 30 days, read as case studies: what failed, the cause in the provider's own words, and how long it took to fix. For live status, use the provider's own page.`} updated={new Date(now)} />
+        <ReadingMast compact title="Incident lessons" sub={`Real outages from ${status.length} public status pages, last 30 days, read as case studies: what failed, the cause in the provider's own words, and how long it took to fix.`} updated={new Date(now)} />
+        <Live talk={false} />
 
         <div class="out-stats">
             <div><strong>{cases.length}</strong><span>case studies</span></div>

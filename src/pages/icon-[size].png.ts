@@ -10,6 +10,6 @@ export function getStaticPaths() {
 export async function GET({ params }: { params: { size: string } }) {
     const n = Number(params.size);
     const svg = await readFile(join(process.cwd(), 'public/icon.svg'));
-    const png = await sharp(svg, { density: 300 }).resize(n, n).flatten({ background: '#f4f3f1' }).png().toBuffer();
+    const png = await sharp(svg, { density: 300 }).resize(n, n).flatten({ background: '#0e4a50' }).png().toBuffer();
     return new Response(new Uint8Array(png), { headers: { 'Content-Type': 'image/png' } });
 }

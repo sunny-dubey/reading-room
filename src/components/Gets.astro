@@ -19,5 +19,5 @@ const lead = i.learn ?? (!compact ? kind?.intent : '') ?? '';
 const coversText = !(compact && i.learn) ? (covers.length ? `Covers: ${covers.join(' · ')}.` : touches.length ? `Touches ${touches.join(', ')}.` : '') : '';
 ---
 {kind && (
-    <p class:list={['gets', { compact, 'has-learn': !!i.learn }]}><b class="gets-k">{head}</b>{lead && <span class="gets-lead">{` ${lead}`}</span>}{coversText && <span class="gets-covers">{` ${coversText}`}</span>}{!compact && i.skill && <span class="gets-skill"> You'll get better at <a href={u(`/roadmap/#${i.skill.topic.id}`)}>{i.skill.topic.name}</a>{i.skill.topic.level ? ` (${i.skill.topic.level.toLowerCase()} topic)` : ''}.</span>}</p>
+    <p class:list={['gets', { compact, 'has-learn': !!i.learn }]}><b class="gets-k">{head}</b>{lead && <span class="gets-lead">{` ${lead}`}</span>}{coversText && <span class="gets-covers">{` ${coversText}`}</span>}{!compact && i.skill && !i.skill.denied && <span class="gets-skill"> You'll get better at <a href={u(`/roadmap/#${i.skill.topic.id}`)}>{i.skill.topic.name}</a>{i.skill.topic.level ? ` (${i.skill.topic.level.toLowerCase()} topic)` : ''}.</span>}</p>
 )}

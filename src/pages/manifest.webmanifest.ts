@@ -9,8 +9,8 @@ export function GET() {
         start_url: u('/'),
         scope: u('/'),
         display: 'standalone',
-        background_color: '#f4f3f1',
-        theme_color: '#f4f3f1',
+        background_color: '#0e4a50',
+        theme_color: '#0e4a50',
         icons: [
             { src: u('/icon.svg'), sizes: 'any', type: 'image/svg+xml' },
             { src: u('/icon-192.png'), sizes: '192x192', type: 'image/png' },

@@ -2,6 +2,7 @@
 // only completes it), a format check, a cache per model, and a rule-based fallback when the model can't answer.
 // All share one time budget per build (llm.ts); they run in the order the edition needs them.
 //
+//   0. teaches     Does an article really teach the Roadmap topic it was matched to? Yes moves it up, no moves it down.
 //   1. substance   Substance or hype? Front-page candidates judged hype are kept off the front page.
 //   2. approach    Startups worth approaching: why it fits an engineering career, and what to mention.
 //   3. learn       "You'll learn …": what a reader will understand after an article.
@@ -45,8 +46,21 @@ async function run<T>(skill: string, keys: string[], fn: (key: string, n: number
 }
 const excerpt = (i: FeedItem, n = 1400) => (i.embedText ?? i.summary ?? '').slice(0, n);
 
-// ---------------------------------------------------------------- 1. substance or hype
 const SUBSTANCE_SYS = 'You are a strict editor for an engineer who wants to learn, not to be marketed to.';
+
+// ---------------------------------------------------------------- 0. does it teach its Roadmap topic?
+/** 'yes' / 'no' per article link: does the piece teach the Roadmap topic it was matched to? Unknown = not in the map. */
+export async function teaches(items: FeedItem[]) {
+    const id = (i: FeedItem) => `${i.skill!.topic.id}|${i.link}`;
+    const c = await run<'yes' | 'no'>('teaches', items.map(id), async key => {
+        const i = items.find(x => id(x) === key)!, t = i.skill!.topic;
+        const out = await complete([{ role: 'system', content: SUBSTANCE_SYS }, { role: 'user', content: `Skill the reader wants: ${t.name} (${t.areaTitle})\nArticle: ${i.title}\nSource: ${i.feedTitle}\nExcerpt: ${excerpt(i, 900)}\n\nWould reading this article teach the reader something real about that skill? Product announcements and passing mentions don't count. Answer YES or NO.` }], 'Answer:', 4);
+        return out ? (/\bNO\b/i.test(out) ? 'no' : /\bYES\b/i.test(out) ? 'yes' : null) : null;
+    });
+    return new Map(items.filter(i => c[id(i)]).map(i => [i.link, c[id(i)]]));
+}
+
+// ---------------------------------------------------------------- 1. substance or hype
 /** True = hype (keep it off the front page). Rule-based items that already look substantive are not asked. */
 export async function substance(items: FeedItem[]) {
     const ask = items.filter(i => (i.brief?.worth ?? 0) < 4.5);

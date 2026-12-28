@@ -18,10 +18,10 @@ const fullTitle = title ? `${title} · The Reading Room` : 'The Reading Room';
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
     <meta name="darkreader-lock" /><!-- site has its own dark mode -->
-    <meta name="theme-color" content="#f4f3f1" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0d0c0b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0e4a50" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e4a50" media="(prefers-color-scheme: dark)" />
     <title>{fullTitle}</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='2' y='2' width='13' height='13' rx='4' fill='%23ea580c'/><rect x='17' y='2' width='13' height='13' rx='4' fill='%237c3aed'/><rect x='2' y='17' width='13' height='13' rx='4' fill='%232563eb'/><rect x='17' y='17' width='13' height='13' rx='4' fill='%23059669'/></svg>" />
+    <link rel="icon" type="image/svg+xml" href={u('/icon.svg')} />
     <link rel="manifest" href={u('/manifest.webmanifest')} />
     <link rel="alternate" type="application/rss+xml" title="The Reading Room" href={u('/rss.xml')} />
     <link rel="apple-touch-icon" href={u('/icon-180.png')} />
@@ -38,9 +38,6 @@ const fullTitle = title ? `${title} · The Reading Room` : 'The Reading Room';
                 var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
                 if (dark) document.documentElement.setAttribute('data-theme', 'dark');
             } catch (e) {}
-            // The edition follows the reader's clock: morning, midday, evening, late. Sets the paper colour.
-            var h = new Date().getHours();
-            document.documentElement.setAttribute('data-ed', h >= 5 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'midday' : h >= 17 && h < 23 ? 'evening' : 'late');
             document.documentElement.classList.add('js');
         })();
     </script>

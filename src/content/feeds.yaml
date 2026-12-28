@@ -2362,3 +2362,366 @@
   category: math
   limit: 2
 
+# ---------- Roadmap topics (added 2026-12-28): official blogs chosen to feed the thin areas of the Roadmap.
+# Vendor blogs start slightly lower (weight); the ranking and the local model's `teaches` skill lift the ones that teach.
+- id: anyscale
+  title: "Anyscale (Ray)"
+  url: 'https://www.anyscale.com/rss.xml'
+  site: https://www.anyscale.com/blog
+  category: ai-eng
+  limit: 3
+  maxAgeDays: 60
+  weight: 0   # distributed systems for AI
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: arize
+  title: "Arize AI"
+  url: 'https://arize.com/blog/feed/'
+  site: https://arize.com/blog/
+  category: ai-eng
+  limit: 3
+  maxAgeDays: 60
+  weight: -0.3   # AI evaluation & observability
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: aws-ml
+  title: "AWS Machine Learning"
+  url: 'https://aws.amazon.com/blogs/machine-learning/feed/'
+  site: https://aws.amazon.com/blogs/machine-learning/
+  category: ai-eng
+  limit: 5
+  maxAgeDays: 21
+  weight: -0.6   # serving, RAG and agents on AWS; often product-led
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: decodingai
+  title: "Decoding AI (Paul Iusztin)"
+  url: 'https://www.decodingai.com/feed'
+  site: https://www.decodingai.com/
+  category: ai-eng
+  limit: 4
+  maxAgeDays: 60
+  weight: 0.4   # RAG, evals, AI application architecture
+- id: elastic-search-labs
+  title: "Elasticsearch Labs"
+  url: 'https://www.elastic.co/search-labs/rss/feed.xml'
+  site: https://www.elastic.co/search-labs
+  category: ai-eng
+  limit: 5
+  maxAgeDays: 30
+  weight: 0   # vector search and retrieval
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: nvidia-dev
+  title: "NVIDIA Developer"
+  url: 'https://developer.nvidia.com/blog/feed'
+  site: https://developer.nvidia.com/blog
+  category: ai-eng
+  limit: 6
+  maxAgeDays: 14
+  weight: -0.3   # inference, GPUs, AI infrastructure
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: pinecone
+  title: "Pinecone"
+  url: 'https://www.pinecone.io/blog/feed.xml'
+  site: https://www.pinecone.io/blog/
+  category: ai-eng
+  limit: 4
+  maxAgeDays: 45
+  weight: -0.2   # RAG and vector search
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: qdrant-articles
+  title: "Qdrant articles"
+  url: 'https://qdrant.tech/articles/index.xml'
+  site: https://qdrant.tech/articles/
+  category: ai-eng
+  limit: 3
+  maxAgeDays: 120
+  weight: 0.4   # vector search internals
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: weaviate
+  title: "Weaviate"
+  url: 'https://weaviate.io/blog/rss.xml'
+  site: https://weaviate.io/blog
+  category: ai-eng
+  limit: 3
+  maxAgeDays: 60
+  weight: -0.2   # vector search and rerankers
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: vespa
+  title: "Vespa"
+  url: 'https://blog.vespa.ai/feed.xml'
+  site: https://blog.vespa.ai/
+  category: ai-eng
+  limit: 3
+  maxAgeDays: 90
+  weight: 0   # retrieval at scale
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: turbopuffer
+  title: "turbopuffer"
+  url: 'https://turbopuffer.com/blog/rss.xml'
+  site: https://turbopuffer.com/blog
+  category: ai-eng
+  limit: 3
+  maxAgeDays: 120
+  weight: 0.4   # search engine internals
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: modular
+  title: "Modular"
+  url: 'https://www.modular.com/blog/rss.xml'
+  site: https://www.modular.com/blog
+  category: ai-eng
+  limit: 3
+  maxAgeDays: 60
+  weight: -0.3   # inference engines and compilers
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: maarten-grootendorst
+  title: "Maarten Grootendorst (visual guides)"
+  url: 'https://newsletter.maartengrootendorst.com/feed'
+  site: https://newsletter.maartengrootendorst.com/
+  category: ml
+  limit: 3
+  maxAgeDays: 180
+  weight: 0.8   # how LLMs work, in pictures
+- id: cameron-wolfe
+  title: "Cameron Wolfe (Deep Learning Focus)"
+  url: 'https://cameronrwolfe.substack.com/feed'
+  site: https://cameronrwolfe.substack.com/
+  category: ml
+  limit: 3
+  maxAgeDays: 120
+  weight: 0.3   # LLM training and fine-tuning
+- id: confluent
+  title: "Confluent"
+  url: 'https://www.confluent.io/rss.xml'
+  site: https://www.confluent.io/blog/
+  category: systems
+  limit: 3
+  maxAgeDays: 45
+  weight: -0.3   # Kafka and event streaming
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: redpanda
+  title: "Redpanda"
+  url: 'https://www.redpanda.com/blog/rss.xml'
+  site: https://www.redpanda.com/blog
+  category: systems
+  limit: 3
+  maxAgeDays: 45
+  weight: -0.3   # streaming
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: warpstream
+  title: "WarpStream"
+  url: 'https://www.warpstream.com/blog/rss.xml'
+  site: https://www.warpstream.com/blog
+  category: systems
+  limit: 3
+  maxAgeDays: 120
+  weight: 0.5   # Kafka protocol and storage internals
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: debezium
+  title: "Debezium"
+  url: 'https://debezium.io/blog.atom'
+  site: https://debezium.io/blog/
+  category: systems
+  limit: 3
+  maxAgeDays: 60
+  weight: -0.2   # change data capture
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: rabbitmq
+  title: "RabbitMQ"
+  url: 'https://www.rabbitmq.com/blog/atom.xml'
+  site: https://www.rabbitmq.com/blog
+  category: systems
+  limit: 3
+  maxAgeDays: 120
+  weight: 0   # message queues
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: nats
+  title: "NATS"
+  url: 'https://nats.io/blog/index.xml'
+  site: https://nats.io/blog/
+  category: systems
+  limit: 3
+  maxAgeDays: 90
+  weight: 0   # messaging
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: redis
+  title: "Redis"
+  url: 'https://redis.io/blog/feed/'
+  site: https://redis.io/blog/
+  category: systems
+  limit: 4
+  maxAgeDays: 45
+  weight: -0.2   # caching
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: materialize
+  title: "Materialize"
+  url: 'https://materialize.com/rss.xml'
+  site: https://materialize.com/blog/
+  category: systems
+  limit: 3
+  maxAgeDays: 120
+  weight: 0.3   # streaming databases, consistency
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: percona
+  title: "Percona"
+  url: 'https://www.percona.com/blog/feed/'
+  site: https://www.percona.com/blog/
+  category: systems
+  limit: 4
+  maxAgeDays: 30
+  weight: 0   # MySQL, PostgreSQL and replication in practice
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: yugabyte
+  title: "YugabyteDB"
+  url: 'https://www.yugabyte.com/feed/'
+  site: https://www.yugabyte.com/blog/
+  category: systems
+  limit: 3
+  maxAgeDays: 45
+  weight: -0.3   # distributed SQL
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: tigerdata
+  title: "Tiger Data"
+  url: 'https://www.tigerdata.com/blog/rss'
+  site: https://www.tigerdata.com/blog
+  category: systems
+  limit: 3
+  maxAgeDays: 120
+  weight: 0.2   # Postgres storage internals
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: neon
+  title: "Neon"
+  url: 'https://neon.com/blog/rss.xml'
+  site: https://neon.com/blog
+  category: systems
+  limit: 4
+  maxAgeDays: 45
+  weight: -0.2   # serverless Postgres
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: systemdesign-one
+  title: "The System Design Newsletter"
+  url: 'https://newsletter.systemdesign.one/feed'
+  site: https://newsletter.systemdesign.one/
+  category: backend
+  limit: 4
+  maxAgeDays: 60
+  weight: 0.4   # system design explained simply
+- id: algomaster
+  title: "AlgoMaster"
+  url: 'https://blog.algomaster.io/feed'
+  site: https://blog.algomaster.io/
+  category: backend
+  limit: 4
+  maxAgeDays: 120
+  weight: 0.3   # system design patterns
+- id: codeopinion
+  title: "CodeOpinion (Derek Comartin)"
+  url: 'https://codeopinion.com/feed/'
+  site: https://codeopinion.com/
+  category: backend
+  limit: 3
+  maxAgeDays: 120
+  weight: 0.4   # event-driven architecture, messaging
+- id: microservices-io
+  title: "microservices.io (Chris Richardson)"
+  url: 'https://microservices.io/feed.xml'
+  site: https://microservices.io/
+  category: backend
+  limit: 3
+  maxAgeDays: 180
+  weight: 0.4   # microservice patterns
+- id: milan-jovanovic
+  title: "Milan Jovanović"
+  url: 'https://www.milanjovanovic.tech/rss.xml'
+  site: https://www.milanjovanovic.tech/blog
+  category: backend
+  limit: 3
+  maxAgeDays: 45
+  weight: 0   # low-level and modular design
+- id: ably
+  title: "Ably"
+  url: 'https://ably.com/blog/rss.xml'
+  site: https://ably.com/blog
+  category: backend
+  limit: 3
+  maxAgeDays: 90
+  weight: 0   # real-time systems
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: centrifugo
+  title: "Centrifugo"
+  url: 'https://centrifugal.dev/blog/rss.xml'
+  site: https://centrifugal.dev/blog
+  category: backend
+  limit: 3
+  maxAgeDays: 180
+  weight: 0.4   # WebSockets and pub/sub at scale
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: haproxy
+  title: "HAProxy"
+  url: 'https://www.haproxy.com/feed'
+  site: https://www.haproxy.com/blog
+  category: backend
+  limit: 3
+  maxAgeDays: 45
+  weight: 0   # load balancing
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: nginx
+  title: "NGINX community"
+  url: 'https://blog.nginx.org/feed'
+  site: https://blog.nginx.org/
+  category: backend
+  limit: 3
+  maxAgeDays: 60
+  weight: 0   # load balancing, proxies
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: fastly
+  title: "Fastly"
+  url: 'https://www.fastly.com/blog_rss.xml'
+  site: https://www.fastly.com/blog
+  category: backend
+  limit: 3
+  maxAgeDays: 45
+  weight: -0.2   # CDNs and caching
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: istio
+  title: "Istio"
+  url: 'https://istio.io/latest/blog/feed.xml'
+  site: https://istio.io/latest/blog/
+  category: backend
+  limit: 3
+  maxAgeDays: 120
+  weight: 0   # service mesh
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: cncf
+  title: "CNCF"
+  url: 'https://www.cncf.io/blog/feed/'
+  site: https://www.cncf.io/blog/
+  category: backend
+  limit: 4
+  maxAgeDays: 21
+  weight: -0.2   # cloud native
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: grafana
+  title: "Grafana Labs"
+  url: 'https://grafana.com/blog/index.xml'
+  site: https://grafana.com/blog/
+  category: backend
+  limit: 3
+  maxAgeDays: 45
+  weight: -0.2   # observability
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: backblaze
+  title: "Backblaze"
+  url: 'https://www.backblaze.com/blog/feed/'
+  site: https://www.backblaze.com/blog/
+  category: backend
+  limit: 3
+  maxAgeDays: 60
+  weight: 0.2   # storage at scale
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'
+- id: modern-treasury
+  title: "Modern Treasury"
+  url: 'https://www.moderntreasury.com/journal/rss.xml'
+  site: https://www.moderntreasury.com/journal
+  category: backend
+  limit: 3
+  maxAgeDays: 120
+  weight: 0   # ledgers and payments
+  skipTitles: 'release|webinar|summit|recap|podcast|now available|now supports|what.s new|bulletin|partner|announc|introducing|signs|joins|\bvs\.?\b'

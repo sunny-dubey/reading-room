@@ -30,20 +30,22 @@ export interface SkillMatch {
     topic: Topic;
     sim: number;
     boost: number;      // added to the article's rank
+    denied?: boolean;   // the local model says it doesn't teach the topic: don't claim it does
 }
 
 // Similarity thresholds for all-MiniLM-L6-v2 (normalised vectors).
 const MATCH = 0.42;     // article ↔ topic: strong enough to claim "you'll get better at X"
+const TOPIC_BOOST = 3;   // most a Roadmap match adds to an article's rank (doubled 2026-12-28: Sunny wants the Roadmap to lead)
 const CLASSIC = 0.5;    // article ↔ Canon read: close enough to say "builds on"
 
 // Which roadmap areas an article may match, by the track of its source. Keeps "voting" in a maths
 // essay from matching Leader Election, while letting a queueing post match Queueing Theory.
 const ALLOWED: Record<string, string[]> = {
-    systems: ['systems', 'backend', 'math', 'swe'],
-    backend: ['backend', 'systems', 'math', 'security', 'swe'],
+    systems: ['systems', 'backend', 'math', 'swe', 'ai-eng'],
+    backend: ['backend', 'systems', 'math', 'security', 'swe', 'ai-eng'],
     swe: ['swe', 'backend', 'systems', 'hft'],
     postmortems: ['backend', 'systems', 'security', 'swe'],
-    'ai-eng': ['ai-eng', 'ml', 'backend', 'security'],
+    'ai-eng': ['ai-eng', 'ml', 'backend', 'security', 'systems'],
     security: ['security', 'backend', 'systems'],
     quant: ['quant', 'math', 'ml', 'backend', 'hft'],
     hft: ['hft', 'quant', 'systems', 'backend', 'swe'],
@@ -133,7 +135,7 @@ async function build(articles: FeedItem[]) {
         const bar = ['math', 'security', 'hft', 'quant', 'macro'].includes(i.category) ? MATCH - 0.03 : MATCH;
         if (!top || top.sim < bar) return;
         const strength = Math.min(1, (top.sim - bar) / 0.2 + 0.3);
-        i.skill = { topic: top.t, sim: top.sim, boost: Math.round(1.5 * strength * 100) / 100 };
+        i.skill = { topic: top.t, sim: top.sim, boost: Math.round(TOPIC_BOOST * strength * 100) / 100 };
         if (!itemsByTopic.has(top.t.id)) itemsByTopic.set(top.t.id, []);
         itemsByTopic.get(top.t.id)!.push(i);
     });

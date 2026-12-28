@@ -8,6 +8,11 @@ import ReadingClient from '../components/ReadingClient.astro';
 import { categoryShort, type FeedItem } from '../lib/feeds';
 import { editionName, istTime, istDate, EDITION_WINDOW } from '../lib/edition';
 import PuzzleCard from '../components/PuzzleCard.astro';
+import Icon from '../components/Icon.astro';
+import Shelf from '../components/Shelf.astro';
+import Thumb from '../components/Thumb.astro';
+import Cover from '../components/Cover.astro';
+import Live from '../components/Live.astro';
 import PuzzleClient from '../components/PuzzleClient.astro';
 import { getCollection } from 'astro:content';
 import { getReading, rank, bandOf, isAI } from '../lib/reading';
@@ -36,13 +41,13 @@ const cm = await getCommunities(now, roadmap);
 // The first screen's hook: a short bug anyone can try, new every day. Only code that fits beside the text on a laptop.
 const DAY = 864e5, day = Math.floor((now + 5.5 * 3600e3) / DAY);
 const bugs = pz.puzzles.filter(p => p.type === 'bug' && p.code && !Array.isArray((p.answer as unknown[])[0]) && p.code.trimEnd().split('\n').length <= 9 && p.code.split('\n').every(l => l.length <= 66));
-const bug = bugs[day % bugs.length];
+const bugDeck = bugs.map((_, n) => bugs[(day + n) % bugs.length]);
 // A classic from the Canon beside today's pick, so the page has something excellent on a quiet day too. Readable
 // pieces of 45 minutes or less, a different subject each day; not news, so the 24-hour rule doesn't apply.
 const canon = await getCollection('canon');
 const byTrack = ['systems', 'postmortems', 'backend', 'ai-eng', 'security', 'swe', 'hft', 'ml'].map(t => canon.filter(c => c.data.track === t && c.data.kind === 'article' && c.data.minutes <= 45));
 const classics = Array.from({ length: 12 }, (_, n) => byTrack.map(l => l[n]).filter(Boolean)).flat();
-const classic = classics[day % classics.length];
+const classicDeck = classics.map((_, n) => classics[(day + n) % classics.length]);
 const GOALS = [
     ['Design systems that scale', 'system-design-fundamentals'], ['Understand distributed systems', 'distributed-systems-fundamentals'],
     ['Build with AI agents', 'ai-agents-and-agentic-systems'], ['Know how LLMs work', 'large-language-models-llms'],
@@ -63,7 +68,7 @@ const classicFirst = lead?.brief?.level === 'Advanced';
 const planMinutes = plan.reduce((n, i) => n + (i.brief?.minutes ?? 0), 0);
 // Engineers pick by who wrote it, so every line names its source; the first item of a part also says why to open it.
 type Item = { href: string; title: string; meta: string; note?: string };
-const read = (i: FeedItem): Item => ({ href: i.link, title: i.title, meta: `${i.feedTitle}${i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}`, note: i.meta?.description ?? i.learn });
+const read = (i: FeedItem): Item => ({ href: i.link, title: i.title, meta: `${i.feedTitle}${i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}${i.skill && !i.skill.denied ? ` · Roadmap: ${i.skill.topic.name}` : ''}`, note: i.meta?.description ?? i.learn });
 // The front takes one business story, and one an engineer has a reason to care about; the rest are on News.
 const TECH = /\b(ai|chips?|semiconductors?|software|cloud|data ?cent(er|re)s?|tech|startups?|openai|anthropic|nvidia|google|microsoft|apple|amazon|meta|tesla|tsmc|intel|amd|infosys|tcs|wipro|cyber\w*|robots?|satellites?|ipo|layoffs?|hiring|jobs|rates?|inflation|fed|rbi)\b/i;
 // Share tips and stock-market roundups aren't news an engineer can use.
@@ -108,9 +113,13 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
                     <a class="home-btn primary" href="#today">Read today's pick</a>
                     <a class="home-btn" href={u('/roadmap/')}>See the Roadmap</a>
                 </div>
-                <p class="home-proof"><a href={u('/canon/')}><b>{canon.length}</b> classics</a><a href={u('/roadmap/')}><b>{areas}</b> skill areas</a><a href={u('/puzzles/')}><b>{pz.puzzles.length}</b> checked puzzles</a></p>
             </div>
-            {bug && <div class="home-bug"><PuzzleCard p={bug} /></div>}
+            {/* Today's bug first; "Another bug" walks through the rest, unsolved ones first. */}
+            <div class="home-bug" data-deck="bug">
+                {bugDeck.map((p, n) => <div data-card hidden={n > 0}><PuzzleCard p={p} /></div>)}
+                <p class="home-next"><span data-deck-note></span><button type="button" data-next>Another bug →</button></p>
+            </div>
+            <Shelf stack={[{ href: '/puzzles/', title: 'Puzzles', note: `${pz.puzzles.length}, all checked` }, { href: '/roadmap/', title: 'Roadmap', note: `${areas} skill areas` }, { href: '/canon/', title: 'The Canon', note: `${canon.length} classics` }]} />
         </section>
 
         <!-- ===== Today: the best new piece, and a classic ===== -->
@@ -123,18 +132,25 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
             <div class:list={['home-two', { solo: !lead, 'classic-first': classicFirst }]}>
                 {lead && (
                     <article class="home-pick" data-link={lead.link}>
+                        <a class="home-art" data-cat={lead.category} href={lead.link} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true" data-read><Thumb i={lead} w={640} h={260} eager /></a>
                         <p class="home-k"><b>New today</b>{lead.brief?.kind ? ` · ${KIND[lead.brief.kind].label}` : ''}{lead.brief?.level ? ` · ${lead.brief.level}` : ''}{lead.brief?.minutes ? ` · ${lead.brief.minutes} min` : ''}</p>
                         <h3><a href={lead.link} target="_blank" rel="noopener noreferrer" data-read>{lead.title}</a></h3>
                         <p class="home-why">{lead.meta?.description ?? lead.learn ?? (lead.brief?.kind && KIND[lead.brief.kind].intent)}</p>
                         <p class="home-src">{lead.feedTitle}</p>
                     </article>
                 )}
-                <article class="home-pick home-classic" data-link={classic.data.url}>
-                    <p class="home-k"><b>{classicFirst ? 'Start here: a classic' : 'A classic'}</b> · {categoryShort(classic.data.track)} · {classic.data.minutes} min</p>
-                    <h3><a href={classic.data.url} target="_blank" rel="noopener noreferrer" data-read>{classic.data.title}</a></h3>
-                    <p class="home-why">{classic.data.why}</p>
-                    <p class="home-src">{classic.data.author}</p>
-                </article>
+                <div class="home-pick home-classic" data-deck="classic">
+                    {classicDeck.map((c, n) => (
+                        <article data-card data-link={c.data.url} hidden={n > 0}>
+                            <a class="home-art" data-cat={c.data.track} href={c.data.url} target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true" data-read><Cover seed={c.data.title} track={c.data.track} w={640} h={260} /></a>
+                            <p class="home-k"><b>{classicFirst ? 'Start here: a classic' : 'A classic'}</b> · {categoryShort(c.data.track)} · {c.data.minutes} min</p>
+                            <h3><a href={c.data.url} target="_blank" rel="noopener noreferrer" data-read>{c.data.title}</a></h3>
+                            <p class="home-why">{c.data.why}</p>
+                            <p class="home-src">{c.data.author}</p>
+                        </article>
+                    ))}
+                    <p class="home-next"><button type="button" data-next>Another classic →</button></p>
+                </div>
             </div>
             <div class="home-time tb">
                 <div class="tb-bar" role="group" aria-label="How long do you have?">
@@ -147,11 +163,14 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
             </div>
         </section>
 
+        <!-- ===== Live, between editions (the reader's browser asks; hidden if nothing answers) ===== -->
+        <Live />
+
         <!-- ===== The parts: headlines with their source; the first says why to open it ===== -->
         <div class="home-parts">
             {full.map(p => (
-                <section class="home-part" aria-labelledby={`part-${p.slug}`}>
-                    <h2 id={`part-${p.slug}`}><a href={u(p.href)}>{p.title}<span aria-hidden="true"> →</span></a></h2>
+                <section class="home-part" data-part={p.slug} aria-labelledby={`part-${p.slug}`}>
+                    <h2 id={`part-${p.slug}`}><a href={u(p.href)}><i><Icon name={p.slug} /></i>{p.title}<span aria-hidden="true"> →</span></a></h2>
                     <ul class="home-items" role="list">
                         {p.items.map((x, n) => (
                             <li><a href={x.href} target={x.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" data-read>{x.title}</a><span>{x.meta}</span>{n === 0 && x.note && <p>{x.note}</p>}</li>
@@ -175,6 +194,24 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
 
 <script>
     import { getHistory } from '../lib/history-client';
+    // ---------- Decks: another bug, another classic (ones you haven't done come first) ----------
+    document.querySelectorAll<HTMLElement>('[data-deck]').forEach(deck => {
+        const cards = [...deck.querySelectorAll<HTMLElement>('[data-card]')], note = deck.querySelector<HTMLElement>('[data-deck-note]');
+        const answered = (c: HTMLElement) => !!c.querySelector('.pz.is-answered'), isDone = (c: HTMLElement) => answered(c) || c.classList.contains('is-read');
+        const seen = new Set<HTMLElement>([cards[0]]);
+        const paint = () => { if (note) { const n = cards.filter(answered).length; note.textContent = n ? `${n} of ${cards.length} done` : `${cards.length} to try`; } };
+        deck.querySelector('[data-next]')?.addEventListener('click', () => {
+            const now = cards.findIndex(c => !c.hidden), rest = [...cards.slice(now + 1), ...cards.slice(0, now)];
+            if (rest.every(c => seen.has(c))) { seen.clear(); seen.add(cards[now]); }
+            const next = rest.find(c => !seen.has(c) && !isDone(c)) ?? rest.find(c => !seen.has(c)) ?? rest[0];
+            if (!next) return;
+            cards[now].hidden = true; next.hidden = false; seen.add(next);
+            next.classList.remove('deal'); void next.offsetWidth; next.classList.add('deal');
+        });
+        deck.addEventListener('click', () => setTimeout(paint));
+        setTimeout(paint); // after the puzzle script has restored earlier answers
+    });
+
     // ---------- Time budget: best unread pieces that fit, one per desk first (remembered for today) ----------
     {
         type P = { u: string; t: string; m: number; k: string; d: string };

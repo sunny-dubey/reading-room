@@ -1,11 +1,14 @@
 ---
 import { u } from '../lib/url';
+import Icon from './Icon.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { CATEGORIES } from '../lib/feeds';
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 // One navigation: the six parts of the edition, in Sunny's priority order (2026-11-25). Every other page belongs
 // to a part (so its part is highlighted there); desks and study pages are reached from Learn, the rest from the footer.
 const AI = ['ai-eng', 'ml'] as string[];
+// Study pages, listed under the parts in the sidebar (wide screens only; elsewhere they're in the footer map).
+const STUDY = [['/roadmap/', 'Roadmap'], ['/canon/', 'Canon'], ['/puzzles/', 'Puzzles'], ['/sources/', 'Sources']];
 const PARTS = [
     { href: '/digest/', label: 'Summary', also: [] },
     { href: '/discover/', label: 'Discover', also: ['/startups/', '/big-tech/', '/communities/'] },
@@ -15,15 +18,21 @@ const PARTS = [
     { href: '/try/', label: 'Try it', also: ['/puzzles/'] },
     { href: '/thoughts/', label: 'Thoughts', also: [] },
 ].map(p => ({ ...p, active: [p.href, ...p.also].some(h => path.startsWith(u(h))) }));
+// On a study page the sidebar highlights that page, not its part as well.
+const inStudy = STUDY.some(([href]) => path.startsWith(u(href)));
 ---
 <div class="nav-wrap">
     <nav class="nav" aria-label="Primary">
         <a class="brand" href={u('/')}>
-            <span class="brand-mark" aria-hidden="true">R</span>
+            <img class="brand-mark" src={u('/icon.svg')} width="30" height="30" alt="" />
             <span class="brand-name">The Reading Room</span>
         </a>
         <div class="nav-links">
-            {PARTS.map(p => <a href={u(p.href)} aria-current={p.active ? 'page' : undefined}>{p.label}</a>)}
+            {PARTS.map(p => <a href={u(p.href)} data-part={p.href.slice(1, -1)} class:list={[{ 'has-current': p.active && inStudy }]} aria-current={p.active ? 'page' : undefined}><Icon name={p.href.slice(1, -1)} />{p.label}</a>)}
+        </div>
+        <div class="nav-links nav-study">
+            <b>Study</b>
+            {STUDY.map(([href, label]) => <a href={u(href)} aria-current={path.startsWith(u(href)) ? 'page' : undefined}><Icon name={href.slice(1, -1)} />{label}</a>)}
         </div>
         <div class="nav-tools">
             <a href={u('/search/')} class="icon-btn" aria-label="Search" title="Search">
