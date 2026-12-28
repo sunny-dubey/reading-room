@@ -2,6 +2,7 @@
 // The front page: masthead, the time budget, a link to Today's summary, and six short boxes (≤3 items each)
 // that open the part pages. The full bands live in src/components/Edition.astro.
 import { u } from '../lib/url';
+import { jsonScript } from '../lib/json-script';
 import Base from '../layouts/Base.astro';
 import Gets from '../components/Gets.astro';
 import ReadingClient from '../components/ReadingClient.astro';
@@ -99,7 +100,7 @@ const cards: { slug: string; title: string; href: string; sub: string; items: It
                     {[15, 30, 60].map(m => <button type="button" class="tb-chip" data-budget={m} aria-pressed="false">{m === 60 ? '1 hour' : `${m} min`}</button>)}
                 </div>
                 <ol class="tb-list" data-budget-list hidden></ol>
-                <script type="application/json" id="budget-pool" set:html={JSON.stringify(budgetPool)} />
+                <script type="application/json" id="budget-pool" set:html={jsonScript(budgetPool)} />
             </section>
         )}
 

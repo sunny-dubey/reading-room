@@ -6,6 +6,7 @@ import { isRoundup } from './summarize';
 import { getMeta, makeThumb, cleanDescription } from './meta';
 import { mapLimit } from './summarize';
 import * as skills from './skills';
+import { buildPlan } from './plan';
 import type { ReadKind } from './summarize';
 
 const DAY = 864e5;
@@ -149,6 +150,15 @@ async function buildReading() {
     const experimental = byRank.filter(i => bandOf(i) === 'experimental' && !i.hype && notLead(i) && (i.brief?.worth ?? 0) >= 2.5).slice(0, 6);
     const research = byRank.filter(i => bandOf(i) === 'research').slice(0, 6);
     const thoughts = byRank.filter(i => bandOf(i) === 'thoughts' && !i.hype && (i.brief?.worth ?? 0) >= 2).slice(0, 4);
+    // The reading plan (/digest/) picks from the whole edition: topStories leaves out whatever the desks and the wire
+    // already show, which on most days is nearly everything.
+    const planPool = byRank.filter(i => frontable(i) && (i.brief?.worth ?? 0) >= 3);
+    const learnPool = planPool.filter(i => bandOf(i) === 'learn');
+    const plan = buildPlan({
+        lead: deepCands, learn: learnPool, research,
+        bigtech: edition.filter(i => i.bigtech && bandOf(i) !== 'research').sort((a, b) => +b.date - +a.date),
+        experimental: [...planPool.filter(i => bandOf(i) === 'experimental'), ...experimental],
+    });
     // The article's own description and preview image for everything shown with a picture or a dek.
     const showcase = [...new Set([...deepCands, ...topStories, ...experimental, ...thoughts, ...research, ...desks.flatMap(d => d.items), ...wire])];
     await mapLimit(showcase, 8, async i => {
@@ -169,8 +179,8 @@ async function buildReading() {
     const deskTop = CATEGORIES.flatMap(c => edition.filter(i => i.category === c.id).sort((a, b) => rank(b, now) - rank(a, now)).slice(0, 12));
     const { getStartups } = await import('./startups');
     await getStartups(now, roadmap); // the approach skill, for the Discover band
-    await skills.learn([...deepCands, ...topStories, ...bigtechDay, ...experimental, ...thoughts, ...showcase, ...deskTop].filter(i => bandOf(i) !== 'research'));
-    await skills.check([...deepCands.slice(0, 3), ...topStories]);
+    await skills.learn([...plan, ...deepCands, ...topStories, ...bigtechDay, ...experimental, ...thoughts, ...showcase, ...deskTop].filter(i => bandOf(i) !== 'research'));
+    await skills.check([...plan.filter(i => bandOf(i) !== 'research'), ...deepCands.slice(0, 3), ...topStories]);
     await skills.paperGist([...research, ...showcase, ...deskTop].filter(i => bandOf(i) === 'research'));
     await skills.saveSkills();
     const thumbFor = async (i: FeedItem, w: number) => { if (i.meta?.image) i.meta.thumb = await makeThumb(i.meta.image, w); };
@@ -186,7 +196,7 @@ async function buildReading() {
         return { ...c, total: mine.length, items: [...varied, ...list.filter(i => !varied.includes(i))].slice(0, 5) };
     }).filter(d => d.items.length);
 
-    return { edition, big, experimental, research, thoughts, bigtech: { day: bigtechDay, week: bigtechWeek }, week: { big: weekBig, desks: weekDesks }, items, learning, status, fetchedAt, now, deepRead, deepCands, fresh, picks, desks, wire, topStories, postmortem, tracks, pulse, startups, roadmap };
+    return { edition, plan, learnPool, big, experimental, research, thoughts, bigtech: { day: bigtechDay, week: bigtechWeek }, week: { big: weekBig, desks: weekDesks }, items, learning, status, fetchedAt, now, deepRead, deepCands, fresh, picks, desks, wire, topStories, postmortem, tracks, pulse, startups, roadmap };
 }
 
 /** "Launch HN: Acme (YC W26) – Agents that file your taxes" → name, batch, tagline. */

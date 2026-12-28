@@ -41,6 +41,7 @@ jobs:
             !.cache/models
           key: articles-${{ github.run_id }}
           restore-keys: articles-
+      - run: npm test
       - run: npm run build 2>&1 | tee build.log; test ${PIPESTATUS[0]} -eq 0
         shell: bash
         env:

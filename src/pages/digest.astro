@@ -18,7 +18,7 @@ import { KIND } from '../lib/summarize';
 import { bandOf } from '../lib/reading';
 
 const r = await getReading();
-const { now, fetchedAt, deepCands, topStories, wire, bigtech, experimental, research, thoughts, roadmap } = r;
+const { now, fetchedAt, plan, learnPool, deepCands, wire, bigtech, experimental, research, thoughts, roadmap } = r;
 const su = await getStartups();
 const gh = await getGitHub(now, roadmap);
 const cm = await getCommunities(now, roadmap);
@@ -27,17 +27,7 @@ const bf = await getBriefing();
 const day = new Date(now).toISOString().slice(0, 10);
 
 // The reading plan: the few pieces most worth the time today, in an order that builds: start readable, then go
-// deeper, then something to try, then one paper. Each with what you'll learn, level, minutes and a question.
-const seen = new Set<string>();
-const take = (list: typeof topStories, n: number) => list.filter(i => !seen.has(i.link) && !i.hype && (i.brief?.minutes ?? 0) > 0 && seen.add(i.link)).slice(0, n);
-const plan = [
-    ...take(deepCands, 1),
-    ...take(topStories.filter(i => i.brief?.level !== 'Advanced'), 1),
-    ...take(topStories, 1),
-    ...take(bigtech.day.filter(i => bandOf(i) !== 'research'), 1),
-    ...take(experimental, 1),
-    ...take(research, 1),
-].slice(0, 6);
+// deeper, then something to try, then one paper (src/lib/plan.ts). Each with what you'll learn, level, minutes and a question.
 const planMinutes = plan.reduce((n, i) => n + (i.brief?.minutes ?? 0), 0);
 const step = (i: (typeof plan)[number], k: number) =>
     k === 0 ? 'Start here' : bandOf(i) === 'experimental' ? 'Then try it' : bandOf(i) === 'research' ? 'If you have time: a paper' : i.bigtech ? 'How a big team does it' : k === 1 ? 'Next' : 'Go deeper';
@@ -50,7 +40,7 @@ const parts: { n: number; name: string; href: string; lines: Line[] }[] = [
         ...(gh.featured ? [{ title: gh.featured.name, href: gh.featured.url, meta: 'On GitHub', note: gh.featured.description }] : []),
         ...cm.everywhere.slice(0, 2).map(g => ({ title: g.threads[0].title, href: g.threads[0].url, meta: 'Discussed in several communities' })),
     ] },
-    { n: 2, name: 'Learn', href: '/learn/', lines: [...deepCands.slice(0, 1), ...topStories.slice(0, 5)].map(i => ({ title: i.title, href: i.link, meta: `${categoryShort(i.category)} · ${i.feedTitle}`, note: i.learn })) },
+    { n: 2, name: 'Learn', href: '/learn/', lines: [...new Set([...deepCands.slice(0, 1), ...learnPool])].slice(0, 6).map(i => ({ title: i.title, href: i.link, meta: `${categoryShort(i.category)} · ${i.feedTitle}`, note: i.learn })) },
     { n: 3, name: 'News', href: '/news/', lines: [
         ...[...biz.top, ...biz.river].slice(0, 3).map(b => ({ title: b.lead.title, href: b.lead.link, meta: `Business · ${outlet(b.lead)}` })),
         ...wire.filter(i => !i.hype).slice(0, 3).map(i => ({ title: i.title, href: i.link, meta: `${categoryShort(i.category)} · ${i.feedTitle}` })),
@@ -72,7 +62,7 @@ await saveSkills();
 
         {plan.length > 0 && (
             <section class="dg-plan" aria-labelledby="dg-plan-h">
-                <h2 id="dg-plan-h">Your reading plan <span class="dg-plan-total">{plan.length} pieces · about {planMinutes} min</span></h2>
+                <h2 id="dg-plan-h">Your reading plan <span class="dg-plan-total">{plan.length} {plan.length === 1 ? 'piece' : 'pieces'} · about {planMinutes} min</span></h2>
                 <ol class="dg-plan-list" role="list">
                     {plan.map((i, k) => (
                         <li data-link={i.link}>

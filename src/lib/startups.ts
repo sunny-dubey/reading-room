@@ -9,6 +9,7 @@ import { EDITION_WINDOW } from './edition';
 import { embed, cosine } from './embed';
 import { approach, type Approach } from './skills';
 import type { Topic } from './roadmap';
+import { whereFits, type Where } from './hiring';
 
 // A funding word is required (an amount alone isn't a round: "$215 million plan").
 const FUNDING = /\b(rais(es|ed|ing)|funding|fundraise|series [a-h]|seed (round|funding)|pre-seed|pre-series [a-h]|valuation|valued at|unicorn|(secures?|bags?|lands?|closes?|nabs?|gets?) \S*\s?(?:US)?[$€£₹])/i;
@@ -18,16 +19,7 @@ const DEEP = /\b(quantum|qubits?|fusion|fission|nuclear|semiconductors?|chips?|c
 const IMPACT = /\b(climate|carbon|emissions?|decarboni[sz]\w*|clean (energy|tech)|solar|wind (power|farm)|grid|heat pumps?|water|agri\w*|farm\w*|food security|health\w*|patients?|medical|hospitals?|clinic\w*|diagnos\w*|education|edtech|students?|learning platform|accessib\w*|financial inclusion|inclusion|rural|poverty|disaster|wildfire|recycl\w*|circular economy|refugees?)\b/i;
 
 export interface StartupStory { item: FeedItem; also: FeedItem[]; amount?: string; round?: string; deep: boolean; impact: boolean }
-export interface HiringPost { company: string; line: string; url: string; at: number; remote: boolean; where: 'India' | 'Remote · worldwide' }
-
-// Sunny's hiring rule (2026-11-25): India in any form (onsite, hybrid, remote), or remote open worldwide.
-// Remote limited to a country or region elsewhere ("Remote (US only)", "within EST") doesn't count.
-const INDIA = /\b(india|bangalore|bengaluru|mumbai|pune|hyderabad|delhi|new delhi|ncr|gurgaon|gurugram|noida|chennai|kolkata|ahmedabad|kochi|jaipur|indore)\b/i;
-const REMOTE = /\bremote\b/i;
-const WORLDWIDE = /\b(worldwide|world-?wide|global(ly)?|anywhere|any (country|timezone|location)|apac|asia)\b/i;
-const RESTRICTED = /\b(us|usa|u\.s\.?|united states|canada|uk|u\.k\.|eu|europe|european|emea|americas|north america|latam|germany|france|spain|netherlands|australia|nz|est|pst|cet|et|pt)\b[^|]{0,15}\b(only|based|timezones?|hours|residents?|citizens?)\b|\b(remote|us|eu|uk)[\s\-–—:,(]{0,4}(us|usa|u\.s\.|canada|uk|eu|europe|emea|americas|north america)\b(?![^|]*\b(worldwide|global|anywhere)\b)|\bwithin (the )?(us|eu|uk|est|pst)\b/i;
-export const whereFits = (line: string): HiringPost['where'] | null =>
-    INDIA.test(line) ? 'India' : REMOTE.test(line) && (WORLDWIDE.test(line) || !RESTRICTED.test(line)) ? 'Remote · worldwide' : null;
+export interface HiringPost { company: string; line: string; url: string; at: number; remote: boolean; where: Where }
 
 const source = (i: FeedItem) => i.feedId.startsWith('su-deep-') ? 'deep' : i.feedId.startsWith('su-impact-') ? 'impact' : 'news';
 

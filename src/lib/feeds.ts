@@ -173,7 +173,7 @@ async function load(): Promise<{ items: FeedItem[]; status: FeedStatus[]; fetche
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const items = parseFeed(await res.text())
-                .filter(i => i.link && i.title && !isNaN(+i.date) && +i.date >= cutoff && +i.date <= Date.now() + 864e5)
+                .filter(i => /^https?:\/\//i.test(i.link) && i.title && !isNaN(+i.date) && +i.date >= cutoff && +i.date <= Date.now() + 864e5)
                 .filter(i => !data.onlyTags || (i.tags ?? []).some(t => data.onlyTags!.includes(t)))
                 .filter(i => !data.skipTitles || !new RegExp(data.skipTitles, 'i').test(i.title))
                 .sort((a, b) => +b.date - +a.date)

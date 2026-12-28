@@ -9,7 +9,7 @@
 - **Read-only and click-only:** no editor, accounts, syncing or text inputs. Progress, read history and preferences live in the browser (localStorage). No personal features (notebook, saved links, progress.yaml, `/til` were removed 2026-11-23).
 - **Informative over opinion; practical over hype.** Data-led sources for macro. Never scrape sites that block bots (Stooq, NSE/BSE, Reddit, X, LinkedIn…); official APIs and feeds only; links and short titles, never copied text.
 - **Removed on request, don't re-add:** the editor's note on the front page, the scrolling markets ticker, the 13-desk chip bar, Today's plan/aura/rabbit hole/two takes/your reading.
-- **Hiring rule:** HN postings count only if in India (onsite, hybrid or remote) or remote open worldwide; region-restricted remote is dropped (`whereFits` in startups.ts).
+- **Hiring rule:** HN postings count only if in India (onsite, hybrid or remote) or remote open worldwide; "Remote" with no stated region, or region-restricted, is dropped (`whereFits` in hiring.ts).
 - Phone readability matters: reading text 16px, metadata 13px, no sideways scroll; no font under 12px in global.css.
 - **Design = calm reading layout** (Sunny, 2026-11-25: "content is not the issue, design and viewability is"): the front, part and summary pages use `.calm` (end of global.css): one column ~740px, sentence-case small grey labels (no letter-spaced capitals), serif titles carry the hierarchy, hairline separators and whitespace instead of double rules and coloured card borders, one supporting line per item (extra detail behind a toggle, e.g. startups' "Why it fits"). Keep new sections to that style.
 
@@ -51,5 +51,7 @@
 - Wrap every internal link in `u()` from `src/lib/url.ts`, never a bare `/path`.
 - Small helpers inside `.astro` templates must be called as functions (`{Line(x)}`), not used as tags.
 - In YAML, quote values containing `: `.
+- Tests: `npm test` (hiring rule, reading plan, JSON-in-script escaping); also run before every deploy. Keep the tested modules import-free.
+- JSON inside a `<script>` goes through `jsonScript()`, never bare `JSON.stringify`.
 - Commands: `npm run dev` (http://localhost:4321/reading-room/; set `LLM_BUDGET_MIN=2` for quick reloads), `npm run build`, `npm run check:links`.
 - **Home page** (2026-11-27, "fix the first page"; `.home*` styles at the end of global.css): a clean header (title, tagline, quiet date line), a "Start here" hero (the lead with kind/level/minutes, You'll learn, Read it + Today's reading plan buttons), the time budget ("Less time?"), then the six parts as light cards (2 per row on desktop, 1 on phones; headlines only, ≤3 each, no headline repeated across cards, Learn falls back to desk picks on quiet days).

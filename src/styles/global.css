@@ -298,9 +298,9 @@ a.tile:hover, .tile.hoverable:hover { border-color: color-mix(in srgb, var(--acc
 }
 
 /* ---------- Search ---------- */
-.search-box { display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 18px; border-radius: 999px; margin-bottom: 18px; }
+.search-box { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 6px 8px 6px 18px; border-radius: 999px; margin-bottom: 18px; }
 .search-box svg { width: 18px; height: 18px; color: var(--faint); flex: none; }
-.search-input { flex: 1; font: inherit; font-size: 16px; padding: 10px 0; border: 0; background: none; color: var(--fg); outline: none; }
+.search-input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 0; border: 0; background: none; color: var(--fg); outline: none; }
 #status { font: 12.5px var(--mono); color: var(--faint); margin: 0 4px 12px; }
 
 /* ---------- Footer ---------- */
@@ -1340,6 +1340,8 @@ body { font-size: 15px; line-height: 1.5; }
     content: '✓'; display: inline-block; margin-left: .35em; font: 700 .62em var(--sans); color: var(--c-library); vertical-align: .18em;
 }
 
+:is(.dg-items, .tb-list, .su-t, .gh-feat, .gh-list) a.is-read::after { content: ' ✓'; color: var(--c-library); font-size: .8em; }
+
 /* Stale-edition notice under the dateline */
 .fp-stale { margin: 6px auto 0; width: fit-content; padding: 3px 10px; border: 1px solid var(--border-2); border-radius: 3px; font: 600 12px var(--sans); color: var(--muted); text-align: center; }
 
@@ -1796,7 +1798,7 @@ details.inc[open] .inc-cause-line { display: none; }
 .home-items a { font: 600 16.5px/1.35 var(--serif-d); color: var(--fg); text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .home-items a:hover { text-decoration: underline; }
 .home-items span { font: 500 12.5px var(--sans); color: var(--faint); }
-.home-items li.is-read a { color: var(--muted); }
+.home-items a.is-read + span::after { content: ' · ✓ Read'; color: var(--c-library); }
 .home-empty { margin: 0; flex: 1; font: italic 15px var(--serif-d); color: var(--muted); }
 .home-open { margin-top: 16px; font: 600 14px var(--sans); color: var(--ed-accent); text-decoration: none; }
 .home-open:hover { text-decoration: underline; }
