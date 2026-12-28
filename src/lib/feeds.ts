@@ -160,19 +160,33 @@ function parseFeed(xml: string): Parsed[] {
     throw new Error('not an RSS or Atom feed');
 }
 
-async function load(): Promise<{ items: FeedItem[]; status: FeedStatus[]; fetchedAt: Date }> {
-    const feeds = await getCollection('feeds');
-
-    const results = await Promise.all(feeds.map(async ({ id, data }) => {
-        const base: FeedStatus = { id, title: data.title, url: data.url, site: data.site, category: data.category, ok: false, count: 0 };
-        const cutoff = Date.now() - data.maxAgeDays * 864e5;
+// GitHub's build machine drops connections when every feed is asked for at once (up to 97 lost in one build, 2026-12-28):
+// a limited number at a time, and two more tries when the connection fails or times out. A site's own refusal (HTTP 4xx) is final.
+const AT_ONCE = 16;
+async function fetchFeed(url: string): Promise<string> {
+    for (let attempt = 1; ; attempt++) {
         try {
-            const res = await fetch(data.url, {
+            const res = await fetch(url, {
                 signal: AbortSignal.timeout(TIMEOUT_MS),
                 headers: { 'User-Agent': 'reading-room feed reader (+https://sunny-dubey.github.io/reading-room/)', Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5' },
             });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const items = parseFeed(await res.text())
+            if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { final: res.status < 500 });
+            return await res.text();
+        } catch (err: any) {
+            if (err.final || attempt === 3) throw err.cause?.code ? new Error(`${err.message} (${err.cause.code})`) : err;
+            await new Promise(r => setTimeout(r, attempt * 1500));
+        }
+    }
+}
+
+async function load(): Promise<{ items: FeedItem[]; status: FeedStatus[]; fetchedAt: Date }> {
+    const feeds = await getCollection('feeds');
+
+    const results = await mapLimit(feeds, AT_ONCE, async ({ id, data }) => {
+        const base: FeedStatus = { id, title: data.title, url: data.url, site: data.site, category: data.category, ok: false, count: 0 };
+        const cutoff = Date.now() - data.maxAgeDays * 864e5;
+        try {
+            const items = parseFeed(await fetchFeed(data.url))
                 .filter(i => /^https?:\/\//i.test(i.link) && i.title && !isNaN(+i.date) && +i.date >= cutoff && +i.date <= Date.now() + 864e5)
                 .filter(i => !data.onlyTags || (i.tags ?? []).some(t => data.onlyTags!.includes(t)))
                 .filter(i => !data.skipTitles || !new RegExp(data.skipTitles, 'i').test(i.title))
@@ -190,7 +204,8 @@ async function load(): Promise<{ items: FeedItem[]; status: FeedStatus[]; fetche
             console.warn(`[feeds] ${id}: ${error}`);
             return { status: { ...base, error }, items: [] as FeedItem[] };
         }
-    }));
+    });
+    console.log(`[feeds] ${results.filter(r => r.status.ok).length} of ${feeds.length} loaded`);
 
     // Summarise learning items at build time (cached on disk), then drop raw HTML.
     // Drop duplicate links (the same post can appear in two feeds).
