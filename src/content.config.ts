@@ -49,6 +49,11 @@ const roadmap = defineCollection({
             group: z.string().optional(),
             why: z.string().optional(),
             about: z.string().optional(),
+            // Smaller topics folded into this one: their ids still work for ticks and deep links.
+            merged: z.array(z.object({ id: z.string(), name: z.string() })).default([]),
+            // The hand-picked first read, and the Canon reads that belong here.
+            start: z.object({ title: z.string(), source: z.string(), url: z.string().url(), minutes: z.number().int().positive().optional() }).optional(),
+            canon: z.array(z.string()).default([]),
         })),
     }),
 });

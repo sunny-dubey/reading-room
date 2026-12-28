@@ -221,7 +221,7 @@
     expires = datetime.fromtimestamp(token.issued_at, timezone.utc) + timedelta(minutes=15)
     return datetime.now(timezone.utc) > expires
   proof: Ran it with TZ=Asia/Kolkata, a token issued that second was already expired. With aware UTC, valid now and expired after 20 minutes.
-  read: topic:distributed-system-challenges
+  read: topic:what-is-a-distributed-system
 
 - id: adv-two-bugs-fileserver
   type: bug
@@ -527,7 +527,7 @@
   hint: Per day first.
   explain: 500M × 500 B = 250 GB a day. × 365 ≈ 91 TB a year, before replication and indexes.
   proof: 500e6 × 500 × 365 / 1e12 = 91.25
-  read: topic:storage-estimation
+  read: topic:capacity-estimation
 
 - id: est-video-bandwidth
   type: estimate
@@ -538,7 +538,7 @@
   hint: Megabits to megabytes is ÷ 8.
   explain: 30 min = 1,800 s. 5 Mbps = 0.625 MB/s, so 1,125 MB per viewer. × 10M = 11.25 PB a day. This is why video runs on CDNs.
   proof: 10e6 × 1800 × 5e6 / 8 / 1e15 = 11.25
-  read: topic:bandwidth-estimation
+  read: topic:capacity-estimation
 
 - id: est-ssd-scan
   type: estimate
@@ -569,7 +569,7 @@
   hint: A day has about 86,400 seconds (call it 100,000).
   explain: 2 billion requests / 86,400 s ≈ 23,000 req/s on average. Plan for peaks of 2 to 3× that.
   proof: 100e6 × 20 / 86400 = 23,148
-  read: topic:traffic-estimation
+  read: topic:capacity-estimation
 
 - id: est-session-cache
   type: estimate
@@ -695,7 +695,7 @@
     - Sometimes duplicated, sometimes lost
   answer: 1
   explain: Committing first gives at-most-once delivery, so a crash loses the message. Process first, then commit (at-least-once), and make processing idempotent.
-  read: topic:at-most-once
+  read: topic:at-least-once
 
 - id: sc-process-before-commit
   type: scenario
@@ -707,7 +707,7 @@
     - Processed exactly once
   answer: 0
   explain: At-least-once. The offset wasn't saved, so the message comes back. That's why consumers must be idempotent, e.g. dedupe on a message ID inside the same transaction as the effect.
-  read: topic:exactly-once-semantics
+  read: topic:at-least-once
 
 - id: sc-2pc-coordinator
   type: scenario
@@ -719,7 +719,7 @@
     - Wait, holding their locks, until the coordinator comes back
   answer: 2
   explain: A participant that voted yes can't decide alone, because others might have been told to abort. 2PC blocks, which is why it's avoided across services (use sagas) or run with a replicated coordinator.
-  read: topic:two-phase-commit-2pc
+  read: topic:distributed-transactions
 
 - id: sc-lease-gc-pause
   type: scenario
@@ -744,7 +744,7 @@
     - Durability
   answer: 1
   explain: Read-your-writes. Fixes include reading the user's own data from the primary for a short window, or waiting until the replica has caught up to the write's log position.
-  read: topic:read-your-writes-consistency
+  read: topic:strong-consistency
 
 - id: sc-two-node-failover
   type: scenario
@@ -756,7 +756,7 @@
     - Both stop serving writes
   answer: 1
   explain: Neither node can tell a dead peer from a broken link. Without a third vote (a witness or quorum), automatic failover risks two primaries. Use three voters or fencing.
-  read: topic:split-brain-problem
+  read: topic:quorum
 
 - id: sc-hot-key-expiry
   type: scenario

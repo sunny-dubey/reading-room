@@ -7,6 +7,10 @@ const writeSet = (k: string, s: Set<string>) => { try { localStorage.setItem(k, 
 
 export const getSet = (kind: Kind) => readSet(KEYS[kind]);
 
+/** A topic counts as learned when it is ticked, or when every older topic folded into it was. */
+export const learnedWith = (learned: Set<string>, id: string, merged: string[]) =>
+    learned.has(id) || (merged.length > 0 && merged.every(m => learned.has(m)));
+
 export function setProgress(kind: Kind, id: string, done: boolean) {
     const s = readSet(KEYS[kind]);
     done ? s.add(id) : s.delete(id);
