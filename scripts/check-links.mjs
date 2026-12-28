@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks every Canon link (and chapter link) and every Roadmap "Start here" link still resolves. Run: npm run check:links
+// Checks every Canon link (and chapter link), every outage write-up (lessons.yaml) and every Roadmap "Start here" link still resolves. Run: npm run check:links
 // (CI runs it after deploy, non-blocking). A 429 means the site is rate-limiting the checker,
 // not that the link is broken, so it's reported but doesn't fail the run.
 import { readFile } from 'node:fs/promises';
@@ -7,7 +7,8 @@ import { parse } from 'yaml';
 
 const canon = parse(await readFile('src/content/canon.yaml', 'utf8'));
 const roadmap = parse(await readFile('src/content/roadmap.yaml', 'utf8'));
-const links = [...roadmap.flatMap(a => a.topics.filter(t => t.start).map(t => ({ id: `roadmap/${t.id}`, url: t.start.url }))), ...canon.flatMap(c => [
+const lessons = parse(await readFile('src/content/lessons.yaml', 'utf8'));
+const links = [...lessons.map(l => ({ id: `lesson/${l.provider} ${l.year}`, url: l.url })), ...roadmap.flatMap(a => a.topics.filter(t => t.start).map(t => ({ id: `roadmap/${t.id}`, url: t.start.url }))), ...canon.flatMap(c => [
     { id: c.id, url: c.url },
     ...(c.parts ?? []).filter(p => p.url).map((p, j) => ({ id: `${c.id}/${j + 1}`, url: p.url })),
 ])];
@@ -26,7 +27,7 @@ await Promise.all(pages.map(async ([url, l]) => {
         bad.push(`ERR  ${l.id}  ${url}  (${err.cause?.code ?? err.name})`);
     }
 }));
-console.log(`checked ${pages.length} links (${canon.length} canon reads + chapters, roadmap starts): ${bad.length ? `${bad.length} broken` : 'all ok'}`);
+console.log(`checked ${pages.length} links (${canon.length} canon reads + chapters, roadmap starts, outage write-ups): ${bad.length ? `${bad.length} broken` : 'all ok'}`);
 bad.sort().forEach(b => console.log('  ' + b));
 if (limited.length) {
     console.log(`rate-limited, not checked (${limited.length}):`);

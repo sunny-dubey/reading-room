@@ -1,0 +1,15 @@
+---
+// One outage in "What broke, and why". Quotation marks mean the sentence is the provider's own.
+import type { Entry } from '../lib/lessons';
+import { fmtDuration } from '../lib/outages';
+interface Props { l: Entry }
+const { l } = Astro.props;
+const href = l.rca?.url ?? l.url;
+const when = l.known ? String(l.year) : new Date(l.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const meta = [when, l.duration ? `lasted ${fmtDuration(l.duration)}` : '', l.known || l.rca ? 'Full write-up' : 'Status page'].filter(Boolean).join(' · ');
+---
+<li data-link={href}>
+    <a href={href} target="_blank" rel="noopener noreferrer" data-read>{l.provider}: {l.title}</a>
+    {l.cause && <p>{l.known ? l.cause : `“${l.cause}”`}</p>}
+    <span>{meta}</span>
+</li>

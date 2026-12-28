@@ -1,0 +1,28 @@
+---
+// One Roadmap topic with its tick. On the Roadmap (compact) the name links to the area's page; there it lists what to read.
+import { u } from '../lib/url';
+import { topicPath } from '../lib/topic-links';
+import { duration } from '../lib/paths';
+import { getTopicView } from '../lib/topic-view';
+interface Props { t: Awaited<ReturnType<typeof getTopicView>>['areas'][number]['data']['topics'][number]; area: string; compact?: boolean }
+const { t, area, compact = false } = Astro.props;
+const { topics, startOf, reads, canon } = await getTopicView();
+const c = canon(t.id), s = compact ? undefined : startOf.get(t.id), r = compact ? [] : reads(t.id), level = topics.get(t.id)?.level;
+---
+<li class="rm-topic" id={t.id} data-topic={t.id} data-merged={t.merged.map(m => m.id).join(' ') || undefined} data-canon={c.map(x => x.id).join(' ') || undefined}>
+    <label class="rm-check" title="Mark as learned"><input type="checkbox" data-learn={t.id} aria-label={`Learned: ${t.name}`} /><span class="rm-box"></span></label>
+    {compact ? <a class="rm-topic-name" href={u(topicPath(area, t.id))}>{t.name}</a> : (
+        <div class="rm-topic-main">
+            <span class="rm-topic-name">{t.name}</span>{level && <span class:list={['lvl', `lvl-${level.toLowerCase()}`]} title="How hard this is to understand">{level}</span>}
+            {t.merged.length > 0 && <span class="rm-covers">Covers {t.merged.map(m => m.name).join(', ')}</span>}
+            {t.why && <span class="rm-covers">{t.why}</span>}
+            {(s || r.length > 0 || c.length > 0) && (
+                <div class="rm-links">
+                    {s && <a class="rm-start" href={s.url} target="_blank" rel="noopener noreferrer"><b>Start here</b>{s.title}<span>{s.source}{s.kind ? ` · ${s.kind}` : ''}{s.minutes ? ` · ${duration(s.minutes)}` : ''}</span></a>}
+                    {c.map(x => <a class="rm-canon" href={x.data.url} target="_blank" rel="noopener noreferrer" title={x.data.why}><b>Canon</b>{x.data.title}</a>)}
+                    {r.map(i => <a class="rm-read" href={i.link} target="_blank" rel="noopener noreferrer">{s && <b class="rm-recent">Recent</b>}{i.title}<span>{i.feedTitle}{i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}</span></a>)}
+                </div>
+            )}
+        </div>
+    )}
+</li>

@@ -4,24 +4,20 @@ import Base from '../layouts/Base.astro';
 import ReadingMast from '../components/ReadingMast.astro';
 import ReadingClient from '../components/ReadingClient.astro';
 import { GOALS } from '../components/goals';
-import { getReading, rank } from '../lib/reading';
+import RoadmapTopic from '../components/RoadmapTopic.astro';
+import { areaPath } from '../lib/topic-links';
+import { getTopicView } from '../lib/topic-view';
 import { getPaths, duration } from '../lib/paths';
 
-const { roadmap, now } = await getReading();
-const { areas, itemsByTopic, canonByTopic, topicMap, topics } = roadmap;
+const { roadmap, areas, topics, startOf, fits, canon, freshCount, grouped } = await getTopicView();
+const { topicMap } = roadmap;
 import { CATEGORIES } from '../lib/feeds';
-// Topics with a hand-picked start don't need a weak match to fill the space: only close ones are shown.
-const RECENT = 0.5;
-// A topic listed in several areas has its start written once; every listing shows it.
-const startOf = new Map(areas.flatMap(a => a.data.topics.flatMap(t => t.start ? [[t.id, t.start] as const] : [])));
-const hasStart = new Set(startOf.keys());
 const pathOf = new Map((await getPaths()).map(p => [p.goal, p]));
-const fits = (id: string) => (itemsByTopic.get(id) ?? []).filter(i => !hasStart.has(id) || (!i.skill?.denied && (i.skill?.sim ?? 0) >= RECENT));
 // Topic map: dots placed by meaning; size = how many reads teach the topic.
 const W = 1000, H = 600, PAD = 28;
 const dots = topicMap.map(p => {
     const t = topics.get(p.id)!;
-    const n = fits(p.id).length + (canonByTopic.get(p.id)?.length ?? 0) + (hasStart.has(p.id) ? 1 : 0);
+    const n = fits(p.id).length + canon(p.id).length + (startOf.has(p.id) ? 1 : 0);
     return { ...p, t, n, cx: PAD + p.x * (W - 2 * PAD), cy: PAD + p.y * (H - 2 * PAD) };
 });
 // Label only areas whose topics sit close together, at their centre.
@@ -43,24 +39,12 @@ const areaLabelsFit = areaLabels.sort((a, b) => b.n - a.n).filter(l => {
 });
 const unique = new Set(areas.flatMap(a => a.data.topics.map(t => t.id)));
 
-// Group each area's topics under their sub-headings, keeping order.
-const grouped = (topics: typeof areas[number]['data']['topics']) => {
-    const out: { group?: string; items: typeof topics }[] = [];
-    for (const t of topics) {
-        const last = out[out.length - 1];
-        if (last && last.group === t.group) last.items.push(t);
-        else out.push({ group: t.group, items: [t] });
-    }
-    return out;
-};
-const reads = (id: string) => fits(id).sort((a, b) => rank(b, now) - rank(a, now)).slice(0, 3);
 const areaById = new Map(areas.map(a => [a.id, a]));
 const goals = GOALS.map(g => ({ ...g, areas: g.areas.map(id => areaById.get(id)).filter(a => a !== undefined) }));
-const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t => fits(t.id).map(i => i.link))).size;
 ---
 <Base title="Roadmap" description="What I'm learning to become an exceptional engineer, topic by topic." accent="reading">
     <div class="rd">
-        <ReadingMast compact title="Roadmap" sub={`${areas.length} areas · ${unique.size} topics. Tick what you've learned; every article is matched to the topic it teaches.`}>
+        <ReadingMast compact title="Roadmap" sub={`${areas.length} areas · ${unique.size} topics. Tick what you've learned; open an area for what to read.`}>
             <div class="rm-overall" data-rm-overall>
                 <span class="bar"><span data-rm-bar style="width:0%"></span></span>
                 <span data-rm-count>0 / {unique.size} learned</span>
@@ -97,33 +81,12 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
                                 </span>
                             </summary>
                             <div class="rm-topics">
+                                <p class="rm-open"><a href={u(areaPath(a.id))}>What to read for each topic →</a></p>
                                 {grouped(a.data.topics).map(g => (
                                     <div class="rm-group">
                                         {g.group && <h3 class="rm-group-title">{g.group}</h3>}
                                         <ul role="list">
-                                            {g.items.map(t => {
-                                                const r = reads(t.id);
-                                                const c = canonByTopic.get(t.id) ?? [], s = startOf.get(t.id);
-                                                return (
-                                                    <li class="rm-topic" id={t.id} data-topic={t.id} data-merged={t.merged.map(m => m.id).join(' ') || undefined} data-canon={c.map(x => x.id).join(' ')}>
-                                                        <label class="rm-check" title="Mark as learned">
-                                                            <input type="checkbox" data-learn={t.id} aria-label={`Learned: ${t.name}`} />
-                                                            <span class="rm-box"></span>
-                                                        </label>
-                                                        <div class="rm-topic-main">
-                                                            <span class="rm-topic-name">{t.name}</span>{topics.get(t.id)?.level && <span class:list={['lvl', `lvl-${topics.get(t.id)!.level.toLowerCase()}`]} title="How hard this is to understand">{topics.get(t.id)!.level}</span>}
-                                                            {t.merged.length > 0 && <span class="rm-covers">Covers {t.merged.map(m => m.name).join(', ')}</span>}
-                                                            {(s || r.length > 0 || c.length > 0) && (
-                                                                <div class="rm-links">
-                                                                    {s && <a class="rm-start" href={s.url} target="_blank" rel="noopener noreferrer"><b>Start here</b>{s.title}<span>{s.source}{s.kind ? ` · ${s.kind}` : ''}{s.minutes ? ` · ${duration(s.minutes)}` : ''}</span></a>}
-                                                                    {c.map(x => <a class="rm-canon" href={x.data.url} target="_blank" rel="noopener noreferrer" title={x.data.why}><b>Canon</b>{x.data.title}</a>)}
-                                                                    {r.map(i => <a class="rm-read" href={i.link} target="_blank" rel="noopener noreferrer">{hasStart.has(t.id) && <b class="rm-recent">Recent</b>}{i.title}<span>{i.feedTitle}{i.brief?.minutes ? ` · ${i.brief.minutes} min` : ''}</span></a>)}
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    </li>
-                                                );
-                                            })}
+                                            {g.items.map(t => <RoadmapTopic t={t} area={a.id} compact />)}
                                         </ul>
                                     </div>
                                 ))}
@@ -169,73 +132,8 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
 </Base>
 
 <script>
-    import { getSet, setProgress, learnedWith } from '../lib/progress-client';
-    let learned = getSet('learned');
-    const canonDone = getSet('canon');
-    // Topics folded into another one: their old ticks and links (#old-id) still count.
-    const merged = new Map([...document.querySelectorAll<HTMLElement>('[data-merged]')].map(li => [li.dataset.topic!, li.dataset.merged!.split(' ')]));
-    const foldedInto = new Map([...merged].flatMap(([id, ms]) => ms.map(m => [m, id] as [string, string])));
-    const isDone = (id: string) => learnedWith(learned, id, merged.get(id) ?? []);
-
-    function paint() {
-        // Topic state: learned (ticked) > in progress (notes, saved, or a finished Canon read) > not started.
-        document.querySelectorAll<HTMLElement>('[data-topic]').forEach(li => {
-            const id = li.dataset.topic!;
-            const isLearned = isDone(id);
-            const started = (li.dataset.canon ?? '').split(' ').some(c => c && canonDone.has(c)) || (merged.get(id) ?? []).some(m => learned.has(m));
-            li.classList.toggle('is-learned', isLearned);
-            li.classList.toggle('is-started', !isLearned && started);
-            const cb = li.querySelector<HTMLInputElement>('[data-learn]');
-            if (cb) cb.checked = isLearned;
-        });
-        let total = 0, done = 0;
-        const seen = new Set<string>();
-        document.querySelectorAll<HTMLElement>('[data-rm-area]').forEach(area => {
-            const ids = [...new Set([...area.querySelectorAll<HTMLElement>('[data-topic]')].map(x => x.dataset.topic!))];
-            const n = ids.filter(isDone).length;
-            area.querySelector('[data-rm-area-count]')!.textContent = n ? `${n} of ${ids.length} learned` : `${ids.length} topics`;
-            ids.forEach(id => { if (!seen.has(id)) { seen.add(id); total++; if (isDone(id)) done++; } });
-        });
-        // Each goal's link says how far along it is, once something in it is ticked.
-        document.querySelectorAll<HTMLElement>('[data-rm-goal]').forEach(g => {
-            const ids = [...new Set([...g.querySelectorAll<HTMLElement>('[data-topic]')].map(x => x.dataset.topic!))];
-            const n = ids.filter(isDone).length, areas = g.querySelectorAll('[data-rm-area]').length;
-            document.querySelector(`[data-rm-goal-count="${g.id}"]`)!.textContent = n ? `${n} of ${ids.length} learned` : `${areas} areas`;
-        });
-        document.querySelector('[data-rm-count]')!.textContent = `${done} / ${total} learned`;
-        document.querySelectorAll<SVGCircleElement>('[data-map-dot]').forEach(c => {
-            const id = c.dataset.mapDot!;
-            c.classList.toggle('is-learned', isDone(id));
-            c.classList.toggle('is-started', !isDone(id) && !!document.querySelector(`[data-topic="${id}"].is-started`));
-        });
-        (document.querySelector('[data-rm-bar]') as HTMLElement).style.width = `${total ? (done / total) * 100 : 0}%`;
-    }
-
-    document.addEventListener('change', e => {
-        const cb = (e.target as HTMLElement).closest<HTMLInputElement>('[data-learn]');
-        if (!cb) return;
-        cb.checked ? learned.add(cb.dataset.learn!) : learned.delete(cb.dataset.learn!);
-        setProgress('learned', cb.dataset.learn!, cb.checked);
-        // Unticking also clears the folded topics, or they would tick it again.
-        if (!cb.checked) for (const m of merged.get(cb.dataset.learn!) ?? []) { learned.delete(m); setProgress('learned', m, false); }
-        paint();
-    });
-
-    // Deep links: /roadmap/#topic-id or #area-id opens the right area and highlights the topic.
-    function openFromHash() {
-        const id = decodeURIComponent(location.hash.slice(1));
-        if (!id) return;
-        const el = document.getElementById(id) ?? document.getElementById(foldedInto.get(id) ?? '');
-        if (!el) return;
-        const area = el.closest('details') ?? (el.tagName === 'DETAILS' ? el : null);
-        if (area) (area as HTMLDetailsElement).open = true;
-        if (el.classList.contains('rm-topic')) {
-            el.classList.add('is-target');
-            setTimeout(() => el.classList.remove('is-target'), 2500);
-        }
-        // An open area is taller than the screen: start at its heading, not its middle.
-        el.scrollIntoView({ block: el === area || el.matches('[data-rm-goal]') ? 'start' : 'center' });
-    }
+    import { mountRoadmap } from '../lib/roadmap-client';
+    mountRoadmap();
     // ---------- Topic map: tooltip, click to open, highlight a track ----------
     const tip = document.querySelector<HTMLElement>('[data-tmap-tip]');
     const frame = document.querySelector<HTMLElement>('.tmap-frame');
@@ -264,8 +162,4 @@ const freshCount = (a: typeof areas[number]) => new Set(a.data.topics.flatMap(t 
         document.querySelector('[data-tmap]')?.toggleAttribute('data-focus', on);
         document.querySelectorAll<SVGCircleElement>('[data-map-dot]').forEach(c => c.classList.toggle('is-focus', on && c.dataset.track === b.dataset.tmapTrack));
     }));
-
-    window.addEventListener('hashchange', openFromHash);
-    openFromHash();
-    paint();
 </script>

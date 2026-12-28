@@ -25,7 +25,7 @@ export interface Repo {
     pushedAt: string;
     starsPerDay: number;
     hn?: { points: number; comments: number; url: string; title: string };
-    topic?: { id: string; name: string; track: string; sim: number };
+    topic?: { id: string; name: string; areaId: string; track: string; sim: number };
     score: number;
 }
 
@@ -153,7 +153,7 @@ async function build(now: number, roadmap: { topics: Map<string, Topic>; topicVe
             repos.forEach((r, i) => {
                 let best: Topic | undefined, sim = 0;
                 for (const t of topics) { const s = cosine(vecs[i], roadmap.topicVec.get(t.id)!); if (s > sim) { sim = s; best = t; } }
-                if (best && sim >= (r.hn ? BAR_HN : BAR)) r.topic = { id: best.id, name: best.name, track: best.track, sim };
+                if (best && sim >= (r.hn ? BAR_HN : BAR)) r.topic = { id: best.id, name: best.name, areaId: best.areaId, track: best.track, sim };
             });
             if (process.env.GH_DEBUG) repos.forEach((r, i) => { if (!r.topic && r.hn) { let b = '', m = 0; for (const t of topics) { const x = cosine(vecs[i], roadmap.topicVec.get(t.id)!); if (x > m) { m = x; b = t.name; } } console.log('[github] no topic', r.name, m.toFixed(2), b, '|', r.description); } });
             repos = repos.filter(r => r.topic);

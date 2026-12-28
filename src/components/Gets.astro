@@ -1,4 +1,5 @@
 ---
+import { topicPath } from '../lib/topic-links';
 // "What you'll get" from a piece, so you know why to spend the time: the kind of read and what that means,
 // what it covers (the author's own section headings, else the concepts it touches), the Roadmap skill it
 // builds and the reading time. All computed at build time from the article (summarize.ts); no AI, no summary.
@@ -19,5 +20,5 @@ const lead = i.learn ?? (!compact ? kind?.intent : '') ?? '';
 const coversText = !(compact && i.learn) ? (covers.length ? `Covers: ${covers.join(' · ')}.` : touches.length ? `Touches ${touches.join(', ')}.` : '') : '';
 ---
 {kind && (
-    <p class:list={['gets', { compact, 'has-learn': !!i.learn }]}><b class="gets-k">{head}</b>{lead && <span class="gets-lead">{` ${lead}`}</span>}{coversText && <span class="gets-covers">{` ${coversText}`}</span>}{!compact && i.skill && !i.skill.denied && <span class="gets-skill"> You'll get better at <a href={u(`/roadmap/#${i.skill.topic.id}`)}>{i.skill.topic.name}</a>{i.skill.topic.level ? ` (${i.skill.topic.level.toLowerCase()} topic)` : ''}.</span>}</p>
+    <p class:list={['gets', { compact, 'has-learn': !!i.learn }]}><b class="gets-k">{head}</b>{lead && <span class="gets-lead">{` ${lead}`}</span>}{coversText && <span class="gets-covers">{` ${coversText}`}</span>}{!compact && i.skill && !i.skill.denied && <span class="gets-skill"> You'll get better at <a href={u(topicPath(i.skill.topic.areaId, i.skill.topic.id))}>{i.skill.topic.name}</a>{i.skill.topic.level ? ` (${i.skill.topic.level.toLowerCase()} topic)` : ''}.</span>}</p>
 )}

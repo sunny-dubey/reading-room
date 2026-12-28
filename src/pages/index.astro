@@ -20,6 +20,7 @@ import { getOutages } from '../lib/outages';
 import { getBriefing } from '../lib/briefing';
 import { getPuzzles } from '../lib/puzzles';
 import { getPaths, duration } from '../lib/paths';
+import type { PathInfo } from '../lib/resume';
 import { getGitHub } from '../lib/github';
 import { KIND } from '../lib/summarize';
 import { getBusiness, outlet } from '../lib/business';
@@ -51,6 +52,7 @@ const byTrack = ['systems', 'postmortems', 'backend', 'ai-eng', 'security', 'swe
 const classics = Array.from({ length: 12 }, (_, n) => byTrack.map(l => l[n]).filter(Boolean)).flat();
 const classicDeck = classics.map((_, n) => classics[(day + n) % classics.length]);
 const goals = await getPaths();
+const resumePaths: PathInfo[] = goals.map(g => ({ id: g.id, title: g.title, steps: g.steps.map(s => ({ topic: s.topic, merged: s.merged, name: s.name, url: s.read.url, minutes: s.read.minutes })) }));
 const areas = (await getCollection('roadmap')).length;
 // Time budget: the edition's worthwhile pieces with a known reading time, best first (picked in the browser).
 const budgetPool = learning.filter(i => +i.date <= now && now - +i.date < EDITION_WINDOW && (i.brief?.worth ?? 0) >= 3 && (i.brief?.minutes ?? 0) > 0 && !i.hype)
@@ -122,6 +124,13 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
             <Shelf stack={[{ href: '/puzzles/', title: 'Puzzles', note: `${pz.puzzles.length}, all checked` }, { href: '/roadmap/', title: 'Roadmap', note: `${areas} skill areas` }, { href: '/canon/', title: 'The Canon', note: `${canon.length} classics` }]} />
         </section>
 
+        <!-- ===== For someone coming back: the next step of their path, and what's due for a retry (filled in the browser) ===== -->
+        <div class="home-back" data-back hidden>
+            <a data-resume hidden><small></small><b></b></a>
+            <a href={u('/puzzles/#retry')} data-retry-line={pz.retryKeys} hidden><small>Puzzles and numbers you missed</small><b data-retry-n></b></a>
+        </div>
+        <script type="application/json" id="path-steps" set:html={jsonScript(resumePaths)} />
+
         <!-- ===== Today: the best new piece, and a classic ===== -->
         <section class="home-today" id="today" aria-labelledby="today-h">
             <header class="home-bar">
@@ -180,7 +189,7 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
         <section class="home-goals" aria-labelledby="goals-h">
             <h2 id="goals-h">What do you want to get good at?</h2>
             <p>Each path is eight steps in order, one good read per step, then a puzzle and something to build. Your progress stays in this browser.</p>
-            <ul role="list">{goals.map(g => <li><a href={u(`/paths/${g.id}/`)}>{g.title}<small>{duration(g.minutes)} of reading</small></a></li>)}</ul>
+            <ul role="list">{goals.map(g => <li><a href={u(`/paths/${g.id}/`)} data-goal={g.id}>{g.title}<small>{duration(g.minutes)} of reading</small></a></li>)}</ul>
         </section>
 
         <!-- ===== The parts: headlines with their source; the first says why to open it ===== -->
@@ -208,6 +217,28 @@ const full = parts.filter(p => p.items.length), quiet = parts.filter(p => !p.ite
 
 <script>
     import { getHistory } from '../lib/history-client';
+    import { getSet, learnedWith } from '../lib/progress-client';
+    import { resume, type PathInfo } from '../lib/resume';
+    // ---------- Coming back: the next step of the path you're on, and how far along each path is ----------
+    {
+        const paths: PathInfo[] = JSON.parse(document.getElementById('path-steps')!.textContent!);
+        const learned = getSet('learned'), isDone = (t: string, m: string[]) => learnedWith(learned, t, m);
+        for (const p of paths) {
+            const n = p.steps.filter(s => isDone(s.topic, s.merged)).length, el = document.querySelector(`[data-goal="${p.id}"] small`);
+            if (n && el) el.textContent = n === p.steps.length ? 'All steps done' : `${n} of ${p.steps.length} done`;
+        }
+        let last: string | null = null;
+        try { last = localStorage.getItem('path:last'); } catch {}
+        const r = resume(paths, isDone, last), a = document.querySelector<HTMLAnchorElement>('[data-resume]')!;
+        if (r) {
+            a.href = `${document.querySelector<HTMLAnchorElement>(`[data-goal="${r.path.id}"]`)!.href}#${r.next.topic}`;
+            a.querySelector('small')!.textContent = `Continue: ${r.path.title}, step ${r.path.steps.indexOf(r.next) + 1} of ${r.path.steps.length}`;
+            a.querySelector('b')!.textContent = `${r.next.name}${r.next.minutes ? `, ${r.next.minutes} min` : ''}`;
+            a.hidden = false;
+        }
+        // The retry count is painted by the puzzle script.
+        setTimeout(() => { const box = document.querySelector<HTMLElement>('[data-back]')!; box.hidden = [...box.children].every(c => (c as HTMLElement).hidden); });
+    }
     // ---------- Decks: another bug, another classic (ones you haven't done come first) ----------
     document.querySelectorAll<HTMLElement>('[data-deck]').forEach(deck => {
         const cards = [...deck.querySelectorAll<HTMLElement>('[data-card]')], note = deck.querySelector<HTMLElement>('[data-deck-note]');

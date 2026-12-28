@@ -1,0 +1,66 @@
+---
+// One Roadmap area as its own page: what to read for each topic, and the puzzles that go with it. Ticks are shared with the Roadmap.
+import { u } from '../../lib/url';
+import { areaPath } from '../../lib/topic-links';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ReadingMast from '../../components/ReadingMast.astro';
+import ReadingClient from '../../components/ReadingClient.astro';
+import RoadmapTopic from '../../components/RoadmapTopic.astro';
+import PuzzleCard from '../../components/PuzzleCard.astro';
+import PuzzleClient from '../../components/PuzzleClient.astro';
+import { GOALS } from '../../components/goals';
+import { getTopicView } from '../../lib/topic-view';
+import { getPaths, duration } from '../../lib/paths';
+import { getPuzzles } from '../../lib/puzzles';
+
+export async function getStaticPaths() {
+    return (await getCollection('roadmap')).map(a => ({ params: { area: a.id } }));
+}
+const { areas, grouped, canon } = await getTopicView();
+const byId = new Map(areas.map(a => [a.id, a])), area = byId.get(Astro.params.area!)!;
+const goal = GOALS.find(g => g.areas.includes(area.id))!, at = goal.areas.indexOf(area.id);
+const path = (await getPaths()).find(p => p.goal === goal.id);
+const ids = new Set(area.data.topics.map(t => t.id)), classics = new Set(area.data.topics.flatMap(t => canon(t.id).map(c => c.id)));
+const puzzles = (await getPuzzles()).puzzles.filter(p => { const [kind, id] = (p.read ?? '').split(':'); return kind === 'topic' ? ids.has(id) : classics.has(id); });
+const near = [at - 1, at + 1].map(n => byId.get(goal.areas[n] ?? '')).filter(a => a !== undefined);
+const SHOWN = 4;
+---
+<Base title={area.data.title} description={`${area.data.why} ${ids.size} topics, each with what to read.`} accent="reading">
+    <div class="rd calm area-page" data-cat={area.data.track}>
+        <ReadingMast compact title={area.data.title} sub={area.data.why}>
+            <div class="rm-overall"><span class="bar"><span data-rm-bar style="width:0%"></span></span><span data-rm-count>0 / {ids.size} learned</span></div>
+        </ReadingMast>
+        <p class="area-goal"><a href={u(`/roadmap/#${goal.id}`)}>← {goal.name}</a>{path && <a href={u(`/paths/${path.id}/`)}>New to this? Take the {path.steps.length}-step path ({duration(path.minutes)})</a>}</p>
+
+        <section aria-label="Topics">
+            {grouped(area.data.topics).map(g => (
+                <div class="rm-group">
+                    {g.group && <h2 class="rm-group-title">{g.group}</h2>}
+                    <ul role="list">{g.items.map(t => <RoadmapTopic t={t} area={area.id} />)}</ul>
+                </div>
+            ))}
+        </section>
+
+        {puzzles.length > 0 && (
+            <section class="area-puzzles" aria-labelledby="area-pz">
+                <h2 id="area-pz">Check yourself</h2>
+                {puzzles.slice(0, SHOWN).map(p => <PuzzleCard p={p} />)}
+                {puzzles.length > SHOWN && <details class="more-block"><summary>{puzzles.length - SHOWN} more puzzles</summary>{puzzles.slice(SHOWN).map(p => <PuzzleCard p={p} />)}</details>}
+            </section>
+        )}
+
+        {near.length > 0 && (
+            <section class="rm-paths" aria-labelledby="area-next">
+                <h2 id="area-next">Close by</h2>
+                <ul role="list">{near.map(a => <li><a href={u(areaPath(a.id))}><b>{a.data.title}</b><span>{new Set(a.data.topics.map(t => t.id)).size} topics</span></a></li>)}</ul>
+            </section>
+        )}
+    </div>
+    <ReadingClient />
+    <PuzzleClient />
+</Base>
+<script>
+    import { mountRoadmap } from '../../lib/roadmap-client';
+    mountRoadmap();
+</script>

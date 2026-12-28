@@ -2,6 +2,7 @@
 // One part of the edition (discover, learn, news, ai, try, thoughts): the full bands for that part.
 // The front page shows a short summary of each part; /discover/, /learn/, /news/, /ai/, /try/ and /thoughts/ render this.
 import { u } from '../lib/url';
+import { topicPath } from '../lib/topic-links';
 import Story from './Story.astro';
 import Cover from './Cover.astro';
 import Thumb from './Thumb.astro';
@@ -125,7 +126,7 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
                         <h3 class="gh-name"><a href={gh.featured.url} target="_blank" rel="noopener noreferrer" data-read>{gh.featured.name}</a></h3>
                         <p class="gh-desc">{gh.featured.description}</p>
                         <p class="gh-meta">{gh.featured.language && <span class="gh-lang">{gh.featured.language}</span>}<span>★ {ghStars(gh.featured.stars)}</span><span>+{ghStars(gh.featured.starsPerDay)} a day</span>{gh.featured.hn && <a href={gh.featured.hn.url} target="_blank" rel="noopener noreferrer">HN · {gh.featured.hn.points} points</a>}</p>
-                        {gh.featured.topic && gh.featured.topic.sim >= LABEL && <p class="gh-why"><span class="cat-dot" data-cat={gh.featured.topic.track}></span>Why look: you'll get better at <a href={u(`/roadmap/#${gh.featured.topic.id}`)}>{gh.featured.topic.name}</a></p>}
+                        {gh.featured.topic && gh.featured.topic.sim >= LABEL && <p class="gh-why"><span class="cat-dot" data-cat={gh.featured.topic.track}></span>Why look: you'll get better at <a href={u(topicPath(gh.featured.topic.areaId, gh.featured.topic.id))}>{gh.featured.topic.name}</a></p>}
                     </article>
                     <ol class="gh-list" role="list">
                         {gh.more.map(r => (
@@ -211,7 +212,7 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
                             <p class="qotd-reads"><span>Find the answer in</span>
                                 {question.canon && <a href={question.canon.data.url} target="_blank" rel="noopener noreferrer">{question.canon.data.title}</a>}
                                 {question.read && <a href={question.read.link} target="_blank" rel="noopener noreferrer">{question.read.title}</a>}
-                                {question.topic && <a href={u(`/roadmap/#${question.topic.id}`)}>{question.topic.name} on the Roadmap</a>}
+                                {question.topic && <a href={u(topicPath(question.topic.areaId, question.topic.id))}>{question.topic.name} on the Roadmap</a>}
                             </p>
                         )}
                     </section>
@@ -379,6 +380,7 @@ const practiceFresh = practice?.topics.flatMap(t => roadmap.itemsByTopic.get(t.i
         {pz.today && (
             <section class="fp-band reveal puzzle-band">
                 <h2 class="fp-band-h"><span>The puzzle page</span></h2>
+                <p class="retry-line" data-retry-line={pz.retryKeys} hidden><a href={u('/puzzles/#retry')}><b data-retry-n></b>: puzzles and numbers you missed →</a></p>
                 <div class="puzzle-grid">
                     <div class="puzzle-main">
                         <PuzzleCard p={pz.today} featured />

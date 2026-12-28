@@ -9,6 +9,8 @@ import { getWebPuzzles, todaysPicks } from '../lib/web-puzzles';
 import WebPuzzleList from '../components/WebPuzzleList.astro';
 import { getReading, rank, isDeep } from '../lib/reading';
 import { u } from '../lib/url';
+import { topicPath } from '../lib/topic-links';
+import NumCard from '../components/NumCard.astro';
 
 
 const { puzzles, today, numbers, now } = await getPuzzles();
@@ -28,6 +30,14 @@ const fmt = (n: number) => (Math.abs(n) >= 1e7 ? n.toExponential(2).replace('e+'
         <ReadingMast compact title="The puzzle page" sub={`${puzzles.length} puzzles, each checked by running the code, enumerating every ordering or showing the arithmetic.`} />
         <p class="pz-solved-line">Solved so far: <strong data-pz-solved>0</strong> of {puzzles.length}<span data-pz-streak></span></p>
 
+        <section class="fp-band retry-box" id="retry" data-retry-box hidden>
+            <h2 class="fp-band-h"><span>Try these again</span></h2>
+            <p class="side-note">You missed these before. Get one right and it comes back after 3 days, then 7, then 21; after that it's learned.</p>
+            <div class="pz-grid" data-retry-list></div>
+            <p class="side-note" data-retry-more></p>
+        </section>
+        <div data-num-pool hidden>{numbers.map(c => <NumCard c={c} />)}</div>
+
         <div class="out-controls" role="group" aria-label="Filter puzzles">
             <div class="out-kinds">
                 <button type="button" data-pz-filter="all" aria-pressed="true">All</button>
@@ -37,7 +47,7 @@ const fmt = (n: number) => (Math.abs(n) >= 1e7 ? n.toExponential(2).replace('e+'
         </div>
 
         {today && (
-            <section class="fp-band">
+            <section class="fp-band" data-today-puzzle>
                 <h2 class="fp-band-h"><span>Today's puzzle</span></h2>
                 <PuzzleCard p={today} featured />
             </section>
@@ -60,7 +70,7 @@ const fmt = (n: number) => (Math.abs(n) >= 1e7 ? n.toExponential(2).replace('e+'
                     <li><strong>Bottlenecks and trade-offs:</strong> what breaks at 10×, what you'd change</li>
                 </ol>
                 {practice.topics.length > 0 && (
-                    <p class="practice-links"><span>Exercises</span>{practice.topics.map(t => <a href={u(`/roadmap/#${t.id}`)}>{t.name}</a>)}</p>
+                    <p class="practice-links"><span>Exercises</span>{practice.topics.map(t => <a href={u(topicPath(t.areaId, t.id))}>{t.name}</a>)}</p>
                 )}
                 {(practice.canon.length > 0 || practiceFresh) && (
                     <p class="practice-links"><span>Read first</span>

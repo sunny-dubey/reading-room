@@ -40,6 +40,7 @@ const answerText = p.type === 'bug' ? groups.map(g => `line ${g.join(' or ')}`).
     <div class="pz-result" data-pz-result hidden>
         <p class="pz-verdict" data-pz-verdict></p>
         <p class="pz-answer"><span>Answer</span>{answerText}</p>
+        {p.type === 'estimate' && <p class="num-knew" data-pz-knew hidden><button type="button" class="pz-reveal" data-knew="yes">I had it, roughly</button><button type="button" class="pz-reveal" data-knew="no">Ask me again</button></p>}
         <p class="pz-explain" set:html={md(p.explain)} />
         {p.fix && <div class="pz-fix"><span>The fix</span><pre><code>{p.fix.replace(/\n$/, '')}</code></pre></div>}
         {p.proof && <p class="pz-proof"><span>Checked</span>{p.proof}</p>}

@@ -33,6 +33,8 @@ const day = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numer
             <p class="side-note">A case study is a resolved incident with a postmortem, or one where the provider stated the cause and the impact was real (major, or 30+ minutes). At most two per provider.</p>
         </section>
 
+        <p class="retry-line"><a href={u('/what-broke/')}>Older than 30 days: what broke, and why, grouped by cause →</a></p>
+
         <section class="fp-band">
             <h2 class="fp-band-h"><span>Reliability, last 30 days</span></h2>
             <div class="out-table-wrap">

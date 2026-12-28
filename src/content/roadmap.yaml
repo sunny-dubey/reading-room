@@ -649,6 +649,7 @@
     name: "Event Sourcing & Replay"
   - id: distributed-tracing
     name: Distributed Tracing
+    start: { title: "Observability primer", source: "OpenTelemetry docs", url: "https://opentelemetry.io/docs/concepts/observability-primer/", minutes: 4 }
   - id: service-mesh
     name: Service Mesh
   - id: sidecar-pattern
@@ -759,20 +760,25 @@
   topics:
   - id: logging
     name: Logging
+    start: { title: "Logs", source: "The Twelve-Factor App", url: "https://12factor.net/logs", minutes: 2 }
   - id: metrics
     name: Metrics
+    start: { title: "Metric types", source: "Prometheus docs", url: "https://prometheus.io/docs/concepts/metric_types/", minutes: 5 }
   - id: distributed-tracing
     name: Distributed Tracing
   - id: opentelemetry
     name: OpenTelemetry
+    start: { title: "What is OpenTelemetry?", source: "OpenTelemetry docs", url: "https://opentelemetry.io/docs/what-is-opentelemetry/", minutes: 3 }
   - id: prometheus
     name: Prometheus
+    start: { title: "Overview", source: "Prometheus docs", url: "https://prometheus.io/docs/introduction/overview/", minutes: 3 }
   - id: grafana
     name: Grafana
   - id: elk-stack
     name: ELK Stack
   - id: alerting
     name: Alerting
+    start: { title: "Monitoring distributed systems", source: "Google SRE book", url: "https://sre.google/sre-book/monitoring-distributed-systems/", minutes: 21 }
   - id: health-monitoring
     name: Health Monitoring
   - id: sli-slo-sla
@@ -797,6 +803,8 @@
   - id: cloud-computing-fundamentals
     name: Cloud Computing Fundamentals
     why: Helps you reason about cost, elasticity and failure domains instead of treating the cloud as magic.
+    start: { title: "What is cloud computing?", source: "AWS docs", url: "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/what-is-cloud-computing.html", minutes: 2 }
+    canon: [aws-10-lessons]
   - id: aws-gcp-azure
     name: AWS / GCP / Azure
   - id: compute-services
@@ -808,6 +816,7 @@
     name: Managed Databases
   - id: virtual-private-cloud-vpc
     name: Virtual Private Cloud (VPC)
+    start: { title: "What is Amazon VPC?", source: "AWS docs", url: "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html", minutes: 6 }
   - id: dns-and-networking-in-cloud
     name: DNS & Networking in Cloud
   - id: object-storage-s3
@@ -815,6 +824,7 @@
     why: Shows how blobs at planet scale work, and why storage is designed so differently from databases.
   - id: containers
     name: Containers
+    start: { title: "What is a container?", source: "Docker docs", url: "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/", minutes: 9 }
   - id: docker
     name: Docker
   - id: kubernetes
@@ -848,14 +858,17 @@
   topics:
   - id: block-storage
     name: Block Storage
+    start: { title: "What is block storage?", source: "AWS", url: "https://aws.amazon.com/what-is/block-storage/", minutes: 8 }
   - id: file-storage
     name: File Storage
   - id: object-storage
     name: Object Storage
+    start: { title: "What is object storage?", source: "AWS", url: "https://aws.amazon.com/what-is/object-storage/", minutes: 9 }
   - id: distributed-file-systems
     name: Distributed File Systems
   - id: content-delivery-networks
     name: Content Delivery Networks
+    start: { title: "What is a CDN?", source: "AWS", url: "https://aws.amazon.com/what-is/cdn/", minutes: 8 }
   - id: file-upload-architecture
     name: File Upload Architecture
   - id: multipart-upload
@@ -961,16 +974,19 @@
     name: SOLID Principles
   - id: dry-kiss-yagni
     name: DRY / KISS / YAGNI
+    start: { title: "Yagni", source: "Martin Fowler", url: "https://martinfowler.com/bliki/Yagni.html", minutes: 9 }
   - id: uml-class-diagrams
     name: UML Class Diagrams
   - id: sequence-diagrams
     name: Sequence Diagrams
+    start: { title: "Sequence diagrams", source: "Mermaid docs", url: "https://mermaid.js.org/syntax/sequenceDiagram.html", minutes: 15 }
   - id: state-diagrams
     name: State Diagrams
   - id: class-relationships
     name: Class Relationships
   - id: composition-vs-inheritance
     name: Composition vs Inheritance
+    start: { title: "Composition over inheritance", source: "Wikipedia", url: "https://en.wikipedia.org/wiki/Composition_over_inheritance", minutes: 12 }
   - id: interfaces-and-abstractions
     name: Interfaces & Abstractions
   - id: design-patterns
@@ -1052,14 +1068,17 @@
     name: URL Shortener (TinyURL)
   - id: pastebin
     name: Pastebin
+    start: { title: "Design Pastebin.com (or Bit.ly)", source: "System Design Primer", url: "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/pastebin/README.md", minutes: 8 }
   - id: rate-limiter
     name: Rate Limiter
+    start: { title: "Scaling your API with rate limiters", source: "Stripe", url: "https://stripe.com/blog/rate-limiters", minutes: 9 }
   - id: notification-system
     name: Notification System
   - id: news-feed-facebook-instagram
     name: News Feed (Facebook / Instagram)
   - id: chat-application-whatsapp
     name: Chat Application (WhatsApp)
+    start: { title: "How Discord stores trillions of messages", source: "Discord", url: "https://discord.com/blog/how-discord-stores-trillions-of-messages", minutes: 17 }
   - id: video-streaming-youtube-netflix
     name: Video Streaming (YouTube / Netflix)
   - id: ride-hailing-uber
@@ -1177,10 +1196,12 @@
   topics:
   - id: design-small-systems-first
     name: Design Small Systems First
+    start: { title: "The System Design Primer", source: "Donne Martin", url: "https://github.com/donnemartin/system-design-primer", minutes: 48 }
   - id: design-a-url-shortener
     name: Design a URL Shortener
   - id: design-a-rate-limiter
     name: Design a Rate Limiter
+    start: { title: "How we built rate limiting capable of scaling to millions of domains", source: "Cloudflare", url: "https://blog.cloudflare.com/counting-things-a-lot-of-different-things/", minutes: 8 }
   - id: design-a-notification-service
     name: Design a Notification Service
   - id: design-a-chat-application
@@ -1264,10 +1285,12 @@
     name: Design reliable agents and workflows
     why: Most agents fail because of poor design, not weak models.
     about: agents agentic workflows orchestrator workers planning multi-agent routing loops
+    start: { title: "Building effective AI agents", source: "Anthropic", url: "https://www.anthropic.com/engineering/building-effective-agents", minutes: 12 }
   - id: tool-use
     name: Give models tools (function calling, MCP)
     why: Tools turn a chatbot into something that does real work in your systems.
     about: tool use function calling model context protocol mcp tool calling
+    start: { title: "What is the Model Context Protocol?", source: "MCP docs", url: "https://modelcontextprotocol.io/docs/getting-started/intro", minutes: 5 }
   - id: context-engineering
     name: Engineer context and prompts
     why: What the model sees decides what it does. Context is the main lever you control.
@@ -1276,6 +1299,7 @@
     name: Build evals for LLM features
     why: Without evals you can't tell whether a change made things better or worse.
     about: evals evaluation llm as judge test sets error analysis quality metrics
+    start: { title: "Your AI product needs evals", source: "Hamel Husain", url: "https://hamel.dev/blog/posts/evals/", minutes: 17 }
   - id: rag-retrieval
     name: Build retrieval (RAG, search, embeddings)
     why: Most useful AI features need your own data, and retrieval quality caps answer quality.
@@ -1296,6 +1320,7 @@
     name: Make AI systems safe (guardrails, prompt injection)
     why: AI features open new attack surfaces, and shipping them safely is now part of the job.
     about: guardrails prompt injection jailbreak safety red teaming
+    start: { title: "The lethal trifecta for AI agents", source: "Simon Willison", url: "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/", minutes: 7 }
   - id: model-selection
     name: Choose and compare models
     why: The right model can cut cost by 10x or remove a quality ceiling, and the landscape changes monthly.
@@ -1318,6 +1343,7 @@
     name: Understand transformers and attention
     why: It's the architecture behind every modern model.
     about: transformer attention self attention heads positional embeddings layers
+    start: { title: "The Illustrated Transformer", source: "Jay Alammar", url: "https://jalammar.github.io/illustrated-transformer/", minutes: 18 }
   - id: tokenization-embeddings
     name: Understand tokenization and embeddings
     why: Tokens and embeddings explain cost, context limits and many strange model behaviours.
@@ -1330,6 +1356,7 @@
     name: Understand post-training (RLHF, RL, alignment)
     why: Post-training is where assistant behaviour and reasoning come from.
     about: rlhf reinforcement learning post-training alignment dpo grpo ppo reward models reasoning
+    start: { title: "Illustrating reinforcement learning from human feedback", source: "Hugging Face", url: "https://huggingface.co/blog/rlhf", minutes: 21 }
   - id: fine-tuning
     name: Fine-tune models (LoRA, PEFT)
     why: Fine-tuning adapts a model to your domain cheaply, and LoRA is how most teams do it.
@@ -1338,10 +1365,13 @@
     name: Make inference fast and cheap
     why: Inference is where AI money goes.
     about: inference optimization kv cache quantization batching speculative decoding distillation
+    start: { title: "A guide to LLM inference and performance", source: "Baseten", url: "https://www.baseten.co/blog/llm-transformer-inference-guide/", minutes: 15 }
+    canon: [inference-optimization]
   - id: gpu-hardware
     name: Understand GPUs and ML hardware
     why: Hardware limits shape every AI decision, from model size to cost per request.
     about: gpu cuda kernels memory bandwidth tpu accelerators flops
+    start: { title: "How to think about GPUs", source: "How To Scale Your Model", url: "https://jax-ml.github.io/scaling-book/gpus/", minutes: 61 }
   - id: architectures
     name: Follow architecture advances (MoE, long context, multimodal)
     why: Architecture shifts change what's possible and what's cheap.
@@ -1368,10 +1398,13 @@
     name: Idempotent Payment APIs
     why: Retries are inevitable, and without idempotency they become double charges.
     about: idempotency keys payments retries duplicate charges
+    start: { title: "Designing robust and predictable APIs with idempotency", source: "Stripe", url: "https://stripe.com/blog/idempotency", minutes: 7 }
+    canon: [brandur-idempotency]
   - id: ledgers-double-entry
     name: Ledgers & Double-Entry Bookkeeping
     why: A ledger is the source of truth for money, and getting it wrong is unrecoverable.
     about: ledger double entry bookkeeping accounting balances journal
+    start: { title: "Accounting for developers, part I", source: "Modern Treasury", url: "https://www.moderntreasury.com/journal/accounting-for-developers-part-i", minutes: 10 }
   - id: reconciliation
     name: Reconciliation
     why: Reconciliation is how you find missing money before customers or auditors do.
@@ -1380,6 +1413,7 @@
     name: Payment Webhooks
     why: Webhooks are how payment state reaches you, and they arrive late, twice or out of order.
     about: webhooks signature verification retries event ordering stripe razorpay
+    start: { title: "Receive Stripe events in your webhook endpoint", source: "Stripe docs", url: "https://docs.stripe.com/webhooks", minutes: 20 }
   - id: refunds-chargebacks
     name: Refunds, Disputes & Chargebacks
     why: The unhappy paths of payments are where most money is lost.
@@ -1419,6 +1453,7 @@
     group: Discrete Math & Logic
     why: Networks, dependencies, routing and social feeds are all graphs.
     about: graphs vertices edges trees paths connectivity shortest paths dag topological sort
+    start: { title: "D3 Graph Theory", source: "D3GT", url: "https://d3gt.com/", kind: course }
   - id: number-theory
     name: Number Theory & Modular Arithmetic
     group: Discrete Math & Logic
@@ -1429,6 +1464,7 @@
     group: Algorithms & Complexity
     why: It tells you what breaks first when data grows 100x.
     about: big o notation time complexity space complexity asymptotic analysis
+    start: { title: "A beginner's guide to Big O notation", source: "Rob Bell", url: "https://robbell.io/2009/06/a-beginners-guide-to-big-o-notation", minutes: 3 }
   - id: recurrences
     name: Recurrences & Divide and Conquer
     group: Algorithms & Complexity
@@ -1469,6 +1505,8 @@
     group: Probability & Statistics
     why: The tool for updating beliefs from evidence, from spam filters to incident triage.
     about: bayes theorem prior posterior likelihood bayesian inference
+    start: { title: "Bayes' theorem, the geometry of changing beliefs", source: "3Blue1Brown", url: "https://www.3blue1brown.com/lessons/bayes-theorem", minutes: 15 }
+    canon: [bayes-intuitive]
   - id: statistical-inference
     name: Statistical Inference & A/B Testing
     group: Probability & Statistics
@@ -1484,11 +1522,14 @@
     group: Linear Algebra
     why: Every embedding, image and neural network layer is a vector or matrix.
     about: vectors matrices dot product matrix multiplication linear transformations
+    start: { title: "Vectors, what even are they?", source: "3Blue1Brown", url: "https://www.3blue1brown.com/lessons/vectors", minutes: 8 }
+    canon: [essence-linear-algebra]
   - id: eigen
     name: Eigenvalues & Eigenvectors
     group: Linear Algebra
     why: They reveal the directions a transformation stretches, behind PageRank and PCA.
     about: eigenvalues eigenvectors diagonalization pagerank spectral
+    start: { title: "Eigenvectors and eigenvalues explained visually", source: "Setosa", url: "https://setosa.io/ev/eigenvectors-and-eigenvalues/", minutes: 3 }
   - id: svd-pca
     name: SVD & PCA (Dimensionality Reduction)
     group: Linear Algebra
@@ -1554,26 +1595,32 @@
     name: Deterministic Simulation Testing
     why: Trains you to make every failure reproducible, the most powerful way to find one-in-a-million distributed bugs.
     about: deterministic simulation testing dst simulation fault injection reproducible tigerbeetle foundationdb antithesis
+    start: { title: "What's the big deal about deterministic simulation testing?", source: "Phil Eaton", url: "https://notes.eatonphil.com/2024-08-20-deterministic-simulation-testing.html", minutes: 15 }
   - id: property-based-testing
     name: Property-Based Testing & Fuzzing
     why: Teaches you to state what must always be true and let the computer hunt for counterexamples.
     about: property based testing fuzzing quickcheck hypothesis generative testing invariants
+    start: { title: "The enterprise developer from hell", source: "F# for fun and profit", url: "https://fsharpforfunandprofit.com/posts/property-based-testing/", minutes: 16 }
   - id: formal-methods
     name: Formal Methods (TLA+, model checking)
     why: Lets you prove a design is right before writing code, and sharpens how precisely you think about systems.
     about: tla+ formal methods model checking specification verification invariants
+    start: { title: "Conceptual overview", source: "Learn TLA+", url: "https://learntla.com/intro/conceptual-overview.html", minutes: 7 }
   - id: testing-strategy
     name: Testing Strategy (unit, integration, end-to-end)
     why: Teaches you to put tests where bugs actually live, instead of chasing coverage numbers.
     about: testing strategy unit tests integration tests end to end tests test pyramid mocks
+    start: { title: "The practical test pyramid", source: "Martin Fowler's site", url: "https://martinfowler.com/articles/practical-test-pyramid.html", minutes: 54 }
   - id: chaos-and-fault-injection
     name: Chaos & Fault Injection
     why: Trains you to break things on purpose, so you learn how systems fail before users do.
     about: chaos engineering fault injection game days failure testing resilience
+    start: { title: "Principles of chaos engineering", source: "principlesofchaos.org", url: "https://principlesofchaos.org/", minutes: 4 }
   - id: code-review
     name: Code Review
     why: Reviewing well is how you learn the most from others' code and catch the bugs tests miss.
     about: code review pull requests reviewing feedback quality
+    start: { title: "What to look for in a code review", source: "Google engineering practices", url: "https://google.github.io/eng-practices/review/reviewer/looking-for.html", minutes: 8 }
 - id: engineering-craft-and-judgment
   n: 31
   title: Engineering Craft & Judgment
@@ -1584,6 +1631,7 @@
     name: Writing Design Docs & RFCs
     why: Writing a design forces clear thinking and lets others improve it before it's expensive to change.
     about: design docs rfc technical writing proposals architecture decision records adr
+    start: { title: "Design docs at Google", source: "Malte Ubl", url: "https://www.industrialempathy.com/posts/design-docs-at-google/", minutes: 21 }
   - id: engineering-tradeoffs
     name: Making Trade-offs Explicit
     why: Naming what you give up for what you get is the core of engineering judgment.
@@ -1592,6 +1640,7 @@
     name: Technical Leadership (Senior & Staff)
     why: Shows how impact grows from your code to your team's decisions, the path from senior to staff.
     about: staff engineer senior engineer technical leadership influence career growth mentoring
+    start: { title: "Staff archetypes", source: "Will Larson", url: "https://staffeng.com/guides/staff-archetypes/", minutes: 8 }
   - id: productivity-and-culture
     name: Engineering Productivity & Culture
     why: Teaches what actually makes teams ship fast and well, so you can improve your own environment.
@@ -1604,6 +1653,7 @@
     name: Learning Deeply & Explaining Clearly
     why: 'The meta-skill: turning reading into understanding, and understanding into explanations others can use.'
     about: learning feynman technique writing as thinking explaining spaced repetition deliberate practice
+    start: { title: "How to teach yourself hard things", source: "Julia Evans", url: "https://jvns.ca/blog/2018/09/01/learning-skills-you-can-practice/", minutes: 7 }
 - id: cybersecurity-engineering
   n: 32
   title: Cybersecurity Engineering
@@ -1859,6 +1909,7 @@
     group: "Markets & Instruments"
     why: "Every price you see is the result of an order book; knowing how it works explains spreads, slippage and flash crashes."
     about: "limit order book, market orders, limit orders, bid ask spread, matching"
+    start: { title: "Order book", source: "Wikipedia", url: "https://en.wikipedia.org/wiki/Order_book", minutes: 5 }
   - id: q-random-walks
     name: "Random walks and Brownian motion"
     group: "Pricing"
@@ -1888,6 +1939,7 @@
     name: "Binomial trees"
     group: "Pricing"
     about: "binomial tree, lattice models, American options"
+    start: { title: "Binomial options pricing model", source: "Wikipedia", url: "https://en.wikipedia.org/wiki/Binomial_options_pricing_model", minutes: 14 }
   - id: q-time-series
     name: "Stationarity and financial time series"
     group: "Statistics & Signals"
@@ -2115,22 +2167,29 @@
     name: "Type systems in practice: making illegal states unrepresentable"
     group: "Design"
     about: "type systems, static typing, generics, algebraic data types, type inference, parse don't validate, newtypes"
+    start: { title: "Parse, don't validate", source: "Alexis King", url: "https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/", minutes: 18 }
   - id: swe-refactoring
     name: "Refactoring and changing legacy code safely"
     group: "Changing code"
     about: "refactoring, legacy code, seams, characterization tests, tidying, code smells, incremental change"
+    start: { title: "What is refactoring?", source: "Refactoring.Guru", url: "https://refactoring.guru/refactoring/what-is-refactoring", minutes: 3 }
   - id: swe-large-changes
     name: "Large-scale changes, deprecation and migrations in a codebase"
     group: "Changing code"
     about: "large-scale changes, codemods, deprecation, monorepo migrations, automated refactoring"
+    start: { title: "Large-scale changes", source: "Software Engineering at Google", url: "https://abseil.io/resources/swe-book/html/ch22.html", minutes: 36 }
+    canon: [online-migrations]
   - id: swe-unit-tests
     name: "Unit tests that survive refactoring"
     group: "Testing"
     about: "unit testing, test design, test doubles, mocks, fakes, stubs, brittle tests, testing behaviour not implementation"
+    start: { title: "Unit testing", source: "Software Engineering at Google", url: "https://abseil.io/resources/swe-book/html/ch12.html", minutes: 37 }
+    canon: [matklad-how-to-test]
   - id: swe-debugging
     name: "Debugging: bisecting, hypotheses and debuggers"
     group: "Debugging & performance"
     about: "debugging, debugger, gdb, lldb, git bisect, root cause, reproducing bugs, printf debugging, record and replay"
+    start: { title: "A debugging manifesto", source: "Julia Evans", url: "https://jvns.ca/blog/2022/12/08/a-debugging-manifesto/", minutes: 3 }
   - id: swe-profiling
     name: "Profiling and benchmarking code"
     group: "Debugging & performance"
@@ -2175,16 +2234,20 @@
     name: What is Artificial Intelligence?
   - id: ai-vs-ml-vs-deep-learning
     name: AI vs ML vs Deep Learning
+    start: { title: "What is machine learning?", source: "Google for Developers", url: "https://developers.google.com/machine-learning/intro-to-ml/what-is-ml", minutes: 8 }
   - id: traditional-ml-vs-generative-ai
     name: Traditional ML vs Generative AI
   - id: supervised-learning
     name: Supervised Learning
+    start: { title: "Supervised learning", source: "Google for Developers", url: "https://developers.google.com/machine-learning/intro-to-ml/supervised", minutes: 6 }
   - id: unsupervised-learning
     name: Unsupervised Learning
   - id: reinforcement-learning
     name: Reinforcement Learning
   - id: neural-networks-fundamentals
     name: Neural Networks Fundamentals
+    start: { title: "But what is a neural network?", source: "3Blue1Brown", url: "https://www.3blue1brown.com/lessons/neural-networks", minutes: 20 }
+    canon: [zero-to-hero]
   - id: deep-learning-fundamentals
     name: Deep Learning Fundamentals
   - id: training-vs-inference
@@ -2213,6 +2276,8 @@
   - id: matrix-multiplication
     name: Matrix Multiplication
     group: Linear Algebra
+    start: { title: "Matrix multiplication as composition", source: "3Blue1Brown", url: "https://www.3blue1brown.com/lessons/matrix-multiplication", minutes: 9 }
+    canon: [essence-linear-algebra, strang-1806]
   - id: dot-products
     name: Dot Products
     group: Linear Algebra
@@ -2231,6 +2296,8 @@
   - id: conditional-probability
     name: Conditional Probability
     group: Probability & Statistics
+    start: { title: "Conditional probability explained visually", source: "Setosa", url: "https://setosa.io/ev/conditional-probability/", minutes: 2 }
+    canon: [seeing-theory]
   - id: mean-variance-and-standard-deviation
     name: Mean, Variance & Standard Deviation
     group: Probability & Statistics
@@ -2395,6 +2462,7 @@
     name: Checkpointing
   - id: supervised-fine-tuning-sft
     name: Supervised Fine-Tuning (SFT)
+    start: { title: "Supervised fine-tuning", source: "Hugging Face LLM course", url: "https://huggingface.co/learn/llm-course/chapter11/1", minutes: 3 }
   - id: instruction-tuning
     name: Instruction Tuning
   - id: lora
@@ -2578,6 +2646,7 @@
   topics:
   - id: what-are-embeddings
     name: What are Embeddings?
+    start: { title: "Embeddings: what they are and why they matter", source: "Simon Willison", url: "https://simonwillison.net/2023/Oct/23/embeddings/", minutes: 23 }
   - id: text-embeddings
     name: Text Embeddings
   - id: image-embeddings
@@ -2588,6 +2657,7 @@
     name: Embedding Models
   - id: vector-similarity
     name: Vector Similarity
+    start: { title: "Vector similarity explained", source: "Pinecone", url: "https://www.pinecone.io/learn/vector-similarity/", minutes: 7 }
   - id: cosine-similarity
     name: Cosine Similarity
   - id: euclidean-distance
@@ -2624,6 +2694,8 @@
   topics:
   - id: what-is-rag
     name: What is RAG?
+    start: { title: "Retrieval-augmented generation", source: "Pinecone", url: "https://www.pinecone.io/learn/retrieval-augmented-generation/", minutes: 10 }
+    canon: [contextual-retrieval]
   - id: rag-architecture
     name: RAG Architecture
   - id: document-ingestion
@@ -2634,6 +2706,7 @@
     name: Text Extraction
   - id: chunking-strategies
     name: Chunking Strategies
+    start: { title: "Chunking strategies for LLM applications", source: "Pinecone", url: "https://www.pinecone.io/learn/chunking-strategies/", minutes: 12 }
   - id: embedding-generation
     name: Embedding Generation
   - id: vector-storage
@@ -2862,6 +2935,7 @@
     name: Data Ingestion
   - id: batch-vs-stream-processing
     name: Batch vs Stream Processing
+    start: { title: "Streaming 101: the world beyond batch", source: "Tyler Akidau, O'Reilly", url: "https://www.oreilly.com/radar/the-world-beyond-batch-streaming-101/", minutes: 32 }
   - id: etl-and-elt-pipelines
     name: ETL & ELT Pipelines
   - id: data-validation
@@ -2988,8 +3062,10 @@
   topics:
   - id: ai-security-fundamentals
     name: AI Security Fundamentals
+    start: { title: "OWASP Top 10 for LLM applications", source: "OWASP", url: "https://genai.owasp.org/llm-top-10/" }
   - id: prompt-injection
     name: Prompt Injection
+    start: { title: "Prompt injection attacks against GPT-3", source: "Simon Willison", url: "https://simonwillison.net/2022/Sep/12/prompt-injection/", minutes: 7 }
   - id: indirect-prompt-injection
     name: Indirect Prompt Injection
   - id: jailbreaking
@@ -3077,6 +3153,7 @@
   topics:
   - id: multimodal-ai-architecture
     name: Multimodal AI Architecture
+    start: { title: "Multimodality and large multimodal models", source: "Chip Huyen", url: "https://huyenchip.com/2023/10/10/multimodal.html", minutes: 23 }
   - id: text-processing-systems
     name: Text Processing Systems
   - id: image-understanding-systems
@@ -3091,6 +3168,7 @@
     name: Text-to-Speech
   - id: real-time-voice-ai
     name: Real-Time Voice AI
+    start: { title: "Voice AI and voice agents: an illustrated primer", source: "voiceaiandvoiceagents.com", url: "https://voiceaiandvoiceagents.com/", minutes: 84 }
   - id: video-understanding
     name: Video Understanding
   - id: image-generation-systems
@@ -3115,6 +3193,7 @@
   topics:
   - id: design-chatgpt
     name: Design ChatGPT
+    start: { title: "Building a generative AI platform", source: "Chip Huyen", url: "https://huyenchip.com/2024/07/25/genai-platform.html", minutes: 35 }
   - id: design-an-ai-coding-assistant
     name: Design an AI Coding Assistant
   - id: design-an-ai-search-engine
@@ -3131,6 +3210,7 @@
     name: Design an AI Agent Platform
   - id: design-a-multi-agent-research-system
     name: Design a Multi-Agent Research System
+    start: { title: "How we built our multi-agent research system", source: "Anthropic", url: "https://www.anthropic.com/engineering/multi-agent-research-system", minutes: 16 }
   - id: design-an-ai-image-generator
     name: Design an AI Image Generator
   - id: design-a-real-time-voice-assistant
@@ -3255,14 +3335,18 @@
   topics:
   - id: build-a-neural-network-from-scratch
     name: Build a Neural Network From Scratch
+    start: { title: "Neural networks and backpropagation: building micrograd", source: "Andrej Karpathy", url: "https://www.youtube.com/watch?v=VMj-3S1tku0", kind: video }
   - id: build-a-tokenizer
     name: Build a Tokenizer
+    start: { title: "Let's build the GPT tokenizer", source: "Andrej Karpathy", url: "https://www.youtube.com/watch?v=zduSFxRajkE", kind: video }
   - id: implement-self-attention
     name: Implement Self-Attention
+    start: { title: "Coding self-attention from scratch", source: "Sebastian Raschka", url: "https://sebastianraschka.com/blog/2023/self-attention-from-scratch.html", minutes: 16 }
   - id: build-a-mini-transformer
     name: Build a Mini Transformer
   - id: train-a-small-language-model
     name: Train a Small Language Model
+    start: { title: "nanoGPT", source: "Andrej Karpathy", url: "https://github.com/karpathy/nanoGPT", minutes: 10 }
   - id: build-an-embedding-search-engine
     name: Build an Embedding Search Engine
   - id: build-a-vector-database
@@ -3301,10 +3385,13 @@
     name: Read Transformer Papers
   - id: study-attention-is-all-you-need
     name: Study Attention Is All You Need
+    start: { title: "The Annotated Transformer", source: "Harvard NLP", url: "https://nlp.seas.harvard.edu/annotated-transformer/", minutes: 30 }
   - id: explore-pytorch-internals
     name: Explore PyTorch Internals
+    start: { title: "PyTorch internals", source: "Edward Z. Yang", url: "https://blog.ezyang.com/2019/05/pytorch-internals/", minutes: 31 }
   - id: study-vllm-architecture
     name: Study vLLM Architecture
+    start: { title: "vLLM: easy, fast and cheap LLM serving with PagedAttention", source: "vLLM", url: "https://vllm.ai/blog/2023-06-20-vllm", minutes: 6 }
   - id: read-llama-cpp-source-code
     name: Read llama.cpp Source Code
   - id: analyze-inference-pipelines
@@ -3343,6 +3430,7 @@
     name: Master Inference Optimization
   - id: understand-gpu-computing
     name: Understand GPU Computing
+    start: { title: "Making deep learning go brrrr from first principles", source: "Horace He", url: "https://horace.io/brrr_intro.html", minutes: 15 }
   - id: master-distributed-systems
     name: Master Distributed Systems
   - id: understand-ai-infrastructure
