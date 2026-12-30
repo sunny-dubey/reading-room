@@ -1,5 +1,15 @@
 [
  {
+  "id": "github:2cybvqg9d47d",
+  "provider": "GitHub",
+  "title": "Delays in Actions runner group updates",
+  "url": "https://www.githubstatus.com/incidents/2cybvqg9d47d",
+  "start": 1798632780000,
+  "duration": 14880000,
+  "severity": "minor",
+  "cause": "A detailed root cause analysis will be shared as soon as it is available."
+ },
+ {
   "id": "supabase:01MAFX82HQ07TBWW25NMMNW6B4",
   "provider": "Supabase",
   "title": "Errors while connecting to projects in eu-west-1 on 21 December",
@@ -61,8 +71,8 @@
   "duration": 4440000,
   "severity": "minor",
   "rca": {
-   "title": "How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day",
-   "url": "https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/",
+   "title": "These are the Copilot skills GitHub employees use every day",
+   "url": "https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/",
    "source": "GitHub availability reports"
   }
  },
